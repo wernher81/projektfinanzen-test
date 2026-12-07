@@ -1,0 +1,1 @@
+{"name": "ProjektFinanzen TEST", "short_name": "Finanzen TEST", "start_url": "./", "display": "standalone", "background_color": "#f1f6f3", "theme_color": "#08794e", "icons": [{"src": "test-icon.png", "sizes": "512x512", "type": "image/png"}], "id": "./", "scope": "./"}

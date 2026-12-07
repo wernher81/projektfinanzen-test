@@ -1,0 +1,41 @@
+TESTUMGEBUNG 0.6.7 – ausschließlich in projektfinanzen-test hochladen. Separate Datenbank ProjektFinanzen_TEST, separate Einstellungen und Cache pftest-. Nur Testdaten verwenden. Nicht in LIVE übernehmen.
+ProjektFinanzen 0.6.3
+Alle App-Dateien im bisherigen GitHub-Pages-Verzeichnis ersetzen. Vorher JSON-Backup exportieren. IndexedDB bleibt unverändert. Beim erstmaligen Wechsel von 0.3.1/0.3.2 kann es nötig sein, alle App-Fenster zu schließen, online erneut zu öffnen und nochmals neu zu starten, weil alte Versionen keinen Update-Dialog besitzen. Danach prüft die App beim Öffnen, bei Rückkehr in den Vordergrund und regelmäßig im Vordergrund auf Updates. Neue Versionen warten auf Bestätigung oder bis alle alten Fenster geschlossen sind. Vor Bestätigung Eingaben speichern. Offline-Test und Backup-Wiederherstellung auf iOS noch erforderlich.
+
+Neu: Buchungssortierung, Gruppierung, kompakte Aktionen und Projektdetails.
+
+0.3.10: Kompakte Buchungsmaske und Belegaktionen.
+
+0.3.10: Alphabetische Projektbaumstruktur, einklappbare Unterprojekte und sortierte Projektauswahl.
+
+0.3.10: Einheitliche Ausrichtung der Projektzeilen je Hierarchieebene.
+
+0.3.11: Fixierte Projekt-Schaltfläche und separates Anlegeformular. Neuer Offline-Cache.
+
+Import: XLSX und CSV mit Kopfzeile, Spaltenzuordnung, Vorschau und Dublettenprüfung. Ohne Art: negative Beträge = Ausgabe, positive = Ertrag. XLSX benötigt DecompressionStream deflate-raw.
+
+0.4.8: Mehrere Belege je Buchung; alte Einzelbelege bleiben lesbar.
+
+0.4.9: Rechtsbündige Buchungsbeträge, feste Beleg- und Menüspalten.
+
+0.5.3: Optionale Projektbudgets, eigene oder automatische Summe, Kalenderperioden, Budgetanzeige und Backup.
+
+0.5.4: Verzweigungssymbol statt Split-Zusatz; antippbare Übersicht aller Teilbuchungen.
+
+0.5.7: OCR-Vorschau, Originalbeleg, PDF-Text und Bild-OCR. Bibliotheken werden bei Bedarf vom CDN geladen; Offline-OCR nicht garantiert. Rechnungsnummer nur Vorschau.
+
+0.5.9: Lokale Zuordnungsvorschläge aus vorhandenen Buchungen; bis zu drei Kombinationen, nur per Antippen übernommen. Keine Änderung der Datenbank.
+
+0.6.2: Backup mit SHA-256, Prüfung, manueller Speicherbestätigung und Sicherheitskopie vor Wiederherstellung. Keine Verschlüsselung.
+
+0.6.2: Datenbestand prüfen (nur lesend), CSV/XLSX-Sicherheitskopie vor Import, atomare Speicherung von Kopie und Import, zusätzliche Split-Konsistenzprüfung.
+
+0.6.3: Darstellung unter Mehr: Hell, Dunkel, Automatisch. Lokale Einstellung, unabhängig von Buchungsdaten.
+
+0.6.4: Entwicklermitteilungen und Feedback. messages.json im GitHub-Repository bearbeiten und committen. Neue Nachricht mit neuer eindeutiger id, date (JJJJ-MM-TT), type, title, text ergänzen. feedbackEmail mit gewünschter öffentlicher Empfängeradresse befüllen. Keine privaten Daten in dieser öffentlichen Datei ablegen. Nachrichtenabruf beim Start, bei Rückkehr und manuell; kein Push. Feedback öffnet E-Mail-Entwurf, kein automatischer Versand.
+
+0.6.5: Installationsassistent, keine Beispielprojekte bei neuen Datenbanken, Service Worker Navigation auf App-Einstieg begrenzt. Bestehende Datenbank unverändert.
+
+0.6.6: Kurzanleitung nach Installationshinweis und unter Mehr → Hilfe. Einmalige Anzeige auch für bestehende Nutzer. Offline verfügbar. Datenbank unverändert.
+
+0.6.7: Smaragd-Design, diagonales Muster, neue Navigation und Finanzkarten; keine Datenbankänderung.

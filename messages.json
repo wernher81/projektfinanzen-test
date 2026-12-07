@@ -1,0 +1,26 @@
+{
+  "feedbackEmail": "projektfinanzen.app@gmx.at",
+  "messages": [
+    {
+      "id": "welcome-064",
+      "date": "2026-12-07",
+      "type": "Update",
+      "title": "Willkommen bei Version 0.6.4",
+      "text": "Hier findest du künftig Informationen zu Updates und wichtigen Änderungen. Über Feedback senden kannst du Verbesserungsvorschläge und Fehlermeldungen melden."
+    },
+    {
+      "id": "install-065",
+      "date": "2026-12-07",
+      "type": "Update",
+      "title": "Version 0.6.5 – Installationsassistent",
+      "text": "Neue Nutzer erhalten eine Anleitung zur Installation. Bestehende Projekte und Buchungen bleiben unverändert."
+    },
+    {
+      "id": "guide-066",
+      "date": "2026-12-07",
+      "type": "Update",
+      "title": "Version 0.6.6 – Kurzanleitung",
+      "text": "Die Kurzanleitung ist jetzt direkt in der App unter Mehr → Hilfe verfügbar."
+    }
+  ]
+}

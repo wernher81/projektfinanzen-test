@@ -1,0 +1,6 @@
+const CACHE='pftest-v0.6.7';
+const ASSETS=['./','./index.html','./app.js','./import.js','./ocr.js','./suggestions.js','./manifest.json','./backup.js','./exchange.js','./theme.js','./messages.js','./install.js','./test-icon.png'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(url=>new Request(url,{cache:'reload'}))))));
+self.addEventListener('message',e=>{if(e.data?.type==='SKIP_WAITING')e.waitUntil(self.skipWaiting());});
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('pftest-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{if(!new URL(e.request.url).pathname.startsWith(new URL(self.registration.scope).pathname)||new URL(e.request.url).pathname.endsWith('/messages.json'))return; if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return; e.respondWith(caches.open(CACHE).then(async c=>{if(e.request.mode==='navigate'&&[new URL('./',self.location.href).pathname,new URL('./index.html',self.location.href).pathname].includes(new URL(e.request.url).pathname))return (await c.match('./index.html'))||fetch(e.request);return (await c.match(e.request))||fetch(e.request);}));});
