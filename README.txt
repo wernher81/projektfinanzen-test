@@ -46,4 +46,6 @@ Import: XLSX und CSV mit Kopfzeile, Spaltenzuordnung, Vorschau und Dublettenprü
 
 0.6.10 TEST: Chevron rechts innerhalb der Projektkarte; Update-Hinweis und Aktion direkt unter App-Aktualisierung.
 
-0.6.11 TEST: Integriertes Einstellungssymbol; Projektmenü per Tipp außerhalb schließen, ohne Schließen-Schaltfläche.
+0.6.12 TEST: Integriertes Einstellungssymbol; Projektmenü per Tipp außerhalb schließen, ohne Schließen-Schaltfläche.
+
+0.6.12 TEST: Projektmenü schließt bei Hintergrund-Tap über click bzw. touchend; kein Durchklicken.
