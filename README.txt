@@ -43,3 +43,7 @@ Import: XLSX und CSV mit Kopfzeile, Spaltenzuordnung, Vorschau und Dublettenprü
 0.6.8 TEST: Emerald-Design, kompaktere Projektkarten, Buchungsformular, Buchungsliste und gruppierte Einstellungen. Datenbank unverändert.
 
 0.6.9 TEST: Vier Farbkonzepte, schlanke Menüaktionen, Chevron-Symbole.
+
+0.6.10 TEST: Chevron rechts innerhalb der Projektkarte; Update-Hinweis und Aktion direkt unter App-Aktualisierung.
+
+0.6.11 TEST: Integriertes Einstellungssymbol; Projektmenü per Tipp außerhalb schließen, ohne Schließen-Schaltfläche.
