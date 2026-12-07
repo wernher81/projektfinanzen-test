@@ -39,3 +39,5 @@ Import: XLSX und CSV mit Kopfzeile, Spaltenzuordnung, Vorschau und Dublettenprü
 0.6.6: Kurzanleitung nach Installationshinweis und unter Mehr → Hilfe. Einmalige Anzeige auch für bestehende Nutzer. Offline verfügbar. Datenbank unverändert.
 
 0.6.7: Smaragd-Design, diagonales Muster, neue Navigation und Finanzkarten; keine Datenbankänderung.
+
+0.6.8 TEST: Emerald-Design, kompaktere Projektkarten, Buchungsformular, Buchungsliste und gruppierte Einstellungen. Datenbank unverändert.
