@@ -21,3 +21,15 @@
  window.addEventListener('appinstalled',dismiss);
  let seen=false;try{seen=localStorage.getItem(key)==='1'}catch{}if(!seen&&!standalone())guide();else if(!quickSeen())quick();
 })();
+
+(()=>{
+ const b=document.getElementById('shareApp'),status=document.getElementById('shareAppStatus'),field=document.getElementById('shareAppLink');
+ if(!b||!status||!field)return;
+ const url=new URL('./',location.href).href;
+ b.onclick=async()=>{
+  status.hidden=true;field.hidden=true;
+  if(typeof navigator.share==='function'){try{await navigator.share({title:document.title,url});return}catch(e){if(e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(url);status.textContent='App-Link kopiert.';status.hidden=false}
+  catch{field.value=url;field.hidden=false;field.focus();field.select();status.textContent='Link markieren und kopieren.';status.hidden=false}
+ };
+})();
