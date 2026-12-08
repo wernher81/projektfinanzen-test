@@ -20,13 +20,14 @@ function backupValidate(v){
  for(const a of groups.values()){if(a.some(x=>x.date!==a[0].date||x.kind!==a[0].kind))throw Error('Inkonsistente Splittbuchung');}
  return v;
 }
-async function backupPack(v){const payload=JSON.stringify(v);return JSON.stringify({format:'ProjektFinanzen-backup',formatVersion:1,appVersion:'0.6.37',createdAt:new Date().toISOString(),sha256:await backupHash(payload),payload})}
-const pfDataAppVersion='0.6.37';
+async function backupPack(v){const payload=JSON.stringify(v);return JSON.stringify({format:'ProjektFinanzen-backup',formatVersion:1,appVersion:'0.6.38',createdAt:new Date().toISOString(),sha256:await backupHash(payload),payload})}
+const pfDataAppVersion='0.6.38';
 function pfCompatibility(e,expected){
  if(!e||e.format!==expected)throw Error('Falscher Dateityp. Bitte passende Backup- oder Austauschdatei auswählen.');
- if(e.formatVersion!==1)throw Error('Datenformat '+String(e.formatVersion)+' wird nicht unterstützt. Bitte App aktualisieren oder kompatible Datei verwenden. Keine Daten geändert.');
+ if(e.formatVersion!==1&&!(expected==='ProjektFinanzen-exchange'&&e.formatVersion===2))throw Error('Datenformat '+String(e.formatVersion)+' wird nicht unterstützt. Bitte App aktualisieren oder kompatible Datei verwenden. Keine Daten geändert.');
  if(e.appVersion!=null&&(typeof e.appVersion!=='string'||!/^\d+\.\d+\.\d+$/.test(e.appVersion)))throw Error('Ungültige Absenderversion.');
- return 'Absenderversion: '+(e.appVersion||'unbekannt (ältere Datei)')+'\nEigene Version: '+pfDataAppVersion+'\nDatenformat: 1 · kompatibel';
+ if(e.formatVersion===2||e.minAppVersion!=null){if(typeof e.minAppVersion!=='string'||!/^\d+\.\d+\.\d+$/.test(e.minAppVersion))throw Error('Ungültige Mindestversion');const a=pfDataAppVersion.split('.').map(Number),m=e.minAppVersion.split('.').map(Number);const i=a.findIndex((x,k)=>x!==m[k]);if(i>=0&&a[i]<m[i])throw Error('Mindestens App-Version '+e.minAppVersion+' erforderlich. Bitte aktualisieren.');}
+ return 'Absenderversion: '+(e.appVersion||'unbekannt (ältere Datei)')+'\nEigene Version: '+pfDataAppVersion+'\nDatenformat: '+e.formatVersion+' · kompatibel'+(e.minAppVersion?' · Mindestversion '+e.minAppVersion:'');
 }
 async function pfReadEnvelope(e,expected){
  const info=pfCompatibility(e,expected);
@@ -38,7 +39,7 @@ function backupSummary(v){return `${v.projects.length} Projekte, ${v.entries.len
 let backupPending=null;
 function backupStatus(){if(!s)return;const b=backupSettings(),days=b.days??7;const overdue=days>0&&(!b.confirmed||Date.now()-Date.parse(b.confirmed)>=days*86400000);$('backupStatus').textContent=(b.confirmed?'Letzte bestätigte Sicherung: '+new Date(b.confirmed).toLocaleString('de-AT'):'Noch keine bestätigte Sicherung')+(overdue?' · Backup empfohlen':'');$('backupDays').value=String(days);$('backupConfirm').hidden=!backupPending;}
 $('backupDays').onchange=()=>{backupSet({...backupSettings(),days:Number($('backupDays').value)});backupStatus()};
-function backupFilename(prefix='Backup'){return `ProjektFinanzen-${prefix}-${new Date().toISOString().replace(/[:.]/g,'-')}-v0.6.37.json`}
+function backupFilename(prefix='Backup'){return `ProjektFinanzen-${prefix}-${new Date().toISOString().replace(/[:.]/g,'-')}-v0.6.38.json`}
 $('backup').onclick=async()=>{try{if(!s)return;const snapshot=JSON.parse(JSON.stringify(s));backupValidate(snapshot);const text=await backupPack(snapshot);await backupRead(text);download(backupFilename(),text,'application/json');backupPending={date:new Date().toISOString(),hash:await backupHash(JSON.stringify(snapshot))};backupStatus()}catch(e){pfAlert('Backup fehlgeschlagen: '+e.message)}};
 $('backupConfirm').onclick=()=>{if(!backupPending)return;backupSet({...backupSettings(),confirmed:backupPending.date,hash:backupPending.hash});backupPending=null;backupStatus()};
 $('backupVerify').onchange=async()=>{try{const f=$('backupVerify').files[0];if(!f)return;const {v,verified,info}=await backupRead(await f.text());pfAlert(info+'\n'+backupSummary(v)+'\n'+(verified?'Prüfsumme korrekt.':'Älteres Backup ohne Prüfsumme; Struktur geprüft.'))}catch(e){pfAlert('Backup nicht gültig: '+e.message)}finally{$('backupVerify').value=''}};
