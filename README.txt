@@ -54,10 +54,12 @@ Import: XLSX und CSV mit Kopfzeile, Spaltenzuordnung, Vorschau und Dublettenprü
 
 0.6.14 TEST: Abgestufte Projektkarten nach Hierarchieebene, passend zu allen Farbpaletten und Hell-/Dunkelmodus; kompakte Einrückung. Datenmodell unverändert.
 
-0.6.39 TEST: Kombinierbare Austauschfilter, Buchungsauswahl, optionale Belege und Teilen von Austauschdateien/Backups. Splittbuchungen bleiben vollständig.
+0.6.40 TEST: Kombinierbare Austauschfilter, Buchungsauswahl, optionale Belege und Teilen von Austauschdateien/Backups. Splittbuchungen bleiben vollständig.
 
-0.6.39 TEST: Gemeinsame Format- und Prüfsummenprüfung für Backups und Austauschdateien; Absender- und Empfängerversion in Importbestätigung. Ältere Format-1-Dateien bleiben lesbar.
+0.6.40 TEST: Gemeinsame Format- und Prüfsummenprüfung für Backups und Austauschdateien; Absender- und Empfängerversion in Importbestätigung. Ältere Format-1-Dateien bleiben lesbar.
 
-0.6.39 TEST: Austauschformat 2 mit Mindestversion 0.6.39, Format 1 weiterhin lesbar, Importkontrolle und Filterstatus.
+0.6.40 TEST: Austauschformat 2 mit Mindestversion 0.6.40, Format 1 weiterhin lesbar, Importkontrolle und Filterstatus.
 
-0.6.39 TEST: differenzierte Importfehler, Update-Navigation und Filterreset. Austauschformat 2 weiterhin ab 0.6.38.
+0.6.40 TEST: differenzierte Importfehler, Update-Navigation und Filterreset. Austauschformat 2 weiterhin ab 0.6.38.
+
+0.6.40 TEST: Benutzerprofil, Erstellungsdetails und auswählbare Austauschbuchungen mit Konfliktvergleich.
