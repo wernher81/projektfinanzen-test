@@ -54,4 +54,4 @@ Import: XLSX und CSV mit Kopfzeile, Spaltenzuordnung, Vorschau und Dublettenprü
 
 0.6.14 TEST: Abgestufte Projektkarten nach Hierarchieebene, passend zu allen Farbpaletten und Hell-/Dunkelmodus; kompakte Einrückung. Datenmodell unverändert.
 
-0.6.34 TEST: Kombinierbare Austauschfilter, Buchungsauswahl, optionale Belege und Teilen von Austauschdateien/Backups. Splittbuchungen bleiben vollständig.
+0.6.35 TEST: Kombinierbare Austauschfilter, Buchungsauswahl, optionale Belege und Teilen von Austauschdateien/Backups. Splittbuchungen bleiben vollständig.
