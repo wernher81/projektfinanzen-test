@@ -1,5 +1,5 @@
-const CACHE='pftest-v0.6.60';
-const ASSETS=['./','./index.html','./app.js','./import.js','./ocr.js','./suggestions.js','./manifest.json','./backup.js','./exchange.js','./theme.js','./messages.js','./install.js','./projektfinanzen-icon.svg','./ProjektFinanzen_TEST_icon4_180.png','./ProjektFinanzen_TEST_icon4_192.png','./ProjektFinanzen_TEST_icon4_512.png'];
+const CACHE='pftest-v0.6.68';
+const ASSETS=['./','./index.html','./app.js','./state.js','./release.css','./vendor/pdfjs/pdf.min.mjs','./vendor/pdfjs/pdf.worker.min.mjs','./vendor/tesseract/tesseract.min.js','./vendor/tesseract/worker.min.js','./import.js','./ocr.js','./suggestions.js','./manifest.json','./backup.js','./exchange.js','./theme.js','./messages.js','./install.js','./projektfinanzen-icon.svg','./ProjektFinanzen_TEST_icon4_180.png','./ProjektFinanzen_TEST_icon4_192.png','./ProjektFinanzen_TEST_icon4_512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(url=>new Request(url,{cache:'reload'}))))));
 self.addEventListener('message',e=>{if(e.data?.type==='SKIP_WAITING')e.waitUntil(self.skipWaiting());});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('pftest-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

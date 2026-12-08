@@ -1,0 +1,112 @@
+// The revision lives beside the data so backup format 1 remains compatible.
+const emptyState = () => ({version:1, projects:[], entries:[]});
+let db, s, editing=null, attachment=null;
+let storedState, storedRevision, writeQueue=Promise.resolve(), writeGeneration=0;
+const stateConflict = () => Object.assign(
+  Error('Der Datenbestand wurde in einem anderen Fenster geändert. Diese Änderung wurde nicht gespeichert. Bitte den aktuellen Stand prüfen und den Vorgang wiederholen.'),
+  {code:'PF_WRITE_CONFLICT'}
+);
+
+function readState() {
+  return new Promise((resolve,reject) => {
+    const tx=db.transaction('state'), store=tx.objectStore('state');
+    const data=store.get('main'), revision=store.get('revision');
+    tx.oncomplete=()=>resolve({data:data.result, revision:revision.result});
+    tx.onabort=()=>reject(tx.error || Error('Daten konnten nicht gelesen werden.'));
+  });
+}
+
+function updateStateView() {
+  s.categories=categoryList();
+  render();
+  if(typeof backupStatus==='function')backupStatus();
+}
+
+function writeState(snapshot, baseline, recoveryKey) {
+  return new Promise((resolve,reject) => {
+    const tx=db.transaction('state','readwrite'), store=tx.objectStore('state');
+    const data=store.get('main'), revision=store.get('revision'), nextRevision=uid();
+    let conflict=false;
+    revision.onsuccess=()=>{
+      // Compare both values. An older client can write without updating the revision.
+      if(revision.result!==baseline.revision || JSON.stringify(data.result)!==JSON.stringify(baseline.data)){
+        conflict=true;
+        tx.abort();
+        return;
+      }
+      if(recoveryKey)store.put(data.result ?? emptyState(),recoveryKey);
+      store.put(snapshot,'main');
+      store.put(nextRevision,'revision');
+    };
+    tx.oncomplete=()=>resolve(nextRevision);
+    tx.onabort=()=>reject(conflict ? stateConflict() : tx.error || Error('Speichern fehlgeschlagen.'));
+  });
+}
+
+function enqueueState(snapshot, replacement) {
+  const generation=writeGeneration;
+  const job=writeQueue.then(async()=>{
+    if(generation!==writeGeneration)throw stateConflict();
+    if(replacement && JSON.stringify(s)!==replacement.previous)throw stateConflict();
+    try{
+      storedRevision=await writeState(snapshot,{data:storedState,revision:storedRevision},replacement?.recoveryKey);
+      storedState=snapshot;
+    }catch(error){
+      writeGeneration++;
+      if(error.code==='PF_WRITE_CONFLICT'){
+        try{
+          const latest=await readState();
+          storedState=latest.data;
+          storedRevision=latest.revision;
+        }catch{/* Keep the last confirmed state and require another revision check. */}
+      }
+      s=structuredClone(storedState ?? emptyState());
+      updateStateView();
+      throw error;
+    }
+    if(replacement){
+      writeGeneration++;
+      s=structuredClone(snapshot);
+    }
+    updateStateView();
+  });
+  writeQueue=job.catch(()=>{});
+  return job;
+}
+
+async function save() {
+  s.categories=categoryList();
+  try{
+    await enqueueState(structuredClone(s));
+    return true;
+  }catch(error){
+    pfAlert(error.message);
+    return false;
+  }
+}
+
+function replaceState(next, previous, recoveryKey) {
+  return enqueueState(structuredClone(next),{previous:JSON.stringify(previous),recoveryKey});
+}
+
+const stateRequest=indexedDB.open('ProjektFinanzen_TEST',2);
+stateRequest.onupgradeneeded=event=>{
+  if(event.oldVersion===0)stateRequest.result.createObjectStore('state');
+};
+stateRequest.onblocked=()=>pfAlert('Bitte andere Fenster und Homescreen-Instanzen von ProjektFinanzen schließen. Die Datenbank-Aktualisierung wartet.');
+stateRequest.onerror=()=>pfAlert('Datenbank nicht verfügbar. Falls ein Update installiert wurde, die App neu laden.');
+stateRequest.onsuccess=async()=>{
+  db=stateRequest.result;
+  db.onversionchange=()=>{db.close();pfAlert('Die Datenbank wird in einem anderen Fenster aktualisiert. Bitte diese Seite neu laden.');};
+  try{
+    const initial=await readState();
+    storedState=initial.data;
+    storedRevision=initial.revision;
+    s=structuredClone(storedState ?? emptyState());
+    updateStateView();
+    recProcess();
+    if(typeof backupStartup==='function')backupStartup();
+  }catch{
+    pfAlert('Datenbank konnte nicht gelesen werden.');
+  }
+};

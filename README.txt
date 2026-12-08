@@ -63,3 +63,13 @@ Import: XLSX und CSV mit Kopfzeile, Spaltenzuordnung, Vorschau und Dublettenprü
 0.6.40 TEST: differenzierte Importfehler, Update-Navigation und Filterreset. Austauschformat 2 weiterhin ab 0.6.38.
 
 0.6.40 TEST: Benutzerprofil, Erstellungsdetails und auswählbare Austauschbuchungen mit Konfliktvergleich.
+
+0.6.68 TEST
+- Gemeinsame atomare Revision für Buchungen, Projekte, Serien und Importe.
+  Bei einer Konfliktmeldung den aktuellen Stand prüfen und den Vorgang wiederholen.
+- PDF.js 4.10.38 sowie Tesseract.js 5.1.1 (Browser-Bundle und Worker) werden lokal ausgeliefert.
+  Die jeweiligen Apache-2.0-Lizenzen liegen in vendor/. Bild-OCR benötigt beim ersten
+  Einsatz weiterhin Zugriff auf den Tesseract-Kern und die Sprachmodelle.
+- file-crypto.js enthält einen isolierten Prototyp für AES-256-GCM-Dateien mit
+  PBKDF2-SHA-256. Die Anwendung lädt ihn nicht. Backup- und Austauschformate bleiben
+  unverändert. Eine Aktivierung setzt eine gesonderte Sicherheitsprüfung voraus.
