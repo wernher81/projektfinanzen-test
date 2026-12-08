@@ -1,7 +1,7 @@
 (()=>{
  const key='pftest-theme', root=document.documentElement, select=document.getElementById('themeChoice'), media=matchMedia('(prefers-color-scheme: dark)');
  const palette=document.getElementById('paletteChoice'), paletteKey='pftest-palette'; let mode='system';try{const saved=localStorage.getItem(key);if(['system','light','dark'].includes(saved))mode=saved}catch(e){}
- try{const saved=localStorage.getItem(paletteKey);if([...palette.options].some(o=>o.value===saved))palette.value=saved}catch(e){}
+ palette.value='neon';try{const saved=localStorage.getItem(paletteKey);if([...palette.options].some(o=>o.value===saved))palette.value=saved}catch(e){}
  palette.addEventListener('change',()=>{try{localStorage.setItem(paletteKey,palette.value)}catch(e){}apply()});
  function apply(){root.dataset.palette=palette.value;if(mode==='system')root.removeAttribute('data-theme');else root.dataset.theme=mode;select.value=mode;document.querySelector('meta[name="theme-color"]').content=getComputedStyle(root).getPropertyValue('--bg').trim();}
  select.addEventListener('change',()=>{mode=select.value;try{localStorage.setItem(key,mode)}catch(e){}apply()});
@@ -10,4 +10,4 @@
  for(const [id,path] of Object.entries(paths)){const b=document.getElementById(id);if(b)b.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`)}
 })();
 
-(()=>{const el=document.getElementById('fontChoice');if(!el)return;const key='pftest-font-size';try{const saved=localStorage.getItem(key);if(['normal','large','xl'].includes(saved))el.value=saved}catch(e){}function apply(){document.documentElement.dataset.font=el.value;try{localStorage.setItem(key,el.value)}catch(e){}}el.addEventListener('change',apply);apply()})();
+(()=>{const el=document.getElementById('fontChoice');if(!el)return;const key='pftest-font-size';el.value='normal';try{const saved=localStorage.getItem(key);if(['normal','large','xl'].includes(saved))el.value=saved}catch(e){}function apply(){document.documentElement.dataset.font=el.value;try{localStorage.setItem(key,el.value)}catch(e){}}el.addEventListener('change',apply);apply()})();
