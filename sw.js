@@ -1,4 +1,4 @@
-const CACHE='pftest-v0.6.32';
+const CACHE='pftest-v0.6.33';
 const ASSETS=['./','./index.html','./app.js','./import.js','./ocr.js','./suggestions.js','./manifest.json','./backup.js','./exchange.js','./theme.js','./messages.js','./install.js','./projektfinanzen-icon.svg','./ProjektFinanzen_TEST_180.png','./ProjektFinanzen_TEST_512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(url=>new Request(url,{cache:'reload'}))))));
 self.addEventListener('message',e=>{if(e.data?.type==='SKIP_WAITING')e.waitUntil(self.skipWaiting());});
