@@ -20,13 +20,13 @@ function backupValidate(v){
  for(const a of groups.values()){if(a.some(x=>x.date!==a[0].date||x.kind!==a[0].kind))throw Error('Inkonsistente Splittbuchung');}
  return v;
 }
-async function backupPack(v){const payload=JSON.stringify(v);return JSON.stringify({format:'ProjektFinanzen-backup',formatVersion:1,appVersion:'0.6.30',createdAt:new Date().toISOString(),sha256:await backupHash(payload),payload})}
+async function backupPack(v){const payload=JSON.stringify(v);return JSON.stringify({format:'ProjektFinanzen-backup',formatVersion:1,appVersion:'0.6.31',createdAt:new Date().toISOString(),sha256:await backupHash(payload),payload})}
 async function backupRead(text){let v=JSON.parse(text),verified=false;if(v.format==='ProjektFinanzen-backup'){if(v.formatVersion!==1||typeof v.payload!=='string'||await backupHash(v.payload)!==v.sha256)throw Error('Prüfsumme falsch oder Dateiformat unbekannt');v=JSON.parse(v.payload);verified=true}return {v:backupValidate(v),verified}}
 function backupSummary(v){return `${v.projects.length} Projekte, ${v.entries.length} Buchungen, ${v.entries.reduce((n,x)=>n+receiptsOf(x).length,0)} Belege, ${(v.series||[]).length} Buchungsserien`}
 let backupPending=null;
 function backupStatus(){if(!s)return;const b=backupSettings(),days=b.days??7;const overdue=days>0&&(!b.confirmed||Date.now()-Date.parse(b.confirmed)>=days*86400000);$('backupStatus').textContent=(b.confirmed?'Letzte bestätigte Sicherung: '+new Date(b.confirmed).toLocaleString('de-AT'):'Noch keine bestätigte Sicherung')+(overdue?' · Backup empfohlen':'');$('backupDays').value=String(days);$('backupConfirm').hidden=!backupPending;}
 $('backupDays').onchange=()=>{backupSet({...backupSettings(),days:Number($('backupDays').value)});backupStatus()};
-function backupFilename(prefix='Backup'){return `ProjektFinanzen-${prefix}-${new Date().toISOString().replace(/[:.]/g,'-')}-v0.6.30.json`}
+function backupFilename(prefix='Backup'){return `ProjektFinanzen-${prefix}-${new Date().toISOString().replace(/[:.]/g,'-')}-v0.6.31.json`}
 $('backup').onclick=async()=>{try{if(!s)return;const snapshot=JSON.parse(JSON.stringify(s));backupValidate(snapshot);const text=await backupPack(snapshot);await backupRead(text);download(backupFilename(),text,'application/json');backupPending={date:new Date().toISOString(),hash:await backupHash(JSON.stringify(snapshot))};backupStatus()}catch(e){pfAlert('Backup fehlgeschlagen: '+e.message)}};
 $('backupConfirm').onclick=()=>{if(!backupPending)return;backupSet({...backupSettings(),confirmed:backupPending.date,hash:backupPending.hash});backupPending=null;backupStatus()};
 $('backupVerify').onchange=async()=>{try{const f=$('backupVerify').files[0];if(!f)return;const {v,verified}=await backupRead(await f.text());pfAlert(backupSummary(v)+'\n'+(verified?'Prüfsumme korrekt.':'Älteres Backup ohne Prüfsumme; Struktur geprüft.'))}catch(e){pfAlert('Backup nicht gültig: '+e.message)}finally{$('backupVerify').value=''}};
