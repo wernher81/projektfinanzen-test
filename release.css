@@ -1,13 +1,14 @@
 h1:has(.pf-brand-icon) { gap: 5px }
-h1 .pf-brand-icon { background: #18271b; border-radius: 7px; color: #92f51a }
+h1 .pf-brand-icon { background: transparent; border-radius: 7px; color: #92f51a }
 h1 .pf-brand-word {
-  background: #18271b;
-  color: #92f51a;
-  border-radius: 6px;
-  padding: 2px 6px;
+  background: transparent;
+  color: var(--ink);
+  padding: 0;
 }
-h1 .pf-brand-word strong { color: inherit }
-body:not(:has(#welcome:not([hidden]))) h1 .pf-brand-word strong { border: 0 }
+h1 .pf-brand-word strong {
+  color: #92f51a;
+  border-bottom: 0.75px solid #92f51a;
+}
 h1 .pf-test-badge {
   font-size: .55em;
   color: var(--ink);
