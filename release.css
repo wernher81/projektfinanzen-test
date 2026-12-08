@@ -232,3 +232,61 @@ body:has(#welcome:not([hidden])) > nav { display: none }
   border: 0 !important;
   box-shadow: none !important;
 }
+
+/* Shared spacing scale; preserve existing compact controls and hidden states. */
+:root {
+  --pf-space-xs: 8px;
+  --pf-space-sm: 12px;
+  --pf-space-md: 16px;
+  --pf-space-lg: 24px;
+}
+.page h2, dialog h2, .settings-card h2 {
+  margin-block: 0 var(--pf-space-sm);
+}
+.page h3, dialog h3 { margin-block: var(--pf-space-md) var(--pf-space-sm); }
+.page label:has(> input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden])),
+.page label:has(> select), .page label:has(> textarea),
+dialog label:has(> input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden])),
+dialog label:has(> select), dialog label:has(> textarea) {
+  display: block;
+  margin-block: 0 var(--pf-space-md);
+}
+.page label > :is(select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden])),
+dialog label > :is(select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden])) {
+  margin-block: var(--pf-space-xs) 0;
+}
+.page :is(.booking-grid,.filter-grid,.filter-actions,.booking-actions),
+dialog .pf-dialog-actions { gap: var(--pf-space-xs); }
+.page .settings-card { padding: var(--pf-space-sm); margin-block: var(--pf-space-md); }
+#new .booking-extras { gap: var(--pf-space-xs); }
+#new .booking-extras > div { display: contents; }
+#new .booking-extras #splitToggle { grid-column: 1; grid-row: 1; }
+#new .booking-extras label:has(#recActive) { grid-column: 2; grid-row: 1; }
+#new .booking-extras label:has(#ocrFile) { grid-column: 3; grid-row: 1; }
+#new .booking-extras label:has(#receipt) { grid-column: 4; grid-row: 1; }
+#new .booking-extras :is(#splitRows,#recFields):not([hidden]) {
+  grid-column: 1 / -1;
+  padding-top: var(--pf-space-sm);
+  border-top: 1px solid var(--line);
+  margin-top: var(--pf-space-xs);
+}
+#new .booking-extras #splitRows:not([hidden]) { grid-row: 2; }
+#new .booking-extras #recFields:not([hidden]) { grid-row: 3; }
+#new .booking-extras #recFields:not([hidden])::before {
+  content: "Serienbuchung";
+  display: block;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: var(--pf-space-sm);
+}
+#new .booking-extras :is(#ocrStatus,#receiptstatus):not(:empty) { grid-column: 1 / -1; overflow-wrap: anywhere; }
+#new .booking-extras :is(#ocrStatus,#receiptstatus):empty { display: none; }
+#new .booking-extras #removeReceipt:not([hidden]) { grid-column: 1 / -1; }
+#new .booking-actions { margin-top: var(--pf-space-md); }
+#new .booking-extras label:has(#recActive:checked):not(:focus-within) { outline: none; }
+@media (max-width: 390px) {
+  #new .booking-extras label:has(#ocrFile) { grid-column: 1; grid-row: 2; }
+  #new .booking-extras label:has(#receipt) { grid-column: 2; grid-row: 2; }
+  #new .booking-extras #splitRows:not([hidden]) { grid-row: 3; }
+  #new .booking-extras #recFields:not([hidden]) { grid-row: 4; }
+}
