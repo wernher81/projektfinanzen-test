@@ -90,8 +90,12 @@ function replaceState(next, previous, recoveryKey) {
 }
 
 const stateRequest=indexedDB.open('ProjektFinanzen_TEST',2);
+let firstDatabaseOpen=false;
 stateRequest.onupgradeneeded=event=>{
-  if(event.oldVersion===0)stateRequest.result.createObjectStore('state');
+  if(event.oldVersion===0){
+    firstDatabaseOpen=true;
+    stateRequest.result.createObjectStore('state');
+  }
 };
 stateRequest.onblocked=()=>pfAlert('Bitte andere Fenster und Homescreen-Instanzen von ProjektFinanzen schließen. Die Datenbank-Aktualisierung wartet.');
 stateRequest.onerror=()=>pfAlert('Datenbank nicht verfügbar. Falls ein Update installiert wurde, die App neu laden.');
@@ -99,13 +103,15 @@ stateRequest.onsuccess=async()=>{
   db=stateRequest.result;
   db.onversionchange=()=>{db.close();pfAlert('Die Datenbank wird in einem anderen Fenster aktualisiert. Bitte diese Seite neu laden.');};
   try{
+    if(document.readyState==='loading')await new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}));
     const initial=await readState();
     storedState=initial.data;
     storedRevision=initial.revision;
     s=structuredClone(storedState ?? emptyState());
     updateStateView();
     recProcess();
-    if(typeof backupStartup==='function')backupStartup();
+    const welcomed=typeof welcomeOnStartup==='function' && welcomeOnStartup(firstDatabaseOpen);
+    if(!welcomed && typeof backupStartup==='function' && backupHasData())backupStartup();
   }catch{
     pfAlert('Datenbank konnte nicht gelesen werden.');
   }

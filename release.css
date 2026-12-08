@@ -6,7 +6,8 @@ h1 .pf-brand-word {
   border-radius: 6px;
   padding: 2px 6px;
 }
-h1 .pf-brand-word strong { color: inherit; border: 0 }
+h1 .pf-brand-word strong { color: inherit }
+body:not(:has(#welcome:not([hidden]))) h1 .pf-brand-word strong { border: 0 }
 h1 .pf-test-badge {
   font-size: .55em;
   color: var(--ink);
@@ -59,4 +60,111 @@ h1 .pf-test-badge {
   h1:has(.pf-brand-icon) { flex-wrap: wrap }
   #new .booking-actions { grid-template-columns: 1fr }
   #new .booking-actions button { white-space: normal }
+}
+
+body:has(#welcome:not([hidden])) {
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+}
+body:has(#welcome:not([hidden])) > h1 {
+  justify-content: center;
+  margin-bottom: 0;
+  zoom: 1.06;
+}
+body:has(#welcome:not([hidden])) > nav { display: none }
+#welcome.page:not([hidden]) {
+  max-width: 470px;
+  margin: clamp(14px, 4vh, 30px) auto 0;
+}
+.welcome-intro { text-align: center; margin-bottom: clamp(12px, 3vh, 22px) }
+.welcome-intro p:first-child {
+  font-size: calc(22px * var(--font-scale, 1));
+  font-weight: 700;
+  line-height: 1.24;
+  margin: 0;
+}
+.welcome-intro p:last-child {
+  color: var(--accent);
+  font-weight: 600;
+  margin: 9px 0 0;
+}
+.welcome-features {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.welcome-features li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  padding: 9px 10px;
+}
+.welcome-features li + li { border-top: 1px solid var(--line) }
+.welcome-symbol {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+.welcome-symbol svg { width: 19px; height: 19px }
+.welcome-features p {
+  color: var(--muted);
+  margin: 2px 0 0;
+  line-height: 1.32;
+  font-size: .92em;
+}
+.welcome-actions { display: grid; gap: 6px; margin-top: 12px }
+.welcome-actions button {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.welcome-actions #welcomeStart {
+  font-weight: 700;
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+}
+.welcome-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+#welcome footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: .8em;
+  margin-top: 10px;
+}
+.welcome-features strong {
+  display: block;
+  font-size: calc(16px * var(--font-scale, 1));
+  line-height: 1.25;
+}
+@media (max-height: 640px) {
+  body:has(#welcome:not([hidden])) {
+    padding-top: calc(12px + env(safe-area-inset-top));
+  }
+  #welcome.page:not([hidden]) { margin-top: 12px }
+  .welcome-intro { margin-bottom: 12px }
+  .welcome-intro p:first-child { font-size: calc(19px * var(--font-scale, 1)) }
+  .welcome-intro p:last-child { margin-top: 6px }
+  .welcome-features li { padding-block: 7px }
+  .welcome-features p { font-size: .82em }
+  .welcome-actions { margin-top: 8px }
+  #welcome footer { margin-top: 7px }
+}
+
+@media (min-height: 700px) {
+  body:has(#welcome:not([hidden])) > h1 { zoom: 1.1 }
+  #welcome.page:not([hidden]) { margin-top: clamp(36px, 5vh, 52px) }
+  .welcome-intro { margin-bottom: 28px }
+  .welcome-actions { margin-top: 20px; gap: 10px }
+  #welcome footer { margin-top: 16px }
 }

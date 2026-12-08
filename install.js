@@ -4,7 +4,6 @@
  const ios=/iPad|iPhone|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), android=/Android/i.test(navigator.userAgent);
  let promptEvent;
  const q=el('quickGuide'), qkey='pftest-quick-guide-seen';
- const quickSeen=()=>{try{return localStorage.getItem(qkey)==='1'}catch{return false}};
  function quick(){if(!q.open){q.showModal();q.scrollTop=0;}}
  function quickClose(){try{localStorage.setItem(qkey,'1')}catch{}if(q.open)q.close()}
  el('openQuickGuide').onclick=quick;el('quickGuideClose').onclick=quickClose;q.addEventListener('cancel',e=>{e.preventDefault();quickClose()});
@@ -49,12 +48,11 @@
   el('installNative').hidden=!promptEvent||standalone();
   if(!d.open)d.showModal();
  }
- function dismiss(){try{localStorage.setItem(key,'1')}catch{}if(d.open)d.close();if(!quickSeen())quick()}
+ function dismiss(){try{localStorage.setItem(key,'1')}catch{}if(d.open)d.close()}
  el('openInstallGuide').onclick=guide;el('installDismiss').onclick=dismiss;el('installLater').onclick=dismiss;d.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;el('installNative').hidden=standalone()});
  el('installNative').onclick=async()=>{if(!promptEvent)return;const p=promptEvent;promptEvent=null;el('installNative').hidden=true;try{await p.prompt();if((await p.userChoice).outcome==='accepted')dismiss()}catch{}};
  window.addEventListener('appinstalled',dismiss);
- let seen=false;try{seen=localStorage.getItem(key)==='1'}catch{}if(!seen&&!standalone())guide();else if(!quickSeen())quick();
 })();
 
 (()=>{
