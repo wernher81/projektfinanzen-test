@@ -44,7 +44,7 @@ function editProject(id){
 // Updates do not modify IndexedDB or its schema.
 (()=>{
  const status=$('checkStatus'), notice=$('updateNotice');
- const retry=sessionStorage.getItem('pfImportRetry');if(retry&&retry!=='0.6.41'){sessionStorage.removeItem('pfImportRetry');status.textContent='Aktualisierung abgeschlossen. Bitte den Dateiimport erneut durchführen.';}
+ const retry=sessionStorage.getItem('pfImportRetry');if(retry&&retry!=='0.6.42'){sessionStorage.removeItem('pfImportRetry');status.textContent='Aktualisierung abgeschlossen. Bitte den Dateiimport erneut durchführen.';}
  if(!('serviceWorker' in navigator)){status.textContent='Updates werden in diesem Browser nicht unterstützt.';return;}
  let reg, applying=false, reloading=false;
  const show=()=>{const ready=Boolean(reg?.waiting&&navigator.serviceWorker.controller);notice.hidden=!ready;$('checkUpdate').hidden=ready;if(ready)status.textContent='';};
