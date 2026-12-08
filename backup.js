@@ -20,8 +20,8 @@ function backupValidate(v){
  for(const a of groups.values()){if(a.some(x=>x.date!==a[0].date||x.kind!==a[0].kind))throw Error('Inkonsistente Splittbuchung');}
  return v;
 }
-async function backupPack(v){const payload=JSON.stringify(v);return JSON.stringify({format:'ProjektFinanzen-backup',formatVersion:1,appVersion:'0.6.52',createdAt:new Date().toISOString(),sha256:await backupHash(payload),payload})}
-const pfDataAppVersion='0.6.52';
+async function backupPack(v){const payload=JSON.stringify(v);return JSON.stringify({format:'ProjektFinanzen-backup',formatVersion:1,appVersion:'0.6.53',createdAt:new Date().toISOString(),sha256:await backupHash(payload),payload})}
+const pfDataAppVersion='0.6.53';
 function pfVersionError(e){return Object.assign(Error('Aktualisierung erforderlich'),{code:'PF_VERSION',required:typeof e.minAppVersion==='string'?e.minAppVersion:'unbekannt'})}
 async function pfImportError(e,prefix){
  if(e.code==='PF_VERSION'){
@@ -50,11 +50,11 @@ function backupSummary(v){return `${v.projects.length} Projekte, ${v.entries.len
 let backupPending=null;
 function backupStatus(){if(!s)return;const b=backupSettings(),days=b.days??7;const overdue=days>0&&(!b.confirmed||Date.now()-Date.parse(b.confirmed)>=days*86400000);$('backupStatus').textContent=(b.confirmed?'Letzte bestätigte Sicherung: '+new Date(b.confirmed).toLocaleString('de-AT'):'Noch keine bestätigte Sicherung')+(overdue?' · Backup empfohlen':'');$('backupDays').value=String(days);$('backupConfirm').hidden=!backupPending;}
 $('backupDays').onchange=()=>{backupSet({...backupSettings(),days:Number($('backupDays').value)});backupStatus()};
-function backupFilename(prefix='Backup'){return `ProjektFinanzen-${prefix}-${new Date().toISOString().replace(/[:.]/g,'-')}-v0.6.52.json`}
+function backupFilename(prefix='Backup'){return `ProjektFinanzen-${prefix}-${new Date().toISOString().replace(/[:.]/g,'-')}-v0.6.53.json`}
 $('backup').onclick=async()=>{try{if(!s)return;const snapshot=JSON.parse(JSON.stringify(s));backupValidate(snapshot);const text=await backupPack(snapshot);await backupRead(text);const name=backupFilename();const file=new File([text],name,{type:'application/json'});if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:"ProjektFinanzen – Datensicherung"})}catch(e){if(e.name==='AbortError')return;download(name,text,'application/json')}}else download(name,text,'application/json');backupPending={date:new Date().toISOString(),hash:await backupHash(JSON.stringify(snapshot))};backupStatus();if(await pfConfirm('Wurde die Backup-Datei erfolgreich in Dateien / iCloud oder an einem anderen sicheren Ort gespeichert?'))$('backupConfirm').click()}catch(e){pfAlert('Backup fehlgeschlagen: '+e.message)}};
-$('backupConfirm').onclick=()=>{if(!backupPending)return;backupSet({...backupSettings(),confirmed:backupPending.date,hash:backupPending.hash});backupPending=null;backupStatus()};
+$('backupConfirm').onclick=()=>{if(!backupPending)return;backupSet({...backupSettings(),confirmed:backupPending.date,hash:backupPending.hash,remindAfter:0});backupPending=null;backupStatus()};
 $('backupVerify').onchange=async()=>{try{const f=$('backupVerify').files[0];if(!f)return;const {v,verified,info}=await backupRead(await f.text());pfAlert(info+'\n'+backupSummary(v)+'\n'+(verified?'Prüfsumme korrekt.':'Älteres Backup ohne Prüfsumme; Struktur geprüft.'))}catch(e){await pfImportError(e,'Backup nicht gültig: ')}finally{$('backupVerify').value=''}};
-$('restore').onchange=async()=>{try{const f=$('restore').files[0];if(!f||!s)return;const {v,verified,info}=await backupRead(await f.text());if(!await pfConfirm(info+'\nWiederherstellung: '+backupSummary(v)+'\n'+(verified?'Prüfsumme korrekt.':'Älteres Backup ohne Prüfsumme.')+'\nAlle aktuellen Daten werden ersetzt. Fortfahren?'))return;const old=JSON.parse(JSON.stringify(s));const safety=await backupPack(old);await backupRead(safety);download(backupFilename('Vor-Wiederherstellung'),safety,'application/json');if(!await pfConfirm('Sicherheitskopie wurde zum Download angeboten. Erst nach Speicherung in Dateien/iCloud bestätigen. Aktuelle Daten jetzt ersetzen?'))return;if(JSON.stringify(s)!==JSON.stringify(old))throw Error('Daten wurden inzwischen geändert. Bitte erneut beginnen.');await new Promise((resolve,reject)=>{const t=db.transaction('state','readwrite');const store=t.objectStore('state');store.put(old,'beforeRestore');store.put(v,'main');t.oncomplete=resolve;t.onabort=()=>reject(t.error||Error('Speichern abgebrochen'));t.onerror=()=>reject(t.error||Error('Speichern fehlgeschlagen'))});s=v;editing=null;backupPending=null;backupSet({...backupSettings(),confirmed:null,hash:null});resetBooking();render();backupStatus();pfAlert('Backup wiederhergestellt.');}catch(e){await pfImportError(e,'Wiederherstellung fehlgeschlagen: ')}finally{$('restore').value=''}};
+$('restore').onchange=async()=>{try{const f=$('restore').files[0];if(!f||!s)return;const {v,verified,info}=await backupRead(await f.text());if(!await pfConfirm(info+'\nWiederherstellung: '+backupSummary(v)+'\n'+(verified?'Prüfsumme korrekt.':'Älteres Backup ohne Prüfsumme.')+'\nAlle aktuellen Daten werden ersetzt. Fortfahren?'))return;const old=JSON.parse(JSON.stringify(s));const safety=await backupPack(old);await backupRead(safety);download(backupFilename('Vor-Wiederherstellung'),safety,'application/json');if(!await pfConfirm('Sicherheitskopie wurde zum Download angeboten. Erst nach Speicherung in Dateien/iCloud bestätigen. Aktuelle Daten jetzt ersetzen?'))return;if(JSON.stringify(s)!==JSON.stringify(old))throw Error('Daten wurden inzwischen geändert. Bitte erneut beginnen.');await new Promise((resolve,reject)=>{const t=db.transaction('state','readwrite');const store=t.objectStore('state');store.put(old,'beforeRestore');store.put(v,'main');t.oncomplete=resolve;t.onabort=()=>reject(t.error||Error('Speichern abgebrochen'));t.onerror=()=>reject(t.error||Error('Speichern fehlgeschlagen'))});s=v;editing=null;backupPending=null;backupSet({...backupSettings(),confirmed:null,hash:null,remindAfter:0});resetBooking();render();backupStatus();pfAlert('Backup wiederhergestellt.');}catch(e){await pfImportError(e,'Wiederherstellung fehlgeschlagen: ')}finally{$('restore').value=''}};
 
 $('integrityCheck').onclick=()=>{try{backupValidate(s);const groups=new Map();for(const x of s.entries)if(x.splitId)groups.set(x.splitId,(groups.get(x.splitId)||0)+1);const singles=[...groups.values()].filter(n=>n===1).length;$('integrityResult').textContent=backupSummary(s)+' · Struktur gültig.'+(singles?' Hinweis: '+singles+' einzelne Split-Teilbuchungen.':'');}catch(e){$('integrityResult').textContent='Prüfung fehlgeschlagen: '+e.message+' — keine Daten geändert.'}};
 
@@ -67,8 +67,9 @@ async function backupStartup(){
   return;
  }
  const b=backupSettings(),days=b.days??7;
+ if(Date.now()<(b.remindAfter||0))return;
  if(days>0&&(!b.confirmed||Date.now()-Date.parse(b.confirmed)>=days*86400000)&&!await backupCurrent()){
-  if(await pfConfirm('Eine externe Datensicherung ist fällig. Jetzt zur Datensicherung wechseln?'))backupOpen();
+  const d=document.createElement('dialog');d.className='pf-dialog';const actions=document.createElement('div');actions.className='pf-dialog-actions';let proceed=false;const add=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;actions.append(b)};add('Backup erstellen',()=>{proceed=true;d.close()});add('Ohne Sicherung fortfahren',()=>d.close());actions.lastElementChild.className='secondary pf-cancel';d.append(el('h2','Datensicherung empfohlen'),el('p','Eine externe Datensicherung ist fällig.'),actions);d.addEventListener('close',()=>{d.remove();backupSet({...backupSettings(),remindAfter:Date.now()+86400000});if(proceed)backupOpen()},{once:true});document.body.append(d);d.showModal();
  }
 }
 async function backupCurrent(){try{const b=backupSettings();return !!b.confirmed&&!!b.hash&&b.hash===await backupHash(JSON.stringify(s))}catch{return false}}
@@ -83,7 +84,7 @@ async function backupBeforeUpdate(){
  const actions=document.createElement('div');actions.className='pf-dialog-actions';let result=false;
  function add(label,fn,secondary=false){const b=document.createElement('button');b.type='button';b.textContent=label;if(secondary)b.className='secondary';b.onclick=fn;actions.append(b)}
  if(!current)add('Backup vor Update erstellen',()=>{d.close();backupOpen()});
- add(current?'Aktualisieren':'Ohne Backup aktualisieren',()=>{result=true;d.close()},!current);
+ add(current?'Aktualisieren':'Ohne Backup aktualisieren',()=>{if(!current)backupSet({...backupSettings(),remindAfter:Date.now()+86400000});result=true;d.close()},!current);
  add('Später aktualisieren',()=>d.close(),true);actions.lastElementChild.classList.add('pf-cancel');
  d.append(title,p,actions);d.addEventListener('close',()=>{d.remove();resolve(result)},{once:true});document.body.append(d);d.showModal();
  });
