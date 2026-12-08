@@ -44,12 +44,13 @@ function editProject(id){
 // Updates do not modify IndexedDB or its schema.
 (()=>{
  const status=$('checkStatus'), notice=$('updateNotice');
+ const retry=sessionStorage.getItem('pfImportRetry');if(retry&&retry!=='0.6.39'){sessionStorage.removeItem('pfImportRetry');status.textContent='Aktualisierung abgeschlossen. Bitte den Dateiimport erneut durchführen.';}
  if(!('serviceWorker' in navigator)){status.textContent='Updates werden in diesem Browser nicht unterstützt.';return;}
  let reg, applying=false, reloading=false;
  const show=()=>{const ready=Boolean(reg?.waiting&&navigator.serviceWorker.controller);notice.hidden=!ready;$('checkUpdate').hidden=ready;if(ready)status.textContent='';};
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(applying&&!reloading){reloading=true;location.reload();}});
  $('applyUpdate').onclick=async()=>{if(!reg?.waiting)return;if(typeof backupBeforeUpdate==='function'&&!await backupBeforeUpdate())return;applying=true;$('applyUpdate').disabled=true;$('updateStatus').textContent='Aktualisierung läuft …';reg.waiting.postMessage({type:'SKIP_WAITING'});};
- async function check(manual=false){if(!reg)return;try{await reg.update();show();if(manual&&!reg.waiting)status.textContent=reg.installing?'Update wird geprüft …':'Keine weitere Version gefunden.';}catch{if(manual)status.textContent='Updateprüfung nicht möglich. Bitte Internetverbindung prüfen.';}}
+ async function check(manual=false){if(!reg)return;try{await reg.update();show();if(manual&&!reg.waiting)status.textContent=reg.installing?'Update wird geprüft …':'Keine weitere Version gefunden. Falls die Austauschdatei eine neuere Version benötigt, warte auf ein kompatibles Update.';}catch{if(manual)status.textContent='Updateprüfung nicht möglich. Bitte Internetverbindung prüfen.';}}
  $('checkUpdate').onclick=()=>check(true);
  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>{reg=r;show();const watch=w=>w?.addEventListener('statechange',()=>{if(w.state==='installed'){show();if(!reg.waiting)status.textContent='';}});watch(reg.installing);reg.addEventListener('updatefound',()=>watch(reg.installing));check();document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});window.addEventListener('online',()=>check());setInterval(()=>{if(!document.hidden&&navigator.onLine)check();},60000);}).catch(()=>{status.textContent='Update-Dienst konnte nicht gestartet werden.';});
 })();
