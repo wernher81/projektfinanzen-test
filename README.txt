@@ -85,3 +85,12 @@ Import: XLSX und CSV mit Kopfzeile, Spaltenzuordnung, Vorschau und Dublettenprü
 - Tesseract.js-core 5.1.1 und tessdata_fast 4.1.0 (Deutsch und Englisch) werden
   lokal ausgeliefert und vom Service Worker für Offline-OCR zwischengespeichert.
   Die Lizenzen liegen in vendor/tesseract/core und vendor/tesseract/lang.
+
+0.6.71 TEST – Lokaler Freigabekandidat
+- Centgenaue Summen und Budgetberechnungen auch oberhalb der sicheren Ganzzahlgrenze.
+  Excel erhält sehr große Werte als exakten Dezimaltext für den Wiederimport.
+- Unveränderte Buchungszeilen und Projektkarten werden weiterverwendet.
+  Verdeckte Ansichten und geschlossene Buchungsgruppen werden bei Bedarf aufgebaut.
+- Lokale Schreibfehler und Speicherplatzmangel werden eindeutig angezeigt.
+  Scheitert ein Schreibauftrag beim Einreihen, wird die gesamte Transaktion abgebrochen.
+- IndexedDB-Datenbankversion, Backup- und Austauschformat bleiben unverändert.

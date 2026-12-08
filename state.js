@@ -27,20 +27,32 @@ function writeState(snapshot, baseline, recoveryKey) {
   return new Promise((resolve,reject) => {
     const tx=db.transaction('state','readwrite'), store=tx.objectStore('state');
     const data=store.get('main'), revision=store.get('revision'), nextRevision=uid();
-    let conflict=false;
-    revision.onsuccess=()=>{
-      // Compare both values. An older client can write without updating the revision.
-      if(revision.result!==baseline.revision || JSON.stringify(data.result)!==JSON.stringify(baseline.data)){
-        conflict=true;
-        tx.abort();
-        return;
-      }
-      if(recoveryKey)store.put(data.result ?? emptyState(),recoveryKey);
-      store.put(snapshot,'main');
-      store.put(nextRevision,'revision');
+    let failure;
+    tx.onerror=event=>{
+      const error=event.target.error;
+      // Requests cancelled by abort must not replace the original cause.
+      if(error?.name!=='AbortError')failure??=error;
     };
     tx.oncomplete=()=>resolve(nextRevision);
-    tx.onabort=()=>reject(conflict ? stateConflict() : tx.error || Error('Speichern fehlgeschlagen.'));
+    tx.onabort=()=>reject(failure || tx.error || Error('IndexedDB-Transaktion abgebrochen.'));
+    revision.onsuccess=()=>{
+      try{
+        // An older client can write without updating the revision.
+        if(revision.result!==baseline.revision || JSON.stringify(data.result)!==JSON.stringify(baseline.data)){
+          failure=stateConflict();
+          tx.abort();
+          return;
+        }
+        if(recoveryKey)store.put(data.result ?? emptyState(),recoveryKey);
+        store.put(snapshot,'main');
+        store.put(nextRevision,'revision');
+      }catch(error){
+        // A synchronous error scheduling a later write must roll back
+        // earlier requests in this transaction as well.
+        failure=error;
+        tx.abort();
+      }
+    };
   });
 }
 
@@ -63,7 +75,11 @@ function enqueueState(snapshot, replacement) {
       }
       s=structuredClone(storedState ?? emptyState());
       updateStateView();
-      throw error;
+      if(error.code==='PF_WRITE_CONFLICT')throw error;
+      const reason=error.name==='QuotaExceededError'
+        ?'Der lokale Speicherplatz für ProjektFinanzen reicht nicht aus.'
+        :'Der lokale Schreibvorgang konnte nicht abgeschlossen werden.';
+      throw Error(reason+' Die Änderung wurde nicht gespeichert. Der bisherige Datenbestand ist erhalten.',{cause:error});
     }
     if(replacement){
       writeGeneration++;

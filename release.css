@@ -195,3 +195,10 @@ body:has(#welcome:not([hidden])) > nav { display: none }
 }
 .welcome-actions:has(#welcomeDemo:not([hidden])) .welcome-links { grid-column: 1 / -1 }
 .welcome-actions #welcomeDemo { font-size: .9em; line-height: 1.15; padding: 5px 8px }
+
+/* WebKit includes the invisible category select's native contents in page overflow. */
+#booking .category-picker { overflow: hidden }
+#booking .category-picker:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
