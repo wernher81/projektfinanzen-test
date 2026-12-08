@@ -1,5 +1,5 @@
 // The revision lives beside the data so backup format 1 remains compatible.
-const emptyState = () => ({version:1, projects:[], entries:[]});
+const emptyState = () => ({version:1,...dataContextFields(), projects:[], entries:[]});
 let db, s, editing=null, attachment=null;
 let storedState, storedRevision, writeQueue=Promise.resolve(), writeGeneration=0;
 const stateConflict = () => Object.assign(
@@ -23,6 +23,7 @@ function updateStateView() {
 }
 
 function writeState(snapshot, baseline, recoveryKey) {
+  assertStateContext(snapshot);
   return new Promise((resolve,reject) => {
     const tx=db.transaction('state','readwrite'), store=tx.objectStore('state');
     const data=store.get('main'), revision=store.get('revision'), nextRevision=uid();
@@ -89,7 +90,7 @@ function replaceState(next, previous, recoveryKey) {
   return enqueueState(structuredClone(next),{previous:JSON.stringify(previous),recoveryKey});
 }
 
-const stateRequest=indexedDB.open('ProjektFinanzen_TEST',2);
+const stateRequest=indexedDB.open(demoMode?'ProjektFinanzen_TEST_DEMO':'ProjektFinanzen_TEST',2);
 let firstDatabaseOpen=false;
 stateRequest.onupgradeneeded=event=>{
   if(event.oldVersion===0){
@@ -104,14 +105,21 @@ stateRequest.onsuccess=async()=>{
   db.onversionchange=()=>{db.close();pfAlert('Die Datenbank wird in einem anderen Fenster aktualisiert. Bitte diese Seite neu laden.');};
   try{
     if(document.readyState==='loading')await new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}));
-    const initial=await readState();
+    let initial=await readState();
+    if(demoMode && initial.data===undefined){
+      try{await writeState(demoSeed(),initial)}catch(error){
+        if(error.code!=='PF_WRITE_CONFLICT')throw error;
+      }
+      initial=await readState();
+    }
+    if(initial.data!==undefined)assertStateContext(initial.data);
     storedState=initial.data;
     storedRevision=initial.revision;
     s=structuredClone(storedState ?? emptyState());
     updateStateView();
     recProcess();
-    const welcomed=typeof welcomeOnStartup==='function' && welcomeOnStartup(firstDatabaseOpen);
-    if(!welcomed && typeof backupStartup==='function' && backupHasData())backupStartup();
+    const welcomed=!demoMode && typeof welcomeOnStartup==='function' && welcomeOnStartup(firstDatabaseOpen);
+    if(!demoMode && !welcomed && typeof backupStartup==='function' && backupHasData())backupStartup();
   }catch{
     pfAlert('Datenbank konnte nicht gelesen werden.');
   }

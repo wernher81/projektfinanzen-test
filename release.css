@@ -168,3 +168,30 @@ body:has(#welcome:not([hidden])) > nav { display: none }
   .welcome-actions { margin-top: 20px; gap: 10px }
   #welcome footer { margin-top: 16px }
 }
+
+#demoBanner {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  padding: 5px 8px;
+  margin-bottom: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: calc(13px * var(--font-scale, 1));
+}
+#demoBanner strong { font-size: inherit }
+#demoBanner > div { display: flex; flex-wrap: wrap; gap: 6px }
+#demoBanner button { width: auto; margin: 0; min-height: 40px; padding: 5px 8px; font-size: inherit }
+.welcome-actions:has(#welcomeDemo:not([hidden])) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 8px;
+}
+.welcome-actions:has(#welcomeDemo:not([hidden])) .welcome-links { grid-column: 1 / -1 }
+.welcome-actions #welcomeDemo { font-size: .9em; line-height: 1.15; padding: 5px 8px }

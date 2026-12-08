@@ -73,3 +73,15 @@ Import: XLSX und CSV mit Kopfzeile, Spaltenzuordnung, Vorschau und Dublettenprü
 - file-crypto.js enthält einen isolierten Prototyp für AES-256-GCM-Dateien mit
   PBKDF2-SHA-256. Die Anwendung lädt ihn nicht. Backup- und Austauschformate bleiben
   unverändert. Eine Aktivierung setzt eine gesonderte Sicherheitsprüfung voraus.
+
+0.6.70 TEST – Demomodus
+- Der persönliche Bestand und der Demo-Bestand verwenden getrennte IndexedDB-Datenbanken.
+- Der URL-Parameter demo=1 wählt den Bestand pro Fenster. Der Modus bleibt nach
+  Neuladen und nach Updates erhalten. Das Zurücksetzen betrifft nur Beispieldaten.
+- Demo-Backups und Austauschdateien nutzen eigene Formatkennungen. CSV und Excel
+  enthalten Demo-Kennzeichnungen. Markierte Dateien werden im persönlichen
+  Bereich abgelehnt. Das erneute Speichern in Fremdprogrammen kann Kennzeichen
+  entfernen; Demo-Dateien daher als Beispiele behandeln.
+- Tesseract.js-core 5.1.1 und tessdata_fast 4.1.0 (Deutsch und Englisch) werden
+  lokal ausgeliefert und vom Service Worker für Offline-OCR zwischengespeichert.
+  Die Lizenzen liegen in vendor/tesseract/core und vendor/tesseract/lang.
