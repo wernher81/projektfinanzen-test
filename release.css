@@ -334,3 +334,18 @@ h1 .pf-brand-icon,h1 .pf-brand-word{background:transparent;color:var(--pf-brand-
 #moreMenu .moreGroup[open]>summary .moreGroupPreview{display:none}
 #moreMenu .moreGroup{margin:0}
 #moreMenu{gap:10px}
+
+/* Compact More home; larger fonts and expanded groups remain scrollable. */
+#moreHome .moreHeadingRow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+#moreHome .moreHeadingRow h2{margin:0}
+#moreHome .moreToggleAll{font-size:.75em;min-height:44px;padding:5px 8px;margin:0;white-space:normal}
+#moreMenu{gap:7px}
+#moreMenu .moreQuickHead{margin-bottom:4px}
+#moreMenu .moreQuickHead button{border:0!important;color:var(--accent);min-height:44px;padding:4px 8px}
+#moreMenu .moreTiles{gap:6px}
+#moreMenu .moreTiles button{min-height:54px;padding:5px;gap:3px;font-size:.85em}
+#moreMenu .moreTiles svg{width:19px;height:19px}
+#moreMenu .moreGroup>summary{padding:7px 0;min-height:44px;gap:3px 7px}
+#moreMenu .moreGroup>summary .moreGroupPreview{line-height:1.3}
+#moreHome footer{padding:8px 0;margin:8px 0 0;font-size:.72em;line-height:1.35}
+#moreHome footer p{margin:3px 0}
