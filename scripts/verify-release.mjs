@@ -14,7 +14,8 @@ if (repository) {
 const cache = channel === 'test' ? 'pftest' : 'projektfinanzen';
 const suffix = channel === 'test' ? ' TEST' : '';
 const worker = read('sw.js');
-assert(worker.includes("const CACHE='" + cache + '-v' + version + "';"), 'CACHE: Version stimmt nicht mit release.js überein.');
+const cacheKey = worker.match(/const CACHE='([^']+)';/)?.[1];
+assert.equal(cacheKey?.replace(/-r\d+$/, ''), cache + '-v' + version, 'CACHE: Version stimmt nicht mit release.js überein.');
 assert(worker.includes("'./release.js'"), 'CACHE: release.js fehlt im Offline-Cache.');
 const html = read('index.html');
 assert(html.includes('Version ' + version + suffix + '</footer>'), 'HTML: sichtbare Versionsnummer stimmt nicht überein.');

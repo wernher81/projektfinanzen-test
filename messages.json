@@ -30,9 +30,10 @@ layout: null
 {%- assign timestamp = message.date | date: "%s" | plus: 0 -%}
 {%- capture worker -%}{%- include_relative sw.js -%}{%- endcapture -%}
 {%- capture page -%}{%- include_relative index.html -%}{%- endcapture -%}
-{%- capture cache -%}const CACHE='{{ cache_prefix }}-v{{ version }}';{%- endcapture -%}
+{%- assign cache_value = worker | split: "const CACHE='" | last | split: "'" | first | split: "-r" | first -%}
+{%- capture cache -%}{{ cache_prefix }}-v{{ version }}{%- endcapture -%}
 {%- capture label -%}Version {{ version }}{{ suffix }}</footer>{%- endcapture -%}
-{%- unless segments.size == 3 and catalog.channel == channel and matching.size == 1 and title contains version and text != empty and id != empty and type != empty and message.date == date and timestamp > 946684800 and worker contains cache and page contains label -%}
+{%- unless segments.size == 3 and catalog.channel == channel and matching.size == 1 and title contains version and text != empty and id != empty and type != empty and message.date == date and timestamp > 946684800 and cache_value == cache and page contains label -%}
   {%- include FEHLER_VOLLSTAENDIGE_VERSIONSNACHRICHT_ODER_PASSENDE_CACHE_VERSION_FEHLT -%}
 {%- endunless -%}
 {{- site.data.versions_test | jsonify -}}
