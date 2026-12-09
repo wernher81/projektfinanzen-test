@@ -326,3 +326,11 @@ h1 .pf-brand-icon,h1 .pf-brand-word{background:transparent;color:var(--pf-brand-
 /* More groups: only the trailing disclosure arrow. */
 #moreMenu .moreGroup>summary::before{content:none!important;display:none!important}
 #moreMenu .moreGroup>summary{padding:10px 0;box-sizing:border-box}
+
+/* More group previews: full-width function names below the heading. */
+#moreMenu .moreGroup>summary{display:grid;grid-template-columns:22px minmax(0,1fr) 12px;gap:6px 8px;align-items:center;padding:12px 0;min-height:54px}
+#moreMenu .moreGroup>summary .moreGroupPreview{grid-column:1/-1;grid-row:2;margin:0;color:var(--muted);font-size:.75em;font-weight:400;line-height:1.45;overflow-wrap:anywhere}
+#moreMenu .moreGroup>summary::after{grid-column:3;grid-row:1;justify-self:center}
+#moreMenu .moreGroup[open]>summary .moreGroupPreview{display:none}
+#moreMenu .moreGroup{margin:0}
+#moreMenu{gap:10px}
