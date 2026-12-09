@@ -385,3 +385,5 @@ h1 .pf-brand-icon,h1 .pf-brand-word{background:transparent;color:var(--pf-brand-
 /* Booking action order: receipt, recurrence, split. */
 #new .booking-extras #receiptMenuOpen{grid-column:1;grid-row:1}
 #new .booking-extras #splitToggle{grid-column:3;grid-row:1}
+
+#privacyCard details{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0} #privacyCard summary{cursor:pointer;font-weight:600} #privacyCard p{line-height:1.5} #welcomePrivacy{white-space:normal;overflow-wrap:anywhere}
