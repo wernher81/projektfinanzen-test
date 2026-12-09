@@ -445,3 +445,8 @@ h1 .pf-brand-icon,h1 .pf-brand-word{background:transparent;color:var(--pf-brand-
 #messagesList :is(.message-history,.message-version) > summary {
   padding-inline-start: 2rem;
 }
+
+body:not([data-storage-pending]) #storageStatus,
+body[data-storage-pending] :is(.page,nav,#demoBanner) { display: none !important }
+#storageRecovery { display: flex; flex-wrap: wrap; gap: .5rem }
+#storageStatus p { overflow-wrap: anywhere }

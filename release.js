@@ -1,1 +1,1 @@
-const APP_RELEASE = Object.freeze({version:'0.7.1',channel:'test'});
+const APP_RELEASE = Object.freeze({version:'0.7.2',channel:'test'});

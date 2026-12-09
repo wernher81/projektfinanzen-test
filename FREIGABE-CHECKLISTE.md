@@ -1,0 +1,13 @@
+# Freigabecheckliste · Daten und PWA
+
+- [ ] Ausgangsversion und Zielversion als Commits identifizieren. LIVE, TEST und Demo mit ihren tatsächlich verwendeten Datenbanknamen separat prüfen.
+- [ ] Manifest-ID aus expliziter ID oder bisheriger Start-URL berechnen. Start-URL, Scope, Host, ikonbezogene Änderungen und Service-Worker-Scope auf Installationskontinuität prüfen.
+- [ ] Enthält das Update eine Datenbankmigration, zuerst einen externen Export aus dem ursprünglichen Zugang sichern und verifizieren. Risikobehaftete Schemaänderungen benötigen zusätzlich eine transaktionale interne Sicherung vor der Änderung. Bei Platzmangel oder Fehler die Transaktion vollständig abbrechen.
+- [ ] Neuinstallation, Update vom vorherigen LIVE-Stand und von der ältesten unterstützten Version auf derselben Origin prüfen. Unveränderte Schlüssel, Datenbankversionen, IDs, Feldinhalte und Anhänge vor und nach dem Update vergleichen. Buchungen, Projekte, Unterprojekte, Kategorien, Budgets, Serien und Summen einzeln erfassen.
+- [ ] Blockiertes Upgrade, Abbruch, Wiederholung, parallele Instanzen und Offline-Neustart testen. Fehlerzustände müssen sichtbar sein und das Speichern sperren. Erwartete Daten dürfen durch keinen leeren Startzustand ersetzt werden.
+- [ ] Bestätigte Sicherung im isolierten Profil wiederherstellen und finanzielle Summen sowie Belege prüfen. Einstellungen und Lesestatus separat prüfen.
+- [ ] Vor LIVE einen Rollback-Build mit derselben oder einer kompatiblen Datenbankversion vorbereiten. Eine niedrigere IndexedDB-Version kann einen bereits aktualisierten Bestand nicht öffnen. Datenbank bei einem Rollback keinesfalls löschen.
+- [ ] Den aktualisierten Service Worker und Cache beim Versionswechsel und im Flugmodus kontrollieren. Benachbarte TEST- und LIVE-Caches auf derselben Origin müssen unangetastet bleiben.
+- [ ] Installierte PWA auf einem physischen iPhone über das bereits verwendete Home-Bildschirm-Icon aktualisieren. Safari und frische Browserprofile getrennt protokollieren. Emulation belegt keinen Zugriff auf den tatsächlichen Gerätespeicher.
+- [ ] Versionsnachricht, sichtbare Version, Service-Worker-Cache, Copyright und Drittanbieterlizenzen prüfen. Auf LIVE ausschließlich belegte LIVE-Versionsnachrichten anzeigen.
+- [ ] TEST-Deployment und öffentliche Regressionen bestätigen. LIVE erst nach expliziter Freigabe und dokumentiertem iPhone-Lauf veröffentlichen.
