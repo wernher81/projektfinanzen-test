@@ -3,6 +3,15 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "live-0.7.3",
+      "version": "0.7.3",
+      "date": "2026-12-09",
+      "type": "Update",
+      "title": "Version 0.7.3 – Schutz für lokale Daten und Updates",
+      "text": "Der bisherige Datenstand wird vor einem Schema-Upgrade transaktional gesichert. Fehlt ein erwarteter Bestand, sperrt die App das Speichern. Der Kopfbereich wurde korrigiert und die Nachrichten zeigen die LIVE-Versionshistorie.",
+      "sourceCommit": "eaca37c98da99b97ad455a83d7e11ae71489aab8"
+    },
+    {
       "id": "live-0.7.0",
       "version": "0.7.0",
       "date": "2026-12-09",

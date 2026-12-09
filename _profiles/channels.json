@@ -1,0 +1,30 @@
+{
+  "test": {
+    "url": "https://wernher81.github.io/projektfinanzen-test/",
+    "suffix": " TEST",
+    "cache": "pftest-v",
+    "cacheFamily": "pftest-",
+    "settingsPrefix": "pftest-",
+    "theme": "pftest-theme",
+    "iconPrefix": "ProjektFinanzen_TEST_icon4_",
+    "authorId": "pfAuthorId",
+    "authorName": "pfAuthorName",
+    "showMeta": "pfShowMeta",
+    "favorites": "pfMoreFavorites",
+    "importRetry": "pftest-import-retry"
+  },
+  "live": {
+    "url": "https://wernher81.github.io/projektfinanzen/",
+    "suffix": "",
+    "cache": "projektfinanzen-v",
+    "cacheFamily": "projektfinanzen-v",
+    "settingsPrefix": "pf-",
+    "theme": "projektfinanzen-theme",
+    "iconPrefix": "ProjektFinanzen_LIVE_",
+    "authorId": "pfLiveAuthorId",
+    "authorName": "pfLiveAuthorName",
+    "showMeta": "pfLiveShowMeta",
+    "favorites": "pfLiveMoreFavorites",
+    "importRetry": "pfImportRetry"
+  }
+}

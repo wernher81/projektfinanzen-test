@@ -36,4 +36,4 @@ layout: null
 {%- unless segments.size == 3 and catalog.channel == channel and matching.size == 1 and title contains version and text != empty and id != empty and type != empty and message.date == date and timestamp > 946684800 and cache_value == cache and page contains label -%}
   {%- include FEHLER_VOLLSTAENDIGE_VERSIONSNACHRICHT_ODER_PASSENDE_CACHE_VERSION_FEHLT -%}
 {%- endunless -%}
-{{- site.data.versions_test | jsonify -}}
+{{- catalog | jsonify -}}

@@ -29,7 +29,7 @@ async function pfImportError(e,prefix){
   if(await pfConfirm('Aktualisierung erforderlich\nInstallierte Version: '+pfDataAppVersion+'\nErforderliche Version: '+e.required+'\nDie Datei benötigt ein neueres Datenformat oder eine neuere App. Vorhandene Daten wurden nicht verändert. Zur Aktualisierung wechseln?')){
    window.pfOpenUpdate();
    $('checkStatus').textContent='Bitte nach Updates suchen. Falls keine kompatible Version verfügbar ist, warte auf eine Aktualisierung.';
-   sessionStorage.setItem('pfImportRetry',pfDataAppVersion);$('checkUpdate').click();
+   sessionStorage.setItem('pftest-import-retry',pfDataAppVersion);$('checkUpdate').click();
   }
  }else if(e instanceof SyntaxError||e.code==='PF_DAMAGE')pfAlert('Datei beschädigt oder nicht lesbar. Bitte erneut zusenden lassen oder neu exportieren. Keine Daten übernommen.');
  else pfAlert(prefix+e.message);

@@ -1,4 +1,4 @@
-import {readFileSync} from 'node:fs';
+import {existsSync, readFileSync} from 'node:fs';
 import {strict as assert} from 'node:assert';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
@@ -52,14 +52,14 @@ function validateCatalog(path, name) {
   }
  }
 }
-validateCatalog('messages.json', 'test');
+if(channel==='test'||existsSync(new URL('../_data/versions_test.json',import.meta.url)))validateCatalog('messages.json', 'test');
 validateCatalog('messages-live.json', 'live');
 if (process.argv[2]) {
  const {mkdirSync, writeFileSync} = await import('node:fs');
  const {resolve} = await import('node:path');
  const folder = resolve(process.argv[2]);
  mkdirSync(folder, {recursive:true});
- for (const [file, name] of [['messages.json','test'],['messages-live.json','live']]) {
+ for (const [file, name] of [['messages.json',channel],['messages-live.json','live']]) {
   writeFileSync(resolve(folder,file), JSON.stringify(parse(name))+'\n');
  }
 }

@@ -3,12 +3,21 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.7.3",
+      "version": "0.7.3",
+      "date": "2026-12-09",
+      "type": "Update",
+      "title": "Version 0.7.3 – Gemeinsamer Stand für TEST und LIVE",
+      "text": "TEST und LIVE haben denselben Funktions- und Sicherheitsstand. Beide Varianten lassen sich aus einem freigegebenen Quellstand erzeugen. Gestaltung, Datenspeicher und Versionshistorien behalten ihre jeweilige Umgebung."
+    },
+    {
       "id": "test-0.7.2",
       "version": "0.7.2",
       "date": "2026-12-09",
       "type": "Update",
       "title": "Version 0.7.2 – Lokale Daten beim Update schützen",
-      "text": "Die App sichert den alten Datenstand vor einer Schema-Aktualisierung. Wenn ein erwarteter Datenbestand fehlt, bleibt das Speichern gesperrt. Der Schriftzug und die Hinweise zu Urheberrecht und Lizenzen wurden korrigiert."
+      "text": "Die App sichert den alten Datenstand vor einer Schema-Aktualisierung. Wenn ein erwarteter Datenbestand fehlt, bleibt das Speichern gesperrt. Der Schriftzug und die Hinweise zu Urheberrecht und Lizenzen wurden korrigiert.",
+      "sourceCommit": "596e03b0f930724e3097367d741d4ea5cc970f5f"
     },
     {
       "id": "test-0.7.1",
