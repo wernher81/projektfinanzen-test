@@ -1,4 +1,4 @@
-const CACHE='pftest-v0.6.74';
+const CACHE='pftest-v0.6.75';
 const ASSETS=['./','./index.html','./app.js','./state.js','./demo.js','./demo-ui.js','./vendor/tesseract/core/tesseract-core-lstm.wasm.js','./vendor/tesseract/lang/deu.traineddata.gz','./vendor/tesseract/lang/eng.traineddata.gz','./release.css','./vendor/pdfjs/pdf.min.mjs','./vendor/pdfjs/pdf.worker.min.mjs','./vendor/tesseract/tesseract.min.js','./vendor/tesseract/worker.min.js','./import.js','./ocr.js','./suggestions.js','./manifest.json','./backup.js','./exchange.js','./theme.js','./messages.js','./messages.json','./install.js','./welcome.js','./projektfinanzen-icon.svg','./ProjektFinanzen_TEST_icon4_180.png','./ProjektFinanzen_TEST_icon4_192.png','./ProjektFinanzen_TEST_icon4_512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(url=>new Request(url,{cache:'reload'}))))));
 self.addEventListener('message',e=>{if(e.data?.type==='SKIP_WAITING')e.waitUntil(self.skipWaiting());});
