@@ -359,3 +359,15 @@ h1 .pf-brand-icon,h1 .pf-brand-word{background:transparent;color:var(--pf-brand-
 #moreHome footer{font-size:.85em;line-height:1.4;padding:9px 0}
 #moreHome footer p:first-child{color:var(--ink);font-weight:500}
 #moreHome footer p:last-child{color:var(--accent);font-weight:600;font-size:1.08em}
+
+/* Compact visual controls; preserve 44px touch height. */
+#moreHome .moreGroupControls{border:0;overflow:visible;border-radius:8px;position:relative}
+:root[data-palette] #moreHome .moreGroupControls button{width:44px;min-height:44px;position:relative;background:transparent!important;isolation:isolate}
+:root[data-palette] #moreHome .moreGroupControls button+button{border:0!important}
+#moreHome .moreGroupControls button::before{content:'';position:absolute;inset:7px 0;border:1px solid var(--line);border-radius:8px 0 0 8px;z-index:-1;pointer-events:none}
+#moreHome .moreGroupControls button+button::before{border-left:0;border-radius:0 8px 8px 0}
+#moreHome .moreGroupControls button[aria-pressed=true]::before{background:var(--active)}
+#moreHome .moreGroupControls svg{width:17px;height:17px}
+:root[data-palette] #moreMenu .moreQuickHead button{position:relative;isolation:isolate;border:0!important;background:transparent!important;min-height:44px;padding:4px 10px;font-size:.72em;box-shadow:none}
+#moreMenu .moreQuickHead button::before{content:'';position:absolute;inset:7px 0;border:1px solid var(--accent);border-radius:8px;pointer-events:none;z-index:-1}
+#moreMenu .moreGroup>summary::after{width:5px;height:5px;border-width:2px}
