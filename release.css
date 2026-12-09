@@ -349,3 +349,13 @@ h1 .pf-brand-icon,h1 .pf-brand-word{background:transparent;color:var(--pf-brand-
 #moreMenu .moreGroup>summary .moreGroupPreview{line-height:1.3}
 #moreHome footer{padding:8px 0;margin:8px 0 0;font-size:.72em;line-height:1.35}
 #moreHome footer p{margin:3px 0}
+
+/* More: paired disclosure controls and prominent motto */
+#moreHome .moreGroupControls{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
+:root[data-palette] #moreHome .moreGroupControls button{display:grid;place-items:center;width:44px;min-height:44px;padding:0;margin:0;border:0!important;border-radius:0;color:var(--accent);box-shadow:none}
+:root[data-palette] #moreHome .moreGroupControls button+button{border-left:1px solid var(--line)!important}
+#moreHome .moreGroupControls button[aria-pressed=true]{background:var(--active)!important}
+#moreHome .moreGroupControls svg{width:23px;height:23px}
+#moreHome footer{font-size:.85em;line-height:1.4;padding:9px 0}
+#moreHome footer p:first-child{color:var(--ink);font-weight:500}
+#moreHome footer p:last-child{color:var(--accent);font-weight:600;font-size:1.08em}
