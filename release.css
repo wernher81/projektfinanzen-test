@@ -371,3 +371,17 @@ h1 .pf-brand-icon,h1 .pf-brand-word{background:transparent;color:var(--pf-brand-
 :root[data-palette] #moreMenu .moreQuickHead button{position:relative;isolation:isolate;border:0!important;background:transparent!important;min-height:44px;padding:4px 10px;font-size:.72em;box-shadow:none}
 #moreMenu .moreQuickHead button::before{content:'';position:absolute;inset:7px 0;border:1px solid var(--accent);border-radius:8px;pointer-events:none;z-index:-1}
 #moreMenu .moreGroup>summary::after{width:5px;height:5px;border-width:2px}
+
+/* Three booking actions, preserving both receipt workflows. */
+#new .booking-extras{grid-template-columns:repeat(3,minmax(0,1fr))}
+#new .booking-extras #receiptMenuOpen{grid-column:3;grid-row:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;width:100%;margin:0;padding:8px 2px;font-size:inherit}
+:root[data-palette] #new .booking-extras #receiptMenuOpen{background:transparent!important;color:var(--accent)!important;border:1px solid transparent!important;box-shadow:none!important}
+#new #receiptMenuOpen svg{width:24px;height:24px}
+#new .booking-extras :is(#ocrFile,#receipt)[hidden]{display:none!important}
+#new .booking-extras #splitRows:not([hidden]){grid-row:2}
+#new .booking-extras #recFields:not([hidden]){grid-row:3}
+#receiptChoice .pf-dialog-actions{display:grid;gap:8px}
+
+/* Booking action order: receipt, recurrence, split. */
+#new .booking-extras #receiptMenuOpen{grid-column:1;grid-row:1}
+#new .booking-extras #splitToggle{grid-column:3;grid-row:1}
