@@ -78,11 +78,11 @@ async function backupCurrent(){try{const b=backupSettings();return !!b.confirmed
 async function backupBeforeUpdate(){
  const current=!backupHasData()||await backupCurrent();
  const draft=hasBookingDraft();
- if(current&&!draft)return true;
+
  return new Promise(resolve=>{
  const d=document.createElement('dialog');d.className='pf-dialog';
  const title=document.createElement('h2');title.textContent='Neue Version verfügbar';
- const p=document.createElement('p');p.textContent=(current?'Datensicherung aktuell oder keine Buchungsdaten vorhanden.':'Kein bestätigtes Backup des aktuellen Datenbestands.')+(draft?' Achtung: Nicht gespeicherte Buchungseingaben können verloren gehen.':'');
+ const p=document.createElement('p');p.textContent=(current?'Datensicherung ist aktuell oder es sind keine Buchungsdaten vorhanden. Möchtest du die Aktualisierung jetzt starten?':'Kein bestätigtes Backup des aktuellen Datenbestands.')+(draft?' Achtung: Nicht gespeicherte Buchungseingaben können verloren gehen.':'');
  const actions=document.createElement('div');actions.className='pf-dialog-actions';let result=false;
  function add(label,fn,secondary=false){const b=document.createElement('button');b.type='button';b.textContent=label;if(secondary)b.className='secondary';b.onclick=fn;actions.append(b)}
  if(!current)add('Backup vor Update erstellen',()=>{d.close();backupOpen()});
