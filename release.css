@@ -7,7 +7,7 @@ h1 .pf-brand-word {
   padding: 2px 6px;
 }
 h1 .pf-brand-word strong { color: inherit }
-body:not(:has(#welcome:not([hidden]))) h1 .pf-brand-word strong { border: 0 }
+h1 .pf-brand-word strong { border: 0; text-decoration: none; }
 h1 .pf-test-badge {
   font-size: .55em;
   color: var(--ink);
