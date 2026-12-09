@@ -381,3 +381,7 @@ h1 .pf-brand-icon,h1 .pf-brand-word{background:transparent;color:var(--pf-brand-
 #new .booking-extras #splitRows:not([hidden]){grid-row:2}
 #new .booking-extras #recFields:not([hidden]){grid-row:3}
 #receiptChoice .pf-dialog-actions{display:grid;gap:8px}
+
+/* Booking action order: receipt, recurrence, split. */
+#new .booking-extras #receiptMenuOpen{grid-column:1;grid-row:1}
+#new .booking-extras #splitToggle{grid-column:3;grid-row:1}
