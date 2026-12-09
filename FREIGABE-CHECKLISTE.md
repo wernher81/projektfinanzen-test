@@ -11,3 +11,11 @@
 - [ ] Installierte PWA auf einem physischen iPhone über das bereits verwendete Home-Bildschirm-Icon aktualisieren. Safari und frische Browserprofile getrennt protokollieren. Emulation belegt keinen Zugriff auf den tatsächlichen Gerätespeicher.
 - [ ] Versionsnachricht, sichtbare Version, Service-Worker-Cache, Copyright und Drittanbieterlizenzen prüfen. Auf LIVE ausschließlich belegte LIVE-Versionsnachrichten anzeigen.
 - [ ] TEST-Deployment und öffentliche Regressionen bestätigen. LIVE erst nach expliziter Freigabe und dokumentiertem iPhone-Lauf veröffentlichen.
+
+## 0.8.0 TEST
+
+- Vollständigen externen Roundtrip mit Einstellungen, Belegfoto, PDF, Split, Serien und Fristen prüfen.
+- Vor-Import-Sicherung und Transaktionsabbruch bei simulierter Quotenüberschreitung prüfen.
+- Aufbewahrung, Intervall, Wiederherstellung einer älteren Sicherung und Demo-Trennung prüfen.
+- Firmen, Belege, Fristen, ICS, Teilrückzahlungen und Konkurrenzschutz prüfen.
+- Layout, erstes Laden und Offline-Update jeweils lokal und öffentlich prüfen.

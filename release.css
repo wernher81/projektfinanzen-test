@@ -450,3 +450,11 @@ body:not([data-storage-pending]) #storageStatus,
 body[data-storage-pending] :is(.page,nav,#demoBanner) { display: none !important }
 #storageRecovery { display: flex; flex-wrap: wrap; gap: .5rem }
 #storageStatus p { overflow-wrap: anywhere }
+
+h1 .pf-brand-icon, h1 .pf-brand-word strong { color: #92f51a }
+#internalBackupList .settings-card,
+#documentRows .project-card,
+#deadlineRows section { overflow-wrap: anywhere }
+#documentRows .row, #deadlineRows .row { flex-wrap: wrap }
+#companyDialog .row { flex-wrap: wrap; gap: .5rem }
+#internalBackupStatus, #internalBackupError { overflow-wrap: anywhere }

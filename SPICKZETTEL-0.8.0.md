@@ -1,0 +1,9 @@
+# ProjektFinanzen 0.8.0 TEST – Spickzettel
+
+- **Jetzt sichern** erstellt einen lokalen Wiederherstellungspunkt.
+- **Backup exportieren** erzeugt eine externe Datei inklusive Anhängen und unterstützten Einstellungen.
+- **Backup prüfen** prüft eine Datei ohne Änderung des Bestands.
+- **Wiederherstellen** zeigt den Bestand des Sicherungspunkts und fordert eine Bestätigung.
+- **Beleg / Fristen** in einer Buchung öffnet die verknüpfte Belegverwaltung.
+- **Rückerstattung** erfasst einen Teilbetrag und kann einen verknüpften Ertrag anlegen.
+- **Kalenderdatei** exportiert eine ausgewählte Frist im ICS-Format.

@@ -28,3 +28,9 @@ Buchungen, Projekte, Unterprojekte, Kategorien, Budgets, Belege, Anhänge, Serie
 ## Prüfnachweis
 
 Mit synthetischen Datensätzen prüfen. Funktionsabgleich, Regressionen, Datenmigration, Backup, Import, Export, OCR, PDF, Demo, Offline, Worker, Darstellung und Performance nachweisen. Altstände, bestehende Daten, persönliche Einstellungen, Lesestatus, leere Bestände und offene Entwürfe einbeziehen. Der Bericht weist Simulationen in Chromium und WebKit, native Edge- und Safari-Tests und Tests einer installierten Homescreen-PWA getrennt aus. Einen reproduzierbaren, datenbankkompatiblen Rollback vorbereiten.
+
+## 0.8.0 TEST
+
+Interne Wiederherstellungspunkte werden standardmäßig bei täglicher Nutzung erstellt. Als Alternativen stehen jede bestätigte Änderung und wöchentliche Nutzung zur Wahl. Die Aufbewahrung beträgt 5, 10 oder 30 Punkte. Der Standard ist 10. Schutz vor einem Import und vor einer Aktualisierung bleibt standardmäßig aktiv. Externe Exporte und bestätigte externe Dateispeicherung werden getrennt geführt. Ein lokaler Schutzpunkt und die ersetzenden Finanzdaten werden in derselben IndexedDB-Transaktion geschrieben. Die bestehende Migration von Schema 1 auf 2 sichert den Originalbestand vor dem Schemawechsel transaktional. 0.8.0 führt kein neues IndexedDB-Schema ein.
+
+Firmen werden optional in Buchungen geführt. Anhänge können auch in der Belegverwaltung ohne finanzielle Buchung abgelegt werden. Fristen sind individuell. Die App berechnet aus Teilrückzahlungen offene Pfand- und Kautionsbeträge und kann transaktional einen verknüpften Ertrag buchen. Kalendereinträge lassen sich als ICS exportieren. Hinweise erscheinen lokal bei App-Nutzung.

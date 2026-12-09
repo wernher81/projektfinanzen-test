@@ -6,7 +6,7 @@ const databaseName=(APP_RELEASE.channel==='live'?'ProjektFinanzen':'ProjektFinan
 const continuityKey=databaseName+':last-confirmed-state';
 const recoveryKeys=['migration-v1-main','beforeRestore','beforeTableImport','beforeExchange'];
 const validState=value=>value?.version===1&&Array.isArray(value.projects)&&Array.isArray(value.entries);
-const hasLocalRecords=value=>['projects','entries','categories','series'].some(key=>Array.isArray(value?.[key])&&value[key].length);
+const hasLocalRecords=value=>['projects','entries','categories','series','companies','documents'].some(key=>Array.isArray(value?.[key])&&value[key].length);
 function rememberedState(){
   try{return JSON.parse(localStorage.getItem(continuityKey))}catch{return null}
 }
@@ -75,10 +75,12 @@ function readState() {
 function updateStateView() {
   s.categories=categoryList();
   render();
+  refreshCompanies();
+  renderDeadlines();
   if(typeof backupStatus==='function')backupStatus();
 }
 
-function writeState(snapshot, baseline, recoveryKey) {
+function writeState(snapshot, baseline, recoveryKey, safetyBackup, preferences) {
   assertStateContext(snapshot);
   return new Promise((resolve,reject) => {
     const tx=db.transaction('state','readwrite'), store=tx.objectStore('state');
@@ -99,7 +101,9 @@ function writeState(snapshot, baseline, recoveryKey) {
           tx.abort();
           return;
         }
+        if(safetyBackup)writeInternalBackup(store,safetyBackup,{force:true});
         if(recoveryKey)store.put(data.result ?? emptyState(),recoveryKey);
+        if(preferences)store.put(preferences,'restore-preferences');
         store.put(snapshot,'main');
         store.put(nextRevision,'revision');
         // Commit the continuity marker atomically with the state it describes.
@@ -121,7 +125,10 @@ function enqueueState(snapshot, replacement) {
     if(!s||generation!==writeGeneration)throw stateConflict();
     if(replacement && JSON.stringify(s)!==replacement.previous)throw stateConflict();
     try{
-      storedRevision=await writeState(snapshot,{data:storedState,revision:storedRevision},replacement?.recoveryKey);
+      const reason=replacement?.recoveryKey;
+      const safety=reason&&(reason==='beforeRestore'||internalOptions().protection)
+        ? await prepareInternalBackup(storedState ?? emptyState(),storedRevision,reason) : null;
+      storedRevision=await writeState(snapshot,{data:storedState,revision:storedRevision},reason,safety,replacement?.preferences);
       storedState=snapshot;
       rememberState(snapshot,storedRevision);
     }catch(error){
@@ -151,13 +158,15 @@ function enqueueState(snapshot, replacement) {
       s=structuredClone(snapshot);
     }
     updateStateView();
-  }).finally(()=>{pendingWrites--});
+  }).finally(()=>{pendingWrites--;});
+  job.then(()=>{if(!pendingWrites)checkInternalBackups();},()=>{});
   writeQueue=job.catch(()=>{});
   return job;
 }
 
 async function save() {
   if(!s)return false;
+  retainLinkedReceipts(s,storedState);
   s.categories=categoryList();
   try{
     await enqueueState(structuredClone(s));
@@ -168,8 +177,8 @@ async function save() {
   }
 }
 
-function replaceState(next, previous, recoveryKey) {
-  return enqueueState(structuredClone(next),{previous:JSON.stringify(previous),recoveryKey});
+function replaceState(next, previous, recoveryKey, preferences) {
+  return enqueueState(structuredClone(next),{previous:JSON.stringify(previous),recoveryKey,preferences});
 }
 
 document.getElementById('storageRetry').onclick=()=>location.reload();
@@ -215,6 +224,7 @@ function openStateDatabase(){
       storageStatus('Ein anderes Fenster aktualisiert die lokale Datenbank. Lade diese Seite anschließend neu.');
     };
     try{
+      await finishRestoredPreferences();
       let initial=await readState();
       if(!await canOpenState(initial))return;
       if(demoMode&&initial.data===undefined){

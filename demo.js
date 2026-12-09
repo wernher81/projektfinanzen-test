@@ -96,5 +96,20 @@ function demoSeed(today=new Date()){
   series.push({id:'demo-s-netz',anchor:dateAt(0,1),interval:'1',cursor:0,status:'active',mode:'manual',
     parts:[{project:'demo-p-nebenkosten',cat:'Internet',desc:'Internet Monatsrechnung',cents:2990,kind:'Ausgabe'}]});
   const categories=[...new Set([...entries.map(x=>x.cat),'Internet'])].map(name=>({name,archived:false}));
-  return {version:1,dataContext:demoContext,projects,entries,categories,series};
+  const companies=['Musterwerk Baumarkt','Talblick Mobilität','Gasthof Beispiel'];
+  for(const entry of entries){
+    if(entry.project==='demo-p-garten')entry.company=companies[0];
+    if(entry.project==='demo-p-auto')entry.company=companies[1];
+    if(entry.project==='demo-p-wochenende')entry.company=companies[2];
+  }
+  const sample=entries.find(entry=>entry.receipts.length);
+  const documents=[{
+    id:'demo-document',title:'Fiktiver Nachweis für eine Gartengarantie',
+    company:companies[0],project:sample.project,category:sample.cat,bookingId:sample.id,
+    type:'Rechnung',status:'Offen',receipts:[],rules:[
+      {id:'demo-warranty',kind:'warranty',start:dateAt(-1,15),end:dateAt(0,27),months:0,reminder:30,done:false},
+      {id:'demo-deposit',kind:'deposit',start:dateAt(-1,15),end:'',months:0,reminder:14,done:false,amount:2500,refunds:[]}
+    ]
+  }];
+  return {version:1,dataContext:demoContext,projects,entries,categories,series,companies,documents};
 }

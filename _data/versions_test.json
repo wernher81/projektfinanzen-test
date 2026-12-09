@@ -3,12 +3,21 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.8.0",
+      "version": "0.8.0",
+      "date": "2026-12-09",
+      "type": "Update",
+      "title": "Version 0.8.0 – Lokale Sicherungen, Firmen und Belege",
+      "text": "Interne Sicherungen ergänzen den externen Export. Geschäft oder Firma lässt sich in Buchungen erfassen und filtern. Die Belegverwaltung bündelt Anhänge, Fristen, Garantien, Gewährleistung sowie Pfand- und Kautionsrückerstattungen."
+    },
+    {
       "id": "test-0.7.4",
       "version": "0.7.4",
       "date": "2026-12-09",
       "type": "Update",
       "title": "Version 0.7.4 – Sicherer Start und Updates",
-      "text": "Bei einer Erstinstallation startet die App mit Neon, Standardschrift und Systemmodus. Die Updatesuche prüft nach Wiederverbindung erneut. Entwürfe, laufende Schreibvorgänge und vorhandene Daten bleiben geschützt."
+      "text": "Bei einer Erstinstallation startet die App mit Neon, Standardschrift und Systemmodus. Die Updatesuche prüft nach Wiederverbindung erneut. Entwürfe, laufende Schreibvorgänge und vorhandene Daten bleiben geschützt.",
+      "sourceCommit": "2c4e6c808150a0a26759411e1f3bdd941cb87df0"
     },
     {
       "id": "test-0.7.3",
