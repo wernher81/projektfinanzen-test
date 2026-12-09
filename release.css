@@ -299,3 +299,26 @@ dialog .pf-dialog-actions { gap: var(--pf-space-xs); }
 
 /* Brand: contrast-aware wordmark, no separate background. */
 h1 .pf-brand-icon,h1 .pf-brand-word{background:transparent;color:var(--pf-brand-ink);padding:0} h1 .pf-brand-word strong{color:var(--pf-brand-fin)} :root[data-theme=dark] h1 .pf-brand-word strong{color:#92f51a} h1 .pf-brand-icon{color:#92f51a} :root[data-palette] button:is(.action-menu-trigger,.tree-menu,.tree-toggle,.split-branch) svg,:root[data-palette] .entry-receipt-slot button svg{fill:none;stroke:currentColor;stroke-width:1.6}
+
+/* More: grouped navigation and quick access */
+#moreMenu{display:grid;gap:12px}
+#moreMenu .moreQuickHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#moreMenu .moreQuickHead h3{margin:0;font-size:1em}
+#moreMenu .moreQuickHead button{width:auto;min-height:44px;padding:6px 12px;margin:0;font-size:.85em}
+#moreMenu .moreTiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#moreMenu .moreTiles button{display:flex;flex-direction:column;justify-content:center;text-align:center;gap:6px;min-height:76px;margin:0;white-space:normal;overflow-wrap:anywhere;font-size:.9em}
+#moreMenu svg{width:22px;height:22px;flex:none}
+#moreMenu .moreGroup{border:1px solid var(--line);border-radius:12px;padding:0 10px;min-width:0}
+#moreMenu .moreGroup[open]{border-color:var(--accent)}
+#moreMenu .moreGroup summary{display:flex;align-items:center;gap:8px;min-height:54px;cursor:pointer;list-style:none;font-weight:600;flex-wrap:wrap}
+#moreMenu .moreGroup summary::-webkit-details-marker{display:none}
+#moreMenu .moreGroup summary svg{color:var(--accent)}
+#moreMenu .moreGroup summary small{margin-left:auto;font-weight:400;font-size:.75em}
+#moreMenu .moreGroup summary::after{content:'';width:7px;height:7px;border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(45deg);margin:0 4px 4px}
+#moreMenu .moreGroup[open] summary::after{transform:rotate(225deg);margin-bottom:0}
+:root[data-palette] #moreMenu .moreGroup button{border:0!important;border-top:1px solid var(--line)!important;border-radius:0;margin:0;padding:8px 2px;color:var(--ink);min-height:48px}
+#moreMenu .moreGroup .moreIcon{display:grid;place-items:center}
+.moreFavDialog{max-width:min(420px,90vw);max-height:85dvh;overflow:auto;box-sizing:border-box}
+.moreFavDialog label{display:flex;align-items:center;gap:10px;min-height:44px}
+.moreFavDialog input[type=checkbox]{width:20px;flex:none;accent-color:var(--accent)}
+.moreFavDialog button{margin:8px 8px 0 0}
