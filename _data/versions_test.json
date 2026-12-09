@@ -3,12 +3,21 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.7.4",
+      "version": "0.7.4",
+      "date": "2026-12-09",
+      "type": "Update",
+      "title": "Version 0.7.4 – Sicherer Start und Updates",
+      "text": "Bei einer Erstinstallation startet die App mit Neon, Standardschrift und Systemmodus. Die Updatesuche prüft nach Wiederverbindung erneut. Entwürfe, laufende Schreibvorgänge und vorhandene Daten bleiben geschützt."
+    },
+    {
       "id": "test-0.7.3",
       "version": "0.7.3",
       "date": "2026-12-09",
       "type": "Update",
       "title": "Version 0.7.3 – Gemeinsamer Stand für TEST und LIVE",
-      "text": "TEST und LIVE haben denselben Funktions- und Sicherheitsstand. Beide Varianten lassen sich aus einem freigegebenen Quellstand erzeugen. Gestaltung, Datenspeicher und Versionshistorien behalten ihre jeweilige Umgebung."
+      "text": "TEST und LIVE haben denselben Funktions- und Sicherheitsstand. Beide Varianten lassen sich aus einem freigegebenen Quellstand erzeugen. Gestaltung, Datenspeicher und Versionshistorien behalten ihre jeweilige Umgebung.",
+      "sourceCommit": "4a79b7d798e59b549bdfa21ea2a77adf24d5de7a"
     },
     {
       "id": "test-0.7.2",

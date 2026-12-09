@@ -1,14 +1,19 @@
 const welcomeSeenKey='pftest-welcome-seen';
 
-function welcomeOnStartup(firstDatabaseOpen){
-  if(!firstDatabaseOpen)return false;
+function hasPriorAppUse(){
   try{
-    if(localStorage.getItem(welcomeSeenKey)
-      ||localStorage.getItem('pftest-install-guide-seen')
-      ||localStorage.getItem('pftest-quick-guide-seen'))return false;
+    return ['pftest-install-guide-seen','pftest-quick-guide-seen','pftest-palette'].some(key=>localStorage.getItem(key)!==null)
+      || Boolean(rememberedState()?.hasRecords);
+  }catch{return false}
+}
+
+function welcomeOnStartup(firstDatabaseOpen,priorUse){
+  if(!firstDatabaseOpen||priorUse)return false;
+  try{
+    if(localStorage.getItem(welcomeSeenKey))return false;
     localStorage.setItem(welcomeSeenKey,'1');
   }catch{
-    // The creation of the database still limits automatic opening to the first start.
+    // Database creation also limits automatic opening to the first start.
   }
   showPage('welcome');
   return true;

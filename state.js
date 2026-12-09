@@ -1,7 +1,7 @@
 // The revision lives beside the data so backup format 1 remains compatible.
 const emptyState = () => ({version:1,...dataContextFields(), projects:[], entries:[]});
 let db, s, editing=null, attachment=null;
-let storedState, storedRevision, writeQueue=Promise.resolve(), writeGeneration=0;
+let storedState, storedRevision, writeQueue=Promise.resolve(), writeGeneration=0, pendingWrites=0;
 const databaseName=(APP_RELEASE.channel==='live'?'ProjektFinanzen':'ProjektFinanzen_TEST')+(demoMode?'_DEMO':'');
 const continuityKey=databaseName+':last-confirmed-state';
 const recoveryKeys=['migration-v1-main','beforeRestore','beforeTableImport','beforeExchange'];
@@ -116,6 +116,7 @@ function writeState(snapshot, baseline, recoveryKey) {
 
 function enqueueState(snapshot, replacement) {
   const generation=writeGeneration;
+  pendingWrites++;
   const job=writeQueue.then(async()=>{
     if(!s||generation!==writeGeneration)throw stateConflict();
     if(replacement && JSON.stringify(s)!==replacement.previous)throw stateConflict();
@@ -150,7 +151,7 @@ function enqueueState(snapshot, replacement) {
       s=structuredClone(snapshot);
     }
     updateStateView();
-  });
+  }).finally(()=>{pendingWrites--});
   writeQueue=job.catch(()=>{});
   return job;
 }
@@ -230,8 +231,12 @@ function openStateDatabase(){
       updateStateView();
       delete document.body.dataset.storagePending;
       recProcess();
-      const welcomed=!demoMode&&welcomeOnStartup(firstDatabaseOpen);
-      if(!demoMode&&!welcomed&&backupHasData())backupStartup();
+      if(!demoMode){
+        const priorUse=hasPriorAppUse();
+        const welcomed=welcomeOnStartup(firstDatabaseOpen,priorUse);
+        if(!welcomed&&(backupHasData()||priorUse))backupStartup();
+      }
+      document.dispatchEvent(new Event('pf-state-ready'));
     }catch{
       s=undefined;
       storageStatus('Der lokale Datenbestand konnte nicht geladen werden. Speichern ist gesperrt. Bitte behalte vorhandene Sicherungen und öffne den ursprünglichen App-Zugang.');

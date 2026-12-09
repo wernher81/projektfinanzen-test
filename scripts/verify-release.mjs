@@ -36,7 +36,7 @@ function validateCatalog(path, name) {
   assert(/^\d+\.\d+\.\d+$/.test(message.version) && !versions.has(message.version), path + ': fehlende oder doppelte Version');
   versions.add(message.version);
   assert(message.title.includes(message.version), path + ': Titel enthält die Version nicht');
-  if (message.sourceCommit || (name === 'live' && (name !== channel || message.version !== version))) {
+  if (message.sourceCommit || (name === 'live' && message.version !== version)) {
    assert(/^[a-f0-9]{40}$/.test(message.sourceCommit), path + ': historischer Build-Commit fehlt bei ' + message.version);
   }
  }

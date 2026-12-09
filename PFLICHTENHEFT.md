@@ -1,0 +1,30 @@
+# Pflichtenheft für ProjektFinanzen
+
+## Gemeinsame Basis und Auslieferung
+
+TEST und LIVE werden parallel betrieben. Identische Funktions- und Sicherheitsstände tragen dieselbe Versionsnummer. TEST kann vorauseilen. LIVE erhält einen geprüften TEST-Stand erst nach ausdrücklicher Freigabe. Kritische Korrekturen werden nach Prüfung in beide Umgebungen übernommen. Die Anleitungen für reproduzierbare Varianten und die Freigabecheckliste stehen in [Entwicklung und Veröffentlichung](ENTWICKLUNG-UND-VEROEFFENTLICHUNG.md).
+
+Bestehende Repositories und Adressen einschließlich QR-Code-Zielen bleiben gültig. TEST behält Kennzeichnungen, Icon, PWA-ID, Scope, Einstellungen, Datenbanken, Offline-Cache und Versionsnachrichten. LIVE und Demo besitzen ihre jeweiligen getrennten Speicheridentitäten. Das Corporate Design ist bis auf Kennzeichnungen und App-Icons gemeinsam.
+
+## Online-Start, Offline-Betrieb und Aktualisierung
+
+- Bei aktivierter Updatesuche zeitnah nach Start, Rückkehr zur App und Wiederverbindung prüfen. Die manuelle Suche bleibt verfügbar. Ein vollständiges Worker-Update verwendet den Cache der neuen Version.
+- Ein unbelastetes Profil lädt die aktuell ausgelieferte App. Ein vorhandener alter Worker kann zunächst die zuvor gespeicherte Version ausliefern. Bestehende Builds behalten ihr eigenes Update-Verhalten, bis die neue Fassung die Kontrolle übernimmt.
+- Eine automatische Aktivierung ist nur bei laufender App im Vordergrund, bekannt kompatiblem Schema, genau einem Fenster im App-Scope, ohne Entwurf oder laufende Arbeit und mit leerem Bestand oder aktuell bestätigtem Backup möglich. Bei offenen Dialogen, konkurrierenden Fenstern, lokalem Ladefehler oder laufendem Schreibvorgang wird der Wechsel zurückgestellt. Manuelles Aktualisieren verhindert den Verlust offener Eingaben. Nach erfolgreicher Übernahme lädt das auslösende Fenster einmal neu.
+- Offline-Funktion darf beim Update erhalten bleiben. Browserdaten und IndexedDB werden beim Update nicht gelöscht. Alte Caches werden erst mit Aktivierung des neuen Workers für denselben Kanal entfernt.
+
+## Erstnutzung und Darstellung
+
+Bei einer nachweislich neuen persönlichen Datenbank ohne Hinweise auf vorherige Nutzung erscheinen Begrüßung und Leitsatz „Deine Projekte. Deine Finanzen. Deine Daten.“ mit Demoeinstieg und Installationsanleitung. Die zentrale Vorgabe ist Neon, Standardschrift und Systemmodus. Die bestehende weiß-neongrüne Logo-Darstellung, die transparenten Schaltflächen, die Symbole und das eingeklappte Mehr-Menü bleiben erhalten. Ein bereits am Home-Bildschirm installiertes Icon kann durch iOS zwischengespeichert bleiben. Die Neuinstallation verwendet die aktuellen Manifest-Icons.
+
+Persönlich gewählte Einstellungen und Favoriten bleiben bei einem Update erhalten. Ein leerer Bestand allein belegt weder Erstinstallation noch Verlust. Bei nachgewiesenem fehlendem oder beschädigtem Bestand bleibt der Schreibzugriff gesperrt. Bei Anzeichen früherer Nutzung mit leerem Bestand bietet die App die Backup-Wiederherstellung an. Für eine Neuinstallation ist keine Leerbestandswarnung erforderlich.
+
+## Versionsnachrichten und Integrität
+
+In einer frischen Installation ist ausschließlich die aktuelle Nachricht ungelesen. Die früheren Nachrichten erscheinen in der standardmäßig eingeklappten Historie. Gelesene IDs werden nicht erneut als ungelesen angezeigt. Beide Kanäle behalten getrennte Kataloge und Lesestände.
+
+Buchungen, Projekte, Unterprojekte, Kategorien, Budgets, Belege, Anhänge, Serien und Splits bleiben einschließlich Sicherungen, Austausch- und Exportformaten erhalten. Migrationen müssen transaktional und wiederholbar sein. Bei Datenbankfehlern keine leeren Bestände speichern. Datenschutz, Copyright und Drittanbieter-Lizenzen bleiben Teil der Freigabe.
+
+## Prüfnachweis
+
+Mit synthetischen Datensätzen prüfen. Funktionsabgleich, Regressionen, Datenmigration, Backup, Import, Export, OCR, PDF, Demo, Offline, Worker, Darstellung und Performance nachweisen. Altstände, bestehende Daten, persönliche Einstellungen, Lesestatus, leere Bestände und offene Entwürfe einbeziehen. Der Bericht weist Simulationen in Chromium und WebKit, native Edge- und Safari-Tests und Tests einer installierten Homescreen-PWA getrennt aus. Einen reproduzierbaren, datenbankkompatiblen Rollback vorbereiten.

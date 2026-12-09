@@ -137,7 +137,7 @@
    const response=await fetch(endpoint,{cache:'no-store',credentials:'omit'});
    if(!response.ok)throw Error('Nachrichten nicht verfügbar');
    const {entries,legacy,email}=parse(await response.json());
-   const previous=new Set([...state.items,...state.legacy,...load().items].map(m=>m.id));
+   const previous=new Set([...state.items,...state.legacy,...load().items,...load().legacy].map(m=>m.id));
    for(const message of [...entries,...legacy]){
     if(message.version!==version&&!previous.has(message.id))state.read.push(message.id);
    }

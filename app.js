@@ -316,17 +316,108 @@ function editProject(id){
  const status=$('checkStatus'), notice=$('updateNotice');
  const retry=sessionStorage.getItem('pftest-import-retry');if(retry&&retry!==APP_RELEASE.version){sessionStorage.removeItem('pftest-import-retry');status.textContent='Aktualisierung abgeschlossen. Bitte den Dateiimport erneut durchführen.';}
  if(!('serviceWorker' in navigator)){status.textContent='Updates werden in diesem Browser nicht unterstützt.';return;}
- let reg, applying=false, reloading=false;
+ let reg, applying=false, reloading=false, checking=false, repeatManual=false, repeatOnline=false, automaticAttempt, retryAfter=0, manualDeferred=false;
  const show=()=>{const ready=Boolean(reg?.waiting&&navigator.serviceWorker.controller);notice.hidden=!ready;$('checkUpdate').hidden=ready;if(ready)status.textContent='';};
+ const canReload=()=>Boolean(s&&!pendingWrites&&!hasBookingDraft()&&!ocrBusy&&!exBusy
+  && !document.querySelector('dialog[open], [data-storage-pending]')
+  && !Array.from(document.querySelectorAll('input[type=file]')).some(input=>input.files?.length));
+ function activate(worker){
+  if(applying||reg.waiting!==worker||!canReload())return;
+  applying=true;
+  $('applyUpdate').disabled=true;
+  $('updateStatus').textContent='Aktualisierung läuft …';
+  // Keep the initiating tab from acquiring a new draft before the worker takes control.
+  document.body.inert=true;
+  const channel=new MessageChannel();
+  const reset=()=>{
+   if(reloading)return;
+   applying=false;
+   channel.port1.close();
+   document.body.inert=false;
+   $('applyUpdate').disabled=false;
+   $('updateStatus').textContent='Aktualisierung noch nicht möglich. Prüfe weitere geöffnete App-Fenster.';
+  };
+  channel.port1.onmessage=event=>{if(event.data?.accepted===false)reset()};
+  setTimeout(reset,8000);
+  worker.postMessage({type:'SKIP_WAITING_IF_SINGLE'},[channel.port2]);
+ }
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(applying&&!reloading){reloading=true;location.reload();}});
- $('applyUpdate').onclick=async()=>{if(!reg?.waiting)return;if(typeof backupBeforeUpdate==='function'&&!await backupBeforeUpdate())return;applying=true;$('applyUpdate').disabled=true;$('updateStatus').textContent='Aktualisierung läuft …';reg.waiting.postMessage({type:'SKIP_WAITING'});};
- async function check(manual=false){if(!reg||(!manual&&!$('autoUpdateCheck').checked))return;try{await reg.update();show();try{const response=await fetch('./sw.js?pfcheck='+Date.now(),{cache:'no-store'});if(!response.ok)throw Error();const match=(await response.text()).match(/pftest-v(\d+\.\d+\.\d+)/);if(match){$('availableVersion').textContent=match[1]+' TEST';$('lastUpdateCheck').textContent='Zuletzt geprüft: '+new Date().toLocaleString('de-AT');const note=$('moreUpdateNote');if(note)note.textContent=match[1].localeCompare(APP_RELEASE.version,undefined,{numeric:true})>0?'Version '+match[1]+' verfügbar':'';}}catch{}if(manual&&!reg.waiting)status.textContent=reg.installing?'Update wird geprüft …':'Keine weitere Version gefunden. Falls die Austauschdatei eine neuere Version benötigt, warte auf ein kompatibles Update.';}catch{if(manual)status.textContent='Updateprüfung nicht möglich. Bitte Internetverbindung prüfen.';}}
+ $('applyUpdate').onclick=async()=>{
+  const worker=reg?.waiting;
+  if(!worker||applying)return;
+  manualDeferred=true;
+  if(!canReload())return pfAlert('Bitte speichere oder verwirf offene Eingaben und beende laufende Vorgänge vor dem Update.');
+  if((hasLocalRecords(s)||backupHasData())&&!await backupBeforeUpdate())return;
+  activate(worker);
+ };
+ async function tryAutomatic(worker,version){
+  if(!worker||!version||manualDeferred||document.hidden||!$('autoUpdateCheck').checked||!canReload()||(automaticAttempt===worker&&Date.now()<retryAfter))return;
+  if(version.localeCompare(APP_RELEASE.version,undefined,{numeric:true})<=0)return;
+  if((hasLocalRecords(s)||backupHasData())&&!await backupCurrent())return;
+  // Only workers that explicitly confirm compatibility with this schema can switch automatically.
+  const channel=new MessageChannel();
+  const release=await new Promise(resolve=>{
+   const done=value=>{channel.port1.close();resolve(value)};
+   const timeout=setTimeout(()=>done(null),750);
+   channel.port1.onmessage=event=>{clearTimeout(timeout);done(event.data)};
+   worker.postMessage({type:'UPDATE_INFO'},[channel.port2]);
+  });
+  if(release?.version!==version||release.schema!==2||manualDeferred||document.hidden||!$('autoUpdateCheck').checked||!canReload())return;
+  automaticAttempt=worker;
+  retryAfter=Date.now()+60000;
+  activate(worker);
+ }
+ async function check(manual=false){
+  if(!reg||(!manual&&(!navigator.onLine||!$('autoUpdateCheck').checked)))return;
+  if(checking){if(manual)repeatManual=true;return;}
+  checking=true;
+  try{
+   await reg.update();
+   show();
+   let version;
+   try{
+    const response=await fetch('./sw.js?pfcheck='+Date.now(),{cache:'no-store'});
+    if(!response.ok)throw Error();
+    const match=(await response.text()).match(/pftest-v(\d+\.\d+\.\d+)/);
+    if(match){
+     version=match[1];
+     $('availableVersion').textContent=match[1]+' TEST';
+     $('lastUpdateCheck').textContent='Zuletzt geprüft: '+new Date().toLocaleString('de-AT');
+     const note=$('moreUpdateNote');
+     if(note)note.textContent=version.localeCompare(APP_RELEASE.version,undefined,{numeric:true})>0?'Version '+version+' verfügbar':'';
+    }
+   }catch{}
+   if(!manual)await tryAutomatic(reg.waiting,version);
+   if(manual&&!reg.waiting)status.textContent=reg.installing?'Update wird geprüft …':'Keine weitere Version gefunden. Falls die Austauschdatei eine neuere Version benötigt, warte auf ein kompatibles Update.';
+  }catch{if(manual)status.textContent='Updateprüfung nicht möglich. Bitte Internetverbindung prüfen.';}
+  finally{
+   checking=false;
+   if(repeatManual||repeatOnline){
+    const manual=repeatManual;
+    repeatManual=repeatOnline=false;
+    check(manual);
+   }
+  }
+ }
  const autoUpdateKey='pftest-auto-update-check';
  const savedAutoUpdate=localStorage.getItem(autoUpdateKey);
  const legacyAutoUpdate=localStorage.getItem('pfAutoUpdateCheck');
  if(savedAutoUpdate===null&&legacyAutoUpdate!==null)localStorage.setItem(autoUpdateKey,legacyAutoUpdate);
  $('autoUpdateCheck').checked=(savedAutoUpdate??legacyAutoUpdate)!=='off';$('autoUpdateCheck').onchange=()=>{localStorage.setItem(autoUpdateKey,$('autoUpdateCheck').checked?'on':'off');if($('autoUpdateCheck').checked)check();}; $('checkUpdate').onclick=()=>check(true);
- navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>{reg=r;show();const watch=w=>w?.addEventListener('statechange',()=>{if(w.state==='installed'){show();if(!reg.waiting)status.textContent='';}});watch(reg.installing);reg.addEventListener('updatefound',()=>watch(reg.installing));check();document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});window.addEventListener('online',()=>check());setInterval(()=>{if(!document.hidden&&navigator.onLine)check();},60000);}).catch(()=>{status.textContent='Update-Dienst konnte nicht gestartet werden.';});
+ navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(registration=>{
+  reg=registration;
+  const watch=worker=>worker?.addEventListener('statechange',()=>{
+   if(worker.state==='installed'){show();setTimeout(()=>check(),100);}
+  });
+  watch(reg.installing);
+  reg.addEventListener('updatefound',()=>watch(reg.installing));
+  show();
+  check();
+  document.addEventListener('pf-state-ready',()=>check());
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
+  window.addEventListener('online',()=>{if(checking)repeatOnline=true;else check();});
+  setInterval(()=>{if(!document.hidden)check();},60000);
+ }).catch(()=>{status.textContent='Update-Dienst konnte nicht gestartet werden.';});
 })();
 
 let detailProject=null;
