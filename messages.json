@@ -1,47 +1,38 @@
-{
-  "feedbackEmail": "projektfinanzen.app@gmx.at",
-  "messages": [
-    {
-      "id": "welcome-064",
-      "date": "2026-12-07",
-      "type": "Update",
-      "title": "Willkommen bei Version 0.6.4",
-      "text": "Hier findest du künftig Informationen zu Updates und wichtigen Änderungen. Über Feedback senden kannst du Verbesserungsvorschläge und Fehlermeldungen melden."
-    },
-    {
-      "id": "install-065",
-      "date": "2026-12-07",
-      "type": "Update",
-      "title": "Version 0.6.5 – Installationsassistent",
-      "text": "Neue Nutzer erhalten eine Anleitung zur Installation. Bestehende Projekte und Buchungen bleiben unverändert."
-    },
-    {
-      "id": "guide-066",
-      "date": "2026-12-07",
-      "type": "Update",
-      "title": "Version 0.6.6 – Kurzanleitung",
-      "text": "Die Kurzanleitung ist jetzt direkt in der App unter Mehr → Hilfe verfügbar."
-    },
-    {
-      "id": "update-0650",
-      "date": "2026-12-08",
-      "type": "Update",
-      "title": "Version 0.6.50 – Kompakte Buchungen",
-      "text": "Erstellungsdetails sind im Buchungsmenü abrufbar. Neues App-Logo und TEST-Icon."
-    },
-    {
-      "id": "update-0651",
-      "date": "2026-12-08",
-      "type": "Update",
-      "title": "Version 0.6.51 – Bedienung und Backup",
-      "text": "Erstellungsdetails durch Tippen außerhalb schließen. Nachrichten mit Lesestatus. Backup-Bestätigung direkt nach dem Export; aktuelle Sicherungen vermeiden zusätzliche Update-Rückfragen."
-    },
-    {
-      "id": "update-0653",
-      "date": "2026-12-08",
-      "type": "Update",
-      "title": "Version 0.6.53 – Backup-Erinnerung",
-      "text": "Backup-Erinnerungen werden nach dem Fortfahren ohne Sicherung für 24 Stunden zurückgestellt."
-    }
-  ]
-}
+---
+layout: null
+---
+{%- capture release -%}{%- include_relative release.js -%}{%- endcapture -%}
+{%- assign version = release | split: "version:'" | last | split: "'" | first -%}
+{%- assign channel = release | split: "channel:'" | last | split: "'" | first -%}
+{%- assign segments = version | split: "." -%}
+{%- assign expected_channel = "live" -%}
+{%- assign branch_suffix = site.github.repository_name | slice: -5, 5 -%}
+{%- if branch_suffix == "-test" -%}{%- assign expected_channel = "test" -%}{%- endif -%}
+{%- if site.github.repository_name and channel != expected_channel -%}
+  {%- include FEHLER_REPOSITORY_UND_VERSIONSKANAL_STIMMEN_NICHT_UEBEREIN -%}
+{%- endif -%}
+{%- if channel == "test" -%}
+  {%- assign catalog = site.data.versions_test -%}
+  {%- assign cache_prefix = "pftest" -%}
+  {%- assign suffix = " TEST" -%}
+{%- elsif channel == "live" -%}
+  {%- assign catalog = site.data.versions_live -%}
+  {%- assign cache_prefix = "projektfinanzen" -%}
+  {%- assign suffix = "" -%}
+{%- endif -%}
+{%- assign matching = catalog.messages | where: "version", version -%}
+{%- assign message = matching | first -%}
+{%- assign title = message.title | strip -%}
+{%- assign text = message.text | strip -%}
+{%- assign id = message.id | strip -%}
+{%- assign type = message.type | strip -%}
+{%- assign date = message.date | date: "%Y-%m-%d" -%}
+{%- assign timestamp = message.date | date: "%s" | plus: 0 -%}
+{%- capture worker -%}{%- include_relative sw.js -%}{%- endcapture -%}
+{%- capture page -%}{%- include_relative index.html -%}{%- endcapture -%}
+{%- capture cache -%}const CACHE='{{ cache_prefix }}-v{{ version }}';{%- endcapture -%}
+{%- capture label -%}Version {{ version }}{{ suffix }}</footer>{%- endcapture -%}
+{%- unless segments.size == 3 and catalog.channel == channel and matching.size == 1 and title contains version and text != empty and id != empty and type != empty and message.date == date and timestamp > 946684800 and worker contains cache and page contains label -%}
+  {%- include FEHLER_VOLLSTAENDIGE_VERSIONSNACHRICHT_ODER_PASSENDE_CACHE_VERSION_FEHLT -%}
+{%- endunless -%}
+{{- site.data.versions_test | jsonify -}}

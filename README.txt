@@ -94,3 +94,18 @@ Import: XLSX und CSV mit Kopfzeile, Spaltenzuordnung, Vorschau und Dublettenprü
 - Lokale Schreibfehler und Speicherplatzmangel werden eindeutig angezeigt.
   Scheitert ein Schreibauftrag beim Einreihen, wird die gesamte Transaktion abgebrochen.
 - IndexedDB-Datenbankversion, Backup- und Austauschformat bleiben unverändert.
+
+0.7.1 TEST – Versionsnachrichten
+- release.js legt App-Version und Kanal fest. Versionsanzeige und Cache-Key in
+  index.html und sw.js müssen dazu passen.
+- Für jede Veröffentlichung einen datierten Eintrag mit ID, Version, Titel,
+  Typ und Inhalt im Katalog des jeweiligen Kanals ergänzen.
+- Die Nachrichtenkataloge liegen in _data/versions_test.json und
+  _data/versions_live.json. GitHub Pages erzeugt daraus die öffentlichen JSON-Dateien.
+- Der Pages-Build prüft die Nachricht des aktiven Kanals, die sichtbare Version
+  und den Offline-Cache. Bei Abweichungen bricht er ab. Lokal prüft
+  node scripts/verify-release.mjs zusätzlich die vollständigen Nachrichtenkataloge.
+  Ein optionales Zielverzeichnis erzeugt die JSON-Dateien für einen lokalen HTTP-Test.
+- Der LIVE-Katalog enthält ausschließlich bestätigte LIVE-Veröffentlichungen.
+  Für eine spätere LIVE-Übernahme release.js, Versionsanzeige und den LIVE-Cache
+  auf den LIVE-Stand setzen und künftige LIVE-Notizen nur dort ergänzen.

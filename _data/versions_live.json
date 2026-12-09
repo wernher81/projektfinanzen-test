@@ -1,0 +1,240 @@
+{
+  "channel": "live",
+  "feedbackEmail": "projektfinanzen.app@gmx.at",
+  "messages": [
+    {
+      "id": "live-0.7.0",
+      "version": "0.7.0",
+      "date": "2026-12-09",
+      "type": "Update",
+      "title": "Version 0.7.0 – Demomodus und Offline-OCR",
+      "text": "Demomodus, centgenaue Berechnungen, lokale PDF- und Belegerkennung sowie der Kategoriefilter wurden für LIVE übernommen.",
+      "sourceCommit": "e696ed9d383e4850332a4bd82a973fea9e0400ad"
+    },
+    {
+      "id": "live-0.6.32",
+      "version": "0.6.32",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.32 – App-Link teilen",
+      "text": "Der App-Link kann über die Teilen-Funktion weitergegeben werden.",
+      "sourceCommit": "e51e2ffe35bdb5771feb1b7d4b8e9cea35e81bb9"
+    },
+    {
+      "id": "live-0.6.31",
+      "version": "0.6.31",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.31 – Neon und Logo",
+      "text": "Neon wurde als Standard eingestellt und die Markenfarbe fixiert.",
+      "sourceCommit": "2ff7325f0ed6041239ae13db33b450a1ab58eba8"
+    },
+    {
+      "id": "live-0.6.30",
+      "version": "0.6.30",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.30 – Service Worker",
+      "text": "Der Service Worker wurde für den neuen LIVE-Stand aktualisiert.",
+      "sourceCommit": "8261b156782369fb255efeeec646d09dc03801e4"
+    },
+    {
+      "id": "live-0.6.25",
+      "version": "0.6.25",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.25 – Service Worker",
+      "text": "Service Worker und Cache wurden aktualisiert.",
+      "sourceCommit": "3d41a322cf261884301ede353705ab2c7a204f3f"
+    },
+    {
+      "id": "guide-066",
+      "version": "0.6.6",
+      "date": "2026-12-07",
+      "type": "Update",
+      "title": "Version 0.6.6 – Kurzanleitung",
+      "text": "Die Kurzanleitung ist jetzt direkt in der App unter Mehr → Hilfe verfügbar.",
+      "sourceCommit": "09d5f6a3aa17aee125c5fbb76c48822498f785fa"
+    },
+    {
+      "id": "install-065",
+      "version": "0.6.5",
+      "date": "2026-12-07",
+      "type": "Update",
+      "title": "Version 0.6.5 – Installationsassistent",
+      "text": "Neue Nutzer erhalten eine Anleitung zur Installation. Bestehende Projekte und Buchungen bleiben unverändert.",
+      "sourceCommit": "2b89957ba511d8b305fbc0174033fc50f9b14dc5"
+    },
+    {
+      "id": "live-0.6.3",
+      "version": "0.6.3",
+      "date": "2026-12-07",
+      "type": "Update",
+      "title": "Version 0.6.3 – Bestätigter Versionsstand",
+      "text": "Dieser Versionsstand wurde auf GitHub Pages bereitgestellt. Für den Build liegt keine eindeutige Änderungsbeschreibung vor.",
+      "sourceCommit": "9e23890b0938c4c99498dbda43885b91d1c44ecc"
+    },
+    {
+      "id": "live-0.6.2",
+      "version": "0.6.2",
+      "date": "2026-12-07",
+      "type": "Update",
+      "title": "Version 0.6.2 – Bestätigter Versionsstand",
+      "text": "Dieser Versionsstand wurde auf GitHub Pages bereitgestellt. Für den Build liegt keine eindeutige Änderungsbeschreibung vor.",
+      "sourceCommit": "711341d04b1d52f5b8d86ef9494256349367394c"
+    },
+    {
+      "id": "live-0.6.0",
+      "version": "0.6.0",
+      "date": "2026-12-07",
+      "type": "Update",
+      "title": "Version 0.6.0 – Bestätigter Versionsstand",
+      "text": "Dieser Versionsstand wurde auf GitHub Pages bereitgestellt. Für den Build liegt keine eindeutige Änderungsbeschreibung vor.",
+      "sourceCommit": "0bb50e0155cbaa5f9dee2656f5c6aa80acbae827"
+    },
+    {
+      "id": "live-0.5.9",
+      "version": "0.5.9",
+      "date": "2026-12-07",
+      "type": "Update",
+      "title": "Version 0.5.9 – Bestätigter Versionsstand",
+      "text": "Dieser Versionsstand wurde auf GitHub Pages bereitgestellt. Für den Build liegt keine eindeutige Änderungsbeschreibung vor.",
+      "sourceCommit": "dc642a8f7bf5834c42490cac672b4071b2ddd508"
+    },
+    {
+      "id": "live-0.5.7",
+      "version": "0.5.7",
+      "date": "2026-12-07",
+      "type": "Update",
+      "title": "Version 0.5.7 – Bestätigter Versionsstand",
+      "text": "Dieser Versionsstand wurde auf GitHub Pages bereitgestellt. Für den Build liegt keine eindeutige Änderungsbeschreibung vor.",
+      "sourceCommit": "0b0544bc3cfc1d9dc9c74b582bc93b7471271475"
+    },
+    {
+      "id": "live-0.5.4",
+      "version": "0.5.4",
+      "date": "2026-12-07",
+      "type": "Update",
+      "title": "Version 0.5.4 – Bestätigter Versionsstand",
+      "text": "Dieser Versionsstand wurde auf GitHub Pages bereitgestellt. Für den Build liegt keine eindeutige Änderungsbeschreibung vor.",
+      "sourceCommit": "5363427188752b9b78ed3de7ab06de3baefe6c40"
+    },
+    {
+      "id": "live-0.5.3",
+      "version": "0.5.3",
+      "date": "2026-12-07",
+      "type": "Update",
+      "title": "Version 0.5.3 – Bestätigter Versionsstand",
+      "text": "Dieser Versionsstand wurde auf GitHub Pages bereitgestellt. Für den Build liegt keine eindeutige Änderungsbeschreibung vor.",
+      "sourceCommit": "a7a3b4f573afabe58ccb00abf134c1619ec3413b"
+    },
+    {
+      "id": "live-0.5.2",
+      "version": "0.5.2",
+      "date": "2026-12-07",
+      "type": "Update",
+      "title": "Version 0.5.2 – Bestätigter Versionsstand",
+      "text": "Dieser Versionsstand wurde auf GitHub Pages bereitgestellt. Für den Build liegt keine eindeutige Änderungsbeschreibung vor.",
+      "sourceCommit": "96072f2d363098b4d7d9b4907b5d2d80125bd9e4"
+    },
+    {
+      "id": "live-0.5.1",
+      "version": "0.5.1",
+      "date": "2026-12-07",
+      "type": "Update",
+      "title": "Version 0.5.1 – Bestätigter Versionsstand",
+      "text": "Dieser Versionsstand wurde auf GitHub Pages bereitgestellt. Für den Build liegt keine eindeutige Änderungsbeschreibung vor.",
+      "sourceCommit": "93a466592f485fbba2ff7e7381d8ee34aea62b5a"
+    },
+    {
+      "id": "live-0.5.0",
+      "version": "0.5.0",
+      "date": "2026-12-07",
+      "type": "Update",
+      "title": "Version 0.5.0 – Bestätigter Versionsstand",
+      "text": "Dieser Versionsstand wurde auf GitHub Pages bereitgestellt. Für den Build liegt keine eindeutige Änderungsbeschreibung vor.",
+      "sourceCommit": "859be7f958d1cbeefe3a9575b60b31faa23333bd"
+    },
+    {
+      "id": "live-0.4.9",
+      "version": "0.4.9",
+      "date": "2026-12-07",
+      "type": "Update",
+      "title": "Version 0.4.9 – Bestätigter Versionsstand",
+      "text": "Dieser Versionsstand wurde auf GitHub Pages bereitgestellt. Für den Build liegt keine eindeutige Änderungsbeschreibung vor.",
+      "sourceCommit": "033654e798e3ffecb255a8232f13d1cbc6db5073"
+    },
+    {
+      "id": "live-0.4.8",
+      "version": "0.4.8",
+      "date": "2026-12-07",
+      "type": "Update",
+      "title": "Version 0.4.8 – Bestätigter Versionsstand",
+      "text": "Dieser Versionsstand wurde auf GitHub Pages bereitgestellt. Für den Build liegt keine eindeutige Änderungsbeschreibung vor.",
+      "sourceCommit": "f31b6ca8d19472927f9e3fbf5b85c54ae5653a5b"
+    },
+    {
+      "id": "live-0.4.7",
+      "version": "0.4.7",
+      "date": "2026-12-07",
+      "type": "Update",
+      "title": "Version 0.4.7 – Kategorien löschen",
+      "text": "Kategorien können gelöscht werden.",
+      "sourceCommit": "dc04b3959c8813e76021e1875ff273ebf86364f4"
+    },
+    {
+      "id": "live-0.4.5",
+      "version": "0.4.5",
+      "date": "2026-12-07",
+      "type": "Update",
+      "title": "Version 0.4.5 – CSV-Import",
+      "text": "Ein CSV-Import wurde veröffentlicht.",
+      "sourceCommit": "d00118e196c79c6c68dbe8565394199ffaecca96"
+    },
+    {
+      "id": "live-0.4.3",
+      "version": "0.4.3",
+      "date": "2026-12-07",
+      "type": "Update",
+      "title": "Version 0.4.3 – Bestätigter Versionsstand",
+      "text": "Dieser Versionsstand wurde auf GitHub Pages bereitgestellt. Für den Build liegt keine eindeutige Änderungsbeschreibung vor.",
+      "sourceCommit": "40e201f63eaa11b682f634d9ab732080def8bc9e"
+    },
+    {
+      "id": "live-0.4.2",
+      "version": "0.4.2",
+      "date": "2026-12-07",
+      "type": "Update",
+      "title": "Version 0.4.2 – Kategorien",
+      "text": "Kategorien wurden ergänzt.",
+      "sourceCommit": "55bd5268e8666615726e9db928b7530c49b0244c"
+    },
+    {
+      "id": "live-0.4.1",
+      "version": "0.4.1",
+      "date": "2026-12-07",
+      "type": "Update",
+      "title": "Version 0.4.1 – Schriftgröße",
+      "text": "Die Schriftgröße wurde angepasst.",
+      "sourceCommit": "78dde51f8627aa73be4804f5563f6e5a12189f8a"
+    },
+    {
+      "id": "live-0.4.0",
+      "version": "0.4.0",
+      "date": "2026-12-06",
+      "type": "Update",
+      "title": "Version 0.4.0 – Menü",
+      "text": "Das Menü wurde vereinfacht.",
+      "sourceCommit": "b529a625e7c59a94c6eeb61c17a259be0cde5e9f"
+    },
+    {
+      "id": "live-0.3.11",
+      "version": "0.3.11",
+      "date": "2026-12-06",
+      "type": "Update",
+      "title": "Version 0.3.11 – Projektanlage",
+      "text": "Die Projektanlage wurde nach oben verschoben.",
+      "sourceCommit": "b2a9030a2736f5897fc7f19a9e91b27e28a19f2d"
+    }
+  ]
+}

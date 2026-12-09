@@ -1,0 +1,604 @@
+{
+  "channel": "test",
+  "feedbackEmail": "projektfinanzen.app@gmx.at",
+  "messages": [
+    {
+      "id": "test-0.7.1",
+      "version": "0.7.1",
+      "date": "2026-12-09",
+      "type": "Update",
+      "title": "Version 0.7.1 – Neue Versionsnachrichten",
+      "text": "Die aktuelle Version wird hervorgehoben. Frühere Veröffentlichungen stehen in der Versionshistorie. Lesestatus und Offline-Zugriff bleiben verfügbar. Neue TEST-Veröffentlichungen prüfen ihre Versionsnachricht vor dem Deployment."
+    },
+    {
+      "id": "test-0.6.81",
+      "version": "0.6.81",
+      "date": "2026-12-09",
+      "type": "Update",
+      "title": "Version 0.6.81 – Kategoriefilter",
+      "text": "Kategorien können in Projekten und Buchungen aus einer Auswahlliste gefiltert werden.",
+      "sourceCommit": "cef7fdf6f11b0e4e042c19bb0a231a5935ec71c7"
+    },
+    {
+      "id": "test-0.6.80",
+      "version": "0.6.80",
+      "date": "2026-12-09",
+      "type": "Update",
+      "title": "Version 0.6.80 – Impressum und Kontakt",
+      "text": "Das Impressum wurde gekürzt und um den bestätigten Kontakt ergänzt.",
+      "sourceCommit": "2bb99513c648f6dfad66a695bdcbfdb1201069fc"
+    },
+    {
+      "id": "test-0.6.79",
+      "version": "0.6.79",
+      "date": "2026-12-09",
+      "type": "Update",
+      "title": "Version 0.6.79 – Information und Rechtliches",
+      "text": "Informationen zur App, Datenschutz und rechtliche Hinweise wurden zusammengeführt.",
+      "sourceCommit": "0b4cdca417c66fd3eae82629a7725258c5d2cc01"
+    },
+    {
+      "id": "test-0.6.78",
+      "version": "0.6.78",
+      "date": "2026-12-09",
+      "type": "Update",
+      "title": "Version 0.6.78 – Belegmenü",
+      "text": "Die Aktionen für Belege wurden im Buchungsmenü überarbeitet.",
+      "sourceCommit": "1fc20c8f84e4b516a9eb93367a005108fab0d997"
+    },
+    {
+      "id": "test-0.6.77",
+      "version": "0.6.77",
+      "date": "2026-12-09",
+      "type": "Update",
+      "title": "Version 0.6.77 – Kompakte Bedienelemente",
+      "text": "Die kompakten Menü-Steuerelemente wurden korrigiert.",
+      "sourceCommit": "cef447a96bf4a55432566795afc48f48b4894717"
+    },
+    {
+      "id": "test-0.6.76",
+      "version": "0.6.76",
+      "date": "2026-12-09",
+      "type": "Update",
+      "title": "Version 0.6.76 – Funktionsgruppen steuern",
+      "text": "Alle Untermenüs lassen sich gemeinsam auf- oder einklappen.",
+      "sourceCommit": "00c45f62acc887868343d53322cbdff042ad43b3"
+    },
+    {
+      "id": "test-0.6.75",
+      "version": "0.6.75",
+      "date": "2026-12-09",
+      "type": "Update",
+      "title": "Version 0.6.75 – Kompaktes Mehr-Menü",
+      "text": "Abstände und Darstellung der Funktionsgruppen wurden verdichtet.",
+      "sourceCommit": "fbee5bc7be021df4f64c27652ccf85740e278a95"
+    },
+    {
+      "id": "test-0.6.74",
+      "version": "0.6.74",
+      "date": "2026-12-09",
+      "type": "Update",
+      "title": "Version 0.6.74 – Update-Zugriff",
+      "text": "Der Zugang zur App-Aktualisierung im neuen Mehr-Menü wurde korrigiert.",
+      "sourceCommit": "c466da82099ebc805824f38e4826c533d159e5af"
+    },
+    {
+      "id": "test-0.6.73",
+      "version": "0.6.73",
+      "date": "2026-12-09",
+      "type": "Update",
+      "title": "Version 0.6.73 – Mehr mit Schnellzugriff",
+      "text": "Aufklappbare Gruppen und bis zu vier lokal gespeicherte Favoriten ergänzen Mehr.",
+      "sourceCommit": "b4ccd8098064df44c93bf43773a4318fe517f78e"
+    },
+    {
+      "id": "test-0.6.72",
+      "version": "0.6.72",
+      "date": "2026-12-09",
+      "type": "Update",
+      "title": "Version 0.6.72 – Optische Überarbeitung",
+      "text": "Zweifarbiges Logo, transparente Schaltflächen, Liniensymbole und einheitlichere Abstände.",
+      "sourceCommit": "da9a3489e83bff41029da04c6cf33896fbaab6ba"
+    },
+    {
+      "id": "test-0.6.71",
+      "version": "0.6.71",
+      "date": "2026-12-09",
+      "type": "Update",
+      "title": "Version 0.6.71 – Rechensicherheit und Darstellung",
+      "text": "Centgenaue Summen, gezielte Aktualisierung der Ansichten und klarere Meldungen bei fehlgeschlagenen Schreibvorgängen.",
+      "sourceCommit": "600d165359cadfbec42528d8d5828f59a0917f48"
+    },
+    {
+      "id": "test-0.6.70",
+      "version": "0.6.70",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.70 – Offline-Demomodus",
+      "text": "Fiktive Projekte, Budgets, Buchungen und Belege stehen in einer getrennten Datenbank bereit.",
+      "sourceCommit": "a67f00066c88c993529fda369d5171ac8fb7e275"
+    },
+    {
+      "id": "test-0.6.69",
+      "version": "0.6.69",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.69 – Begrüßungsseite",
+      "text": "Die Begrüßungsseite erklärt die App beim Erststart und ist später über Mehr erreichbar.",
+      "sourceCommit": "f8ec326fd6b1ae03d886d2b1a13eb0453292c575"
+    },
+    {
+      "id": "test-0.6.68",
+      "version": "0.6.68",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.68 – Freigabekorrekturen",
+      "text": "Konkurrierende Schreibvorgänge, Kategorien, Excel-Rundlauf, Entwürfe und kleine Displays wurden abgesichert.",
+      "sourceCommit": "acfae36a4aecf8a5f891905770a497f5a5ef69b6"
+    },
+    {
+      "id": "test-0.6.60",
+      "version": "0.6.60",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.60 – Acht Farbdesigns",
+      "text": "Transparente Bedienelemente wurden auf alle acht Farbdesigns übertragen.",
+      "sourceCommit": "c67f222995e5e4a1e36dfa2e81f4d58ba0e76080"
+    },
+    {
+      "id": "test-0.6.59",
+      "version": "0.6.59",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.59 – Aktionssymbole",
+      "text": "Transparente Neon-Schaltflächen und rahmenlose Aktionssymbole eingeführt.",
+      "sourceCommit": "0241f45ee2402eecd0336b58eea7a61b7117be43"
+    },
+    {
+      "id": "test-0.6.58",
+      "version": "0.6.58",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.58 – Projektmenü",
+      "text": "Das Projektmenü wurde transparent gestaltet und erhielt Randabstand.",
+      "sourceCommit": "efb46c63e5b0f031014f4215ee43914c9c4f3e76"
+    },
+    {
+      "id": "test-0.6.57",
+      "version": "0.6.57",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.57 – Neon-Oberfläche",
+      "text": "Neonfarben wurden für Konturen und Oberflächenelemente verwendet.",
+      "sourceCommit": "51df57af9237f3521eb211f826bf66160eae39e5"
+    },
+    {
+      "id": "test-0.6.56",
+      "version": "0.6.56",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.56 – Betrags- und Budgetfarben",
+      "text": "Korallenrot und Neongrün unterscheiden Beträge und Budgetzustände.",
+      "sourceCommit": "ad1a0845cb5b06a555a332a4049c38e5daa35184"
+    },
+    {
+      "id": "test-0.6.55",
+      "version": "0.6.55",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.55 – Exportdarstellung",
+      "text": "Export-Zeitstempel, Drucktitel, Betragsausrichtung und Mailtext wurden angepasst.",
+      "sourceCommit": "66221a47e2999c7f6efd61c4933a02ca763ed13e"
+    },
+    {
+      "id": "test-0.6.54",
+      "version": "0.6.54",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.54 – Excel-Branding und Teilen",
+      "text": "Excel-Branding wurde eingebettet und ein falsch platzierter Teilen-Titel entfernt.",
+      "sourceCommit": "e51799e52d10d4005e7314221e0ac19a5d1bfbba"
+    },
+    {
+      "id": "update-0653",
+      "version": "0.6.53",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.53 – Backup-Erinnerung",
+      "text": "Backup-Erinnerungen werden nach dem Fortfahren ohne Sicherung für 24 Stunden zurückgestellt.",
+      "sourceCommit": "fd02278ad50f9e7a6bc80d31a9a6cd48119efd91"
+    },
+    {
+      "id": "test-0.6.52",
+      "version": "0.6.52",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.52 – Icon-Installationshinweis",
+      "text": "Ein bestätigter Icon-Installationshinweis wird ausgeblendet.",
+      "sourceCommit": "1c915ccbca0f0fd6a0efe8c7c3d9192d4bf9766a"
+    },
+    {
+      "id": "update-0651",
+      "version": "0.6.51",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.51 – Bedienung und Backup",
+      "text": "Erstellungsdetails durch Tippen außerhalb schließen. Nachrichten mit Lesestatus. Backup-Bestätigung direkt nach dem Export; aktuelle Sicherungen vermeiden zusätzliche Update-Rückfragen.",
+      "sourceCommit": "1311f7e63856f7c9a1f211c23855c311c48a89bc"
+    },
+    {
+      "id": "update-0650",
+      "version": "0.6.50",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.50 – Kompakte Buchungen",
+      "text": "Erstellungsdetails sind im Buchungsmenü abrufbar. Neues App-Logo und TEST-Icon.",
+      "sourceCommit": "ec5fd08caeead0e61c8a7afa1715f4af08672c1b"
+    },
+    {
+      "id": "test-0.6.49",
+      "version": "0.6.49",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.49 – TEST-Icon",
+      "text": "Der Schriftzug im TEST-Icon wurde berichtigt.",
+      "sourceCommit": "ee4fdbd703f972f577b5fcc465937b42496fe350"
+    },
+    {
+      "id": "test-0.6.48",
+      "version": "0.6.48",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.48 – Excel-Druckkopf",
+      "text": "Der ProjektFinanzen-Schriftzug wurde in den Excel-Druckkopf aufgenommen.",
+      "sourceCommit": "436fa34cc63bbe1dbbb6c7a007060cc67c464eda"
+    },
+    {
+      "id": "test-0.6.47",
+      "version": "0.6.47",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.47 – Logo",
+      "text": "Kontur und Unterstreichung des Logos wurden angepasst.",
+      "sourceCommit": "769fbf2d066c149f15ec921c3da3da0846c0eeb5"
+    },
+    {
+      "id": "test-0.6.46",
+      "version": "0.6.46",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.46 – Mehr und Logo",
+      "text": "Das Logo wurde kompakter, das Mehr-Menü an die Farbkonzepte angepasst.",
+      "sourceCommit": "717726df997cfd34ed97687195df88e8ab813f9f"
+    },
+    {
+      "id": "test-0.6.45",
+      "version": "0.6.45",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.45 – App-Icon und Update-Anleitung",
+      "text": "Eine versionierte Icon-Aktualisierung mit Anleitung wurde ergänzt.",
+      "sourceCommit": "94792a13ac051669a889bdac991c537a9af23e58"
+    },
+    {
+      "id": "test-0.6.44",
+      "version": "0.6.44",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.44 – Branding und Exporte",
+      "text": "Logo und Darstellung exportierter Dateien wurden angepasst.",
+      "sourceCommit": "894acd7ffa7b800b2e7d72274e44c7b85d434f7a"
+    },
+    {
+      "id": "test-0.6.43",
+      "version": "0.6.43",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.43 – Direktzugriff",
+      "text": "Direkte Navigation zur Sicherung und zur App-Aktualisierung wurde wiederhergestellt.",
+      "sourceCommit": "87b71ed34116479f7ba70a7d790cc219a65fb7b6"
+    },
+    {
+      "id": "test-0.6.42",
+      "version": "0.6.42",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.42 – Excel und Datensicherung",
+      "text": "Excel-Export und Datensicherung wurden überarbeitet.",
+      "sourceCommit": "5e4c910153fcebb95cde0557360a623e7ff882d3"
+    },
+    {
+      "id": "test-0.6.41",
+      "version": "0.6.41",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.41 – Einheitliche Aktionen",
+      "text": "Schaltflächen und Aktionsdarstellung wurden vereinheitlicht.",
+      "sourceCommit": "43380f4f05eb102ed74a7f503ab595a5e77e6dc1"
+    },
+    {
+      "id": "test-0.6.40",
+      "version": "0.6.40",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.40 – Buchungsauswahl und Profil",
+      "text": "Austauschbuchungen können ausgewählt und Erstellungsdetails angezeigt werden.",
+      "sourceCommit": "be81fd769651a52fbf3a89e0feb9901a7e4f1abb"
+    },
+    {
+      "id": "test-0.6.39",
+      "version": "0.6.39",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.39 – Importmeldungen",
+      "text": "Importfehler und Update-Navigation wurden präzisiert. Filter lassen sich zurücksetzen.",
+      "sourceCommit": "330151729f85f1017e13d257cd0ed4a17f409d80"
+    },
+    {
+      "id": "test-0.6.38",
+      "version": "0.6.38",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.38 – Importprüfung",
+      "text": "Austauschdateien geben eine Mindestversion an. Importprüfung und Filterzusammenfassungen wurden verbessert.",
+      "sourceCommit": "5a4db169de91597d49de6b8e1b4fa93818d7b00e"
+    },
+    {
+      "id": "test-0.6.37",
+      "version": "0.6.37",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.37 – Austauschfilter",
+      "text": "Die Austauschfilter aktualisieren sich automatisch, und die Pfeile wurden ausgerichtet.",
+      "sourceCommit": "eb58c11c6b6ba28c069aafad2fd71ef684733b52"
+    },
+    {
+      "id": "test-0.6.36",
+      "version": "0.6.36",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.36 – Dateikompatibilität",
+      "text": "Versions- und Kompatibilitätsprüfung für Austauschdateien und Backups ergänzt.",
+      "sourceCommit": "3cbbf9ddf99822767e1f61c94a311ef0efe8e805"
+    },
+    {
+      "id": "test-0.6.35",
+      "version": "0.6.35",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.35 – Import und Filter",
+      "text": "Austauschfilter wurden kompakter. Projekte können separat übernommen werden.",
+      "sourceCommit": "4af59e677302ea788ba4d92511e10e395ca75849"
+    },
+    {
+      "id": "test-0.6.34",
+      "version": "0.6.34",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.34 – Austauschfilter",
+      "text": "Ein Skriptfehler in den Austauschfiltern wurde behoben.",
+      "sourceCommit": "5653607a82d88d02eff3e58dd2dbb562bb2c5ac7"
+    },
+    {
+      "id": "test-0.6.33",
+      "version": "0.6.33",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.33 – Datenaustausch",
+      "text": "Datenaustausch mit Filtern und Dateiweitergabe ergänzt.",
+      "sourceCommit": "21d5fb175e91c6ab24a406077f2f32e504ba580c"
+    },
+    {
+      "id": "test-0.6.32",
+      "version": "0.6.32",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.32 – App-Link teilen",
+      "text": "Der App-Link kann über die Teilen-Funktion weitergegeben werden.",
+      "sourceCommit": "bb9f7601c39c17da07f0f2ba5d844aa2f7bfebb0"
+    },
+    {
+      "id": "test-0.6.31",
+      "version": "0.6.31",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.31 – Neon und Logo",
+      "text": "Neon wurde als Standard eingestellt und die Markenfarbe fixiert.",
+      "sourceCommit": "9c64dc1fcc9281721462ee5f6c34fa53cb7098d5"
+    },
+    {
+      "id": "test-0.6.30",
+      "version": "0.6.30",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.30 – Aufteilungssymbol",
+      "text": "Das Symbol für Buchungsaufteilungen wurde überarbeitet.",
+      "sourceCommit": "6fe741d8f1c63ecba50050ecfd64d1ac2c232ea7"
+    },
+    {
+      "id": "test-0.6.29",
+      "version": "0.6.29",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.29 – Version und Cache",
+      "text": "App-Version und Offline-Cache wurden aktualisiert.",
+      "sourceCommit": "cf790c9b4a5af5a23553298aa685b37326a59726"
+    },
+    {
+      "id": "test-0.6.28",
+      "version": "0.6.28",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.28 – Service Worker",
+      "text": "Der Offline-Service-Worker wurde aktualisiert.",
+      "sourceCommit": "fb2eab4b240d4cb76064e8d203779b50c757ff43"
+    },
+    {
+      "id": "test-0.6.27",
+      "version": "0.6.27",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.27 – Versionsstand",
+      "text": "Die Versionsangaben wurden aktualisiert.",
+      "sourceCommit": "4c3d7842610a2165e1442717bd5e6a14fdf419fd"
+    },
+    {
+      "id": "test-0.6.26",
+      "version": "0.6.26",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.26 – Version und Cache",
+      "text": "App-Version und Cache wurden aktualisiert.",
+      "sourceCommit": "b71fc37e49df9b64d46835d769657988d1a6f73d"
+    },
+    {
+      "id": "test-0.6.25",
+      "version": "0.6.25",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.25 – Update-Cache",
+      "text": "Der veröffentlichte Cache wurde erneuert.",
+      "sourceCommit": "9b54ec3e355fefcc6f0cc404e65e565784c72331"
+    },
+    {
+      "id": "test-0.6.24",
+      "version": "0.6.24",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.24 – Offline-Cache",
+      "text": "Der Offline-Cache wurde aktualisiert.",
+      "sourceCommit": "c861d22d7a73bb3b0fbed07b3860f64f8126c34e"
+    },
+    {
+      "id": "test-0.6.23",
+      "version": "0.6.23",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.23 – App-Name und Symbole",
+      "text": "Der TEST-App-Name wurde korrigiert und ein älteres Symbol aus dem Cache entfernt.",
+      "sourceCommit": "4899ede0f2f6f952300b37056affa172a5c53e39"
+    },
+    {
+      "id": "test-0.6.22",
+      "version": "0.6.22",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.22 – Home-Bildschirm-Symbole",
+      "text": "PNG-Symbole für die Installation auf dem Home-Bildschirm wurden integriert.",
+      "sourceCommit": "f03354166c2c218a6f51452208f447baf0894c77"
+    },
+    {
+      "id": "test-0.6.21",
+      "version": "0.6.21",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.21 – Kompaktes Logo",
+      "text": "Das Logo wurde vereinfacht.",
+      "sourceCommit": "a97a7ff79291e4d4bd1b3913fbfce11b0188c035"
+    },
+    {
+      "id": "test-0.6.20",
+      "version": "0.6.20",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.20 – Offline-Cache",
+      "text": "Der Offline-Cache wurde aktualisiert.",
+      "sourceCommit": "bde6a6270a50e9ae1643cd98c62a3afcfa551f1f"
+    },
+    {
+      "id": "test-0.6.19",
+      "version": "0.6.19",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.19 – Projektfarben und Budgetampel",
+      "text": "Projektfarben, Budgetampel und Darstellung bei verschiedenen Schriftgrößen wurden überarbeitet.",
+      "sourceCommit": "5b2826e00d5ce7590bb339b8cf0c36077115825a"
+    },
+    {
+      "id": "test-0.6.18",
+      "version": "0.6.18",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.18 – Schriftgrößen und Platznutzung",
+      "text": "Schriftgrößen und Aufteilung der verfügbaren Bildschirmfläche wurden angepasst.",
+      "sourceCommit": "615e1defaaa88a327447e66d49a482f39f407d75"
+    },
+    {
+      "id": "test-0.6.17",
+      "version": "0.6.17",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.17 – Update-Cache",
+      "text": "Der Offline-Cache wurde für den neuen TEST-Stand aktualisiert.",
+      "sourceCommit": "7b1fb9aa4c4d23f2217f310a80ebe046c50a74ac"
+    },
+    {
+      "id": "test-0.6.16",
+      "version": "0.6.16",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.16 – Update-Cache",
+      "text": "Der Service Worker erhielt einen neuen Cache für die App-Dateien.",
+      "sourceCommit": "e5a46f5910cd0e30db10ba79bbefaa51b3d7f9a3"
+    },
+    {
+      "id": "test-0.6.15",
+      "version": "0.6.15",
+      "date": "2026-12-08",
+      "type": "Update",
+      "title": "Version 0.6.15 – Service Worker",
+      "text": "Der Offline-Cache und die Service-Worker-Version wurden aktualisiert.",
+      "sourceCommit": "4ed5962a63ede51b36e15ab261ec55dde7889096"
+    },
+    {
+      "id": "test-0.6.9",
+      "version": "0.6.9",
+      "date": "2026-12-07",
+      "type": "Update",
+      "title": "Version 0.6.9 – TEST-Paket aktualisiert",
+      "text": "Ein neuer TEST-Stand wurde auf GitHub Pages bereitgestellt.",
+      "sourceCommit": "65fd369f624c9fb65c702cd3044d59cba83caed0"
+    },
+    {
+      "id": "test-0.6.8",
+      "version": "0.6.8",
+      "date": "2026-12-07",
+      "type": "Update",
+      "title": "Version 0.6.8 – TEST-Paket aktualisiert",
+      "text": "Ein neuer TEST-Stand wurde auf GitHub Pages bereitgestellt.",
+      "sourceCommit": "f47778165ae3a3a505d24e154c506f9ea309394e"
+    },
+    {
+      "id": "test-0.6.7",
+      "version": "0.6.7",
+      "date": "2026-12-07",
+      "type": "Update",
+      "title": "Version 0.6.7 – Früher TEST-Stand",
+      "text": "Der erste im verfügbaren TEST-Pages-Verlauf bestätigte Versionsstand.",
+      "sourceCommit": "c2a60e31143e4bcf970b2ff4ebadf5aba4304c36"
+    }
+  ],
+  "legacyMessages": [
+    {
+      "id": "welcome-064",
+      "date": "2026-12-07",
+      "type": "Update",
+      "title": "Willkommen bei Version 0.6.4",
+      "text": "Hier findest du künftig Informationen zu Updates und wichtigen Änderungen. Über Feedback senden kannst du Verbesserungsvorschläge und Fehlermeldungen melden."
+    },
+    {
+      "id": "install-065",
+      "date": "2026-12-07",
+      "type": "Update",
+      "title": "Version 0.6.5 – Installationsassistent",
+      "text": "Neue Nutzer erhalten eine Anleitung zur Installation. Bestehende Projekte und Buchungen bleiben unverändert."
+    },
+    {
+      "id": "guide-066",
+      "date": "2026-12-07",
+      "type": "Update",
+      "title": "Version 0.6.6 – Kurzanleitung",
+      "text": "Die Kurzanleitung ist jetzt direkt in der App unter Mehr → Hilfe verfügbar."
+    }
+  ]
+}
