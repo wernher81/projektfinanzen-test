@@ -58,4 +58,34 @@ function pfExcelBuild(entries,meta){
  const styles='<styleSheet xmlns="'+ns+'"><fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FF26243B"/><sz val="11"/><name val="Calibri"/></font><font><color rgb="FFC00000"/><sz val="11"/><name val="Calibri"/></font><font><color rgb="FF008000"/><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FF000000"/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDEDEE1"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF1F5F3"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="medium"><color rgb="FF92F51A"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" applyBorder="1" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="4" fontId="2" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="4" fontId="3" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="3" borderId="0" xfId="0" applyFill="1"/><xf numFmtId="4" fontId="4" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
  return pfExcelZip({'[Content_Types].xml':'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/><Override PartName="/xl/drawings/drawing2.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+[1,2].map(n=>'<Override PartName="/xl/worksheets/sheet'+n+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>','_rels/.rels':'<Relationships xmlns="'+pkg+'"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="xl/workbook.xml"/></Relationships>','xl/workbook.xml':'<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><sheets><sheet name="Buchungen" sheetId="1" r:id="rId1"/><sheet name="Zusammenfassung" sheetId="2" r:id="rId2"/></sheets><definedNames><definedName name="_xlnm.Print_Titles" localSheetId="0">Buchungen!$1:$4</definedName><definedName name="_xlnm.Print_Titles" localSheetId="1">Zusammenfassung!$1:$4</definedName></definedNames></workbook>','xl/_rels/workbook.xml.rels':'<Relationships xmlns="'+pkg+'"><Relationship Id="rId1" Type="'+rel+'/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="'+rel+'/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="'+rel+'/styles" Target="styles.xml"/></Relationships>','xl/styles.xml':styles,'xl/media/logo.png':logo,...Object.fromEntries([1,2].flatMap(n=>[['xl/drawings/drawing'+n+'.xml',drawing],['xl/drawings/_rels/drawing'+n+'.xml.rels','<Relationships xmlns="'+pkg+'"><Relationship Id="rId1" Type="'+rel+'/image" Target="../media/logo.png"/></Relationships>'],['xl/worksheets/_rels/sheet'+n+'.xml.rels','<Relationships xmlns="'+pkg+'"><Relationship Id="rId1" Type="'+rel+'/drawing" Target="../drawings/drawing'+n+'.xml"/></Relationships>']])),'xl/worksheets/sheet1.xml':sheet(rows,true),'xl/worksheets/sheet2.xml':sheet(summary,false)});
 }
-$('excelExport').onclick=async()=>{try{if(!s)return;const rows=$('excelFiltered').checked?exRefresh():s.entries;if(!rows)throw Error('Ungültige Filter');const blob=pfExcelBuild(rows,$('excelMeta').checked),name=demoExportName('Buchungen.xlsx'),file=new File([blob],name,{type:blob.type});if(navigator.canShare?.({files:[file]})){try{const subject='ProjektFinanzen – Excel-Export';try{navigator.clipboard?.writeText(subject).catch(()=>{})}catch{}await navigator.share({files:[file],text:subject});return}catch(e){if(e.name==='AbortError')return}}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}catch(e){pfAlert('Excel-Export fehlgeschlagen: '+e.message)}};
+async function exportBookingsExcel(rows,filename){
+ try{
+  if(!rows)throw Error('Ungültige Filter');
+  const blob=pfExcelBuild(rows,$('excelMeta').checked);
+  const name=demoExportName(filename);
+  const file=new File([blob],name,{type:blob.type});
+  if(navigator.canShare?.({files:[file]})){
+   try{
+    const subject='ProjektFinanzen – Excel-Export';
+    try{navigator.clipboard?.writeText(subject).catch(()=>{})}catch{}
+    await navigator.share({files:[file],text:subject});
+    return;
+   }catch(error){if(error.name==='AbortError')return}
+  }
+  const url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;
+  link.download=name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+ }catch(error){pfAlert('Excel-Export fehlgeschlagen: '+error.message)}
+}
+$('excelExport').onclick=()=>{
+ if(s)exportBookingsExcel($('excelFiltered').checked?exRefresh():s.entries,'Buchungen.xlsx');
+};
+$('multiExcel').onclick=()=>{
+ if(!s||!multiMode)return;
+ const entries=selectedBookings();
+ if(entries.length)exportBookingsExcel(entries,'Buchungsauswahl.xlsx');
+};

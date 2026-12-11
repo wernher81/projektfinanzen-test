@@ -3,6 +3,14 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.8.7",
+      "version": "0.8.7",
+      "date": "2026-12-11",
+      "type": "Update",
+      "title": "Version 0.8.7 – Buchungsauswahl direkt als Excel exportieren",
+      "text": "Ausgewählte Buchungen können direkt als Excel-Datei exportiert werden. Die Arbeitsmappe verwendet das bisherige Logo, die vorhandenen Zellformate und eine Zusammenfassung der ausgewählten Beträge."
+    },
+    {
       "id": "test-0.8.6",
       "version": "0.8.6",
       "date": "2026-12-11",

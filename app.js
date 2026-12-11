@@ -655,7 +655,7 @@ function updateMulti(){
  $('multiCount').textContent=entries.length
   ?entries.length+' ausgewählt · Ausgaben '+money(out)+' · Erträge '+money(income)+' · Nettokosten '+money(out-income)
   :'Keine Buchungen ausgewählt';
- for(const id of ['multiMove','multiReport','multiExport'])$(id).disabled=!entries.length;
+ for(const id of ['multiMove','multiReport','multiExcel','multiExport'])$(id).disabled=!entries.length;
 }
 $('multiExport').onclick=()=>{const entries=selectedBookings();if(entries.length)exportBookingsCsv(entries,'Buchungsauswahl.csv')};
 $('multiReport').onclick=()=>{
