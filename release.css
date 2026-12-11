@@ -826,3 +826,113 @@ body {padding-top:max(12px,env(safe-area-inset-top))}
 #themeChoices svg {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
 #settings .pf-page-toolbar {margin-bottom:var(--pf-space-xs)}
 #backupExternal .backup-file {overflow-wrap:anywhere}
+
+/* Page chrome, compact forms and disclosures. */
+body {
+  padding-block-start:calc(env(safe-area-inset-top, 0px) + 8px);
+}
+body > h1:has(.pf-brand-icon) {
+  align-items:center;
+  margin-block:0 .45rem;
+  min-height:32px;
+}
+#demoBanner {
+  position:sticky;
+  inset-block-start:env(safe-area-inset-top, 0px);
+  padding:0 .5rem;
+  margin-block:0 .35rem;
+  gap:.25rem;
+  font-size:.8em;
+}
+#demoBanner > div {gap:.125rem}
+#demoBanner button {min-block-size:44px;padding-inline:.35rem}
+#new > h2 {margin-block:.15rem .35rem}
+#new .pf-booking-fields {gap:.3rem .5rem}
+#new .pf-booking-fields :is(input:not([type=hidden]),select) {margin-block:.15rem 0}
+#new .booking-extras {margin-block:.25rem;gap:.125rem .35rem;grid-template-rows:repeat(2,minmax(44px,2.7em))}
+#new .booking-extras button {min-block-size:44px;padding-block:.1rem;gap:.125rem}
+#new .booking-extras svg {width:20px;height:20px}
+#new #booking button[type=submit] {margin-block:.25rem 0}
+.page label:has(> input[type=checkbox]),dialog label:has(> input[type=checkbox]) {
+  display:flex;
+  align-items:baseline;
+  gap:.55em;
+  min-inline-size:0;
+  overflow-wrap:anywhere;
+}
+label > input[type=checkbox] {
+  flex:0 0 auto;
+  inline-size:1em !important;
+  block-size:1em;
+  margin:0;
+  vertical-align:middle;
+}
+:root[data-palette] dialog > .pf-dialog-close {
+  display:block;
+  inline-size:auto;
+  min-block-size:44px;
+  max-inline-size:100%;
+  margin:.6rem auto 0;
+  padding-inline:1rem;
+}
+.pf-report-group {
+  border-block-end:1px solid var(--line);
+  padding-block:.25rem;
+}
+.pf-report-group > summary {
+  display:flex;
+  align-items:center;
+  min-block-size:44px;
+  font-weight:650;
+  cursor:pointer;
+}
+.pf-report-group > div {padding-block-end:.5rem}
+#multiTools {
+  border-block:1px solid var(--line);
+  margin-block:.45rem;
+  padding-block:.3rem;
+}
+#multiCount,#unreadNoticeText {overflow-wrap:anywhere}
+#multiCount {margin-block:.2rem}
+#internalBackupStatus,#internalBackupError {white-space:pre-line}
+#backupExternal {padding-block-start:.25rem}
+#backupExternal > h3 {margin:.3rem 0}
+@media (max-width:480px) {
+  :root:not([data-font=large]):not([data-font=xl]) #new {margin-block-start:.25rem}
+  :root:not([data-font=large]):not([data-font=xl]) #new .pf-booking-fields {
+    padding:.3rem;
+    gap:.25rem .4rem;
+  }
+  :root:not([data-font=large]):not([data-font=xl]) #new .pf-booking-fields label {
+    font-size:.875rem;
+    line-height:1.15;
+  }
+  :root:not([data-font=large]):not([data-font=xl]) #new .booking-extras {
+    padding:.125rem .3rem;
+    grid-template-rows:repeat(2,minmax(44px,auto));
+  }
+  :root:not([data-font=large]):not([data-font=xl]) #new .booking-actions {
+    margin-block-start:.2rem;
+    padding-block:0;
+  }
+}
+@media (max-width:480px) {
+  :root:not([data-font=large]):not([data-font=xl]) #new #booking .booking-extras {
+    padding-block:.125rem;
+    grid-template-rows:repeat(2,minmax(44px,auto));
+  }
+  :root:not([data-font=large]):not([data-font=xl]) #new #booking .booking-extras > :is(button,label) {
+    padding-block:.125rem;
+    gap:.125rem;
+  }
+  :root:not([data-font=large]):not([data-font=xl]) #new #booking .booking-actions {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:.25rem;
+  }
+  :root:not([data-font=large]):not([data-font=xl]) #new #booking .booking-actions > [type=submit] {
+    flex:1 1 11rem;
+    margin:0;
+  }
+}

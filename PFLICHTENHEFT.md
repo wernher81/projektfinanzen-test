@@ -58,3 +58,9 @@ Die kompakte CI gilt auch für Auswertungen, Datensicherung, Belegverwaltung und
 ## Späteres Arbeitspaket – ELBA-Bankumsatzanalyse und Abo-Erkennung
 
 Die vereinbarte spätere ELBA-Bankumsatzanalyse soll bereitgestellte Umsatzdaten lokal auswerten. Ziel der Abo-Erkennung sind Vorschläge für wiederkehrende Zahlungen. Nutzerinnen und Nutzer bestätigen die Erkennung und eine etwaige Übernahme vor einer Datenänderung. Anforderungen an Format, Dublettenprüfung, Rundungsregeln, Zuordnung und Vorschlagsqualität werden für dieses Arbeitspaket separat geprüft. 0.8.4 enthält dafür weder Import noch Erkennung. Die OCR-Erweiterung bleibt auf dem eigenen Pfad für 0.9.0.
+
+### 0.8.5 TEST – Kompaktere Ansichten und Buchungsauswahl
+
+Auswertungsgruppen beginnen eingeklappt. Sicherungsstatus, Fälligkeit und Bestand sind getrennt lesbar. Kopfbereich, Dialogaktionen, Kontrollkästchen und Buchungserfassung berücksichtigen kleine Displays und die verfügbaren Schriftgrößen. Der Demomodus behält seine eigenen Daten und Nachrichten.
+
+Die Mehrfachauswahl zeigt Ausgaben, Erträge und Nettokosten centgenau. Aktionen für Auswertung, Projektzuordnung und CSV-Export arbeiten ausschließlich mit der ausgewählten Menge. Die Auswertung kann mehrere Jahre umfassen. Beim Öffnen von „Mehr“ kann die nächste ungelesene Nachricht als gelesen markiert oder auf später verschoben werden. Die bestehende Datensicherungs- und Aktualisierungslogik gilt weiterhin.
