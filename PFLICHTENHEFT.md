@@ -42,3 +42,7 @@ Projekte lassen sich direkt im Buchungsentwurf mit Projektfarbe und frei wählba
 ## 0.9.0 – freigegebene OCR-Weiterentwicklung
 
 Vorgesehen sind Beleg-Randerkennung, Perspektivkorrektur, Kontrast- und Schärfeoptimierung, Erkennung von Firma, Datum, Gesamtbetrag, Rechnungsnummer, Mehrwertsteuer, Pfand und Kaution. Kategorien und Projekte werden vorgeschlagen. Die Lernfunktion übernimmt lokale Korrekturen. Doppelte Belege werden erkannt. Unsichere Erkennungen werden farblich gekennzeichnet. Die Verarbeitung unterstützt mehrseitige PDF-Rechnungen und mehrere Sprachen. Einzelne Rechnungspositionen und cloudbasierte KI-Erkennung bleiben ausgeschlossen. Die vorhandene OCR bleibt in 0.8.1 aktiv.
+
+## 0.8.2 TEST
+
+Die Bedienung verwendet gemeinsame Regeln für Dialoge, Programmfokus, Funktionsraster und kombinierte Auswahlfelder. Die verbindlichen Entscheidungen stehen in den [Designrichtlinien](DESIGNRICHTLINIEN.md). Pfand und Kaution sowie Garantie und Gewährleistung öffnen jeweils direkt das gemeinsame Formular. Bestehende Datensätze bleiben über die Auswahl im Formular bearbeitbar. Die Datenbank, das Backupformat und die Update-Aktivierung bleiben erhalten.

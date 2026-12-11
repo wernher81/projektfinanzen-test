@@ -3,12 +3,21 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.8.2",
+      "version": "0.8.2",
+      "date": "2026-12-11",
+      "type": "Update",
+      "title": "Version 0.8.2 – Einheitlichere Bedienung",
+      "text": "Dialoge, Projektkarten und Funktionsschaltflächen wurden vereinheitlicht. Firmen können in einem Feld eingegeben und ausgewählt werden. Garantie, Gewährleistung, Pfand und Kaution sind direkt im jeweiligen Eingabedialog erreichbar."
+    },
+    {
       "id": "test-0.8.1",
       "version": "0.8.1",
       "date": "2026-12-11",
       "type": "Update",
       "title": "Version 0.8.1 – Projekte und Fristen direkt in Buchungen",
-      "text": "Projekte lassen sich ohne Verlust des Buchungsentwurfs direkt anlegen. Garantie, Gewährleistung, Pfand und Kaution sind im Buchungsformular erreichbar. Dialoge öffnen Auswahllisten erst bei Bedienung. Die App verwendet aktualisierte Icons mit CI-neongrünem Rahmen."
+      "text": "Projekte lassen sich ohne Verlust des Buchungsentwurfs direkt anlegen. Garantie, Gewährleistung, Pfand und Kaution sind im Buchungsformular erreichbar. Dialoge öffnen Auswahllisten erst bei Bedienung. Die App verwendet aktualisierte Icons mit CI-neongrünem Rahmen.",
+      "sourceCommit": "d90de5ff4d4a7dcab2e8b7546e79515249b953b4"
     },
     {
       "id": "test-0.8.0",

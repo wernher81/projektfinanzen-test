@@ -11,3 +11,7 @@ Unter **Mehr → Belegverwaltung** kannst du Anhänge erfassen und mit Buchungen
 ## Ergänzung 0.8.1 TEST
 
 „＋ Neues Projekt anlegen“ in der Projektauswahl ergänzt das Projekt direkt aus dem Entwurf heraus. „Garantie“ und „Pfand“ im Register „Neu“ öffnen die zugehörigen Angaben. Die Fristen sind auch über „Mehr → Fristen“ erreichbar.
+
+## Ergänzung 0.8.2 TEST
+
+Firma frei eingeben oder über den Pfeil auswählen. Garantie und Pfand öffnen direkt das Formular. Bereits erfasste Einträge kannst du im Formular auswählen.

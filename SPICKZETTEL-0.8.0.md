@@ -12,3 +12,8 @@
 
 - **＋ Neues Projekt anlegen** in der Projektauswahl öffnet die Projektanlage und erhält den Entwurf.
 - **Garantie** und **Pfand** erfassen Fristen und Zusatzbeträge. Erst mit dem Speichern der eigentlichen Buchung werden die Angaben übernommen.
+
+## Ergänzung 0.8.2 TEST
+
+- **Geschäft / Firma** verbindet Texteingabe und Auswahl.
+- **Garantie / Gewährleistung** und **Pfand / Kaution** enthalten die Art und vorhandene Einträge im selben Formular.

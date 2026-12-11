@@ -28,3 +28,10 @@
 - Rücknavigation, fünf gleich große Rasterflächen und sämtliche aktiven Icons prüfen.
 - Worker-Update von 0.8.0 mit vorhandenen Daten und Anhang durchführen.
 - Icon-Aktualisierung einer bestehenden physischen iOS-PWA separat prüfen.
+
+## 0.8.2 TEST
+
+- Vergleiche der wichtigsten Ansichten vor und nach Konsolidierung dokumentieren.
+- Fokus auf Titel, sichtbaren Tastaturfokus, Touch-Flächen und native Auswahlfelder prüfen.
+- Kombinierte Firmeneingabe und getrennte Fristarten im direkten Formular prüfen.
+- Automatisches Update, Wiederherstellungspunkt und Sperre bei simulierter Speichererschöpfung prüfen.

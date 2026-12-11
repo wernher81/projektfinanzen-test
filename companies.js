@@ -16,15 +16,38 @@ function canonicalCompany(value) {
   return companyOptions().find(option=>catKey(option)===catKey(name))||name;
 }
 
+function companyPicker(form,value=''){
+  const label=el('label','Geschäft / Firma'), line=el('div',undefined,'category-line pf-company-line');
+  const input=el('input');
+  input.id='documentCompanyInput';
+  label.htmlFor=input.id;
+  input.setAttribute('list','companyNames');
+  input.placeholder='Optional';
+  input.maxLength=160;
+  input.value=value;
+  const control=el('div',undefined,'category-picker');
+  const arrow=el('span','⌄');
+  arrow.setAttribute('aria-hidden','true');
+  const select=el('select');
+  select.setAttribute('aria-label','Vorhandene Firma auswählen');
+  select.add(new Option('Firma auswählen',''));
+  for(const name of companyOptions())select.add(new Option(name,name));
+  select.onchange=()=>{if(select.value)input.value=select.value;select.value='';};
+  control.append(arrow,select);
+  line.append(input,control);
+  form.append(label,line);
+  return input;
+}
+
 function refreshCompanies() {
   if (!s) return;
   const names = companyOptions();
   $('companyNames').replaceChildren(...names.map(name=>new Option(name,name)));
-  for (const id of ['pickCompany','bookingCompany','reportCompany','documentCompany']) {
+  for (const id of ['pickCompany','pickOcrCompany','bookingCompany','reportCompany','documentCompany']) {
     const select = $(id);
     if (!select) continue;
     const value = select.value;
-    select.replaceChildren(new Option(id==='pickCompany'?'Firma auswählen':'Alle Firmen',''),...names.map(name=>new Option(name,name)));
+    select.replaceChildren(new Option(id.startsWith('pick')?'Firma auswählen':'Alle Firmen',''),...names.map(name=>new Option(name,name)));
     select.value = names.includes(value)?value:'';
   }
   if ($('companyDialog').open) drawCompanyManager();
@@ -67,6 +90,9 @@ $('companyAdd').onclick=async()=>{
 };
 $('manageCompanies').onclick=()=>{if(s){drawCompanyManager();openDialog($('companyDialog'));}};
 $('companyClose').onclick=()=>$('companyDialog').close();
-$('pickCompany').onchange=()=>{if($('pickCompany').value)$('company').value=$('pickCompany').value;$('pickCompany').value='';};
+for(const [selectId,inputId] of [['pickCompany','company'],['pickOcrCompany','ocrCompany']]){
+  const select=$(selectId);
+  select.onchange=()=>{if(select.value)$(inputId).value=select.value;select.value='';};
+}
 $('bookingCompany').onchange=()=>render('bookings');
 $('reportCompany').onchange=renderReports;

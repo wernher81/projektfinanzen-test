@@ -1,7 +1,9 @@
 function openDialog(dialog){
+ dialog.classList.add('pf-modal');
  const target=dialog.querySelector('h2,h3,p');
  if(!target){dialog.showModal();return;}
  target.tabIndex=-1;
+ target.classList.add('pf-initial-focus');
  target.setAttribute('autofocus','');
  dialog.showModal();
  if(document.activeElement!==target)target.focus({preventScroll:true});
@@ -334,14 +336,15 @@ $('search').oninput=()=>render('bookings');$('onlyReceipts').onclick=()=>{receip
 function allowedParent(id,parent){return !parent||s.projects.some(p=>p.id===parent)&&!within(parent,id)}
 function editProject(id){
  const p=s.projects.find(x=>x.id===id);if(!p)return;const original=JSON.stringify(p);
- const d=document.createElement('dialog');d.style.cssText='width:90%;max-width:480px;box-sizing:border-box;border:0;border-radius:14px;padding:18px;color:var(--ink)';
+ const d=document.createElement('dialog');d.className='pf-form-dialog';
  const f=document.createElement('form'),h=document.createElement('h2');h.textContent='Projekt bearbeiten';
  const nl=document.createElement('label'),n=document.createElement('input');nl.textContent='Projektname';n.value=p.name;n.required=true;nl.append(n);
  const pl=document.createElement('label'),sel=document.createElement('select');pl.textContent='Übergeordnetes Projekt';sel.add(new Option('Keines (Hauptprojekt)',''));
  for(const {p:q} of projectTree()){if(allowedParent(id,q.id)&&(!q.archived||q.id===p.parent))sel.add(new Option(path(q.id)+(q.archived?' (archiviert)':''),q.id))}sel.value=p.parent||'';pl.append(sel);
  const info=document.createElement('p');info.textContent='Buchungen, Belege und Unterprojekte bleiben erhalten. Projektkosten werden neu zugeordnet.';
- const ok=document.createElement('button');ok.textContent='Speichern';const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Abbrechen';cancel.onclick=()=>d.close();
- const cl=el('label','Projektfarbe'), cs=colorSelect(p.color);cl.append(cs);f.append(h,nl,pl,cl,info,ok,cancel);d.append(f);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});
+ const ok=document.createElement('button');ok.textContent='Speichern';const cancel=document.createElement('button');cancel.type='button';cancel.className='pf-cancel';cancel.textContent='Abbrechen';cancel.onclick=()=>d.close();
+ const controls=el('div',undefined,'pf-dialog-actions');controls.append(ok,cancel);
+ const cl=el('label','Projektfarbe'), cs=colorSelect(p.color);cl.append(cs);f.append(h,nl,pl,cl,info,controls);d.append(f);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});
  f.onsubmit=async e=>{e.preventDefault();if(ok.disabled)return;const name=n.value.trim(),parent=sel.value||null,current=s.projects.find(x=>x.id===id);if(!name||!allowedParent(id,parent))return pfAlert('Ungültiger Projektname oder übergeordnetes Projekt.');if(JSON.stringify(current)!==original)return pfAlert('Dieses Projekt wurde inzwischen geändert. Bitte den Projekteditor erneut öffnen.');ok.disabled=true;Object.assign(current,{name,parent,color:cs.value});if(await save())d.close();ok.disabled=false};openDialog(d);
 }
 
