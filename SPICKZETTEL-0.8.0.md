@@ -7,3 +7,8 @@
 - **Beleg / Fristen** in einer Buchung öffnet die verknüpfte Belegverwaltung.
 - **Rückerstattung** erfasst einen Teilbetrag und kann einen verknüpften Ertrag anlegen.
 - **Kalenderdatei** exportiert eine ausgewählte Frist im ICS-Format.
+
+## Ergänzung 0.8.1 TEST
+
+- **＋ Neues Projekt anlegen** in der Projektauswahl öffnet die Projektanlage und erhält den Entwurf.
+- **Garantie** und **Pfand** erfassen Fristen und Zusatzbeträge. Erst mit dem Speichern der eigentlichen Buchung werden die Angaben übernommen.

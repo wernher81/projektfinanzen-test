@@ -3,12 +3,21 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.8.1",
+      "version": "0.8.1",
+      "date": "2026-12-11",
+      "type": "Update",
+      "title": "Version 0.8.1 – Projekte und Fristen direkt in Buchungen",
+      "text": "Projekte lassen sich ohne Verlust des Buchungsentwurfs direkt anlegen. Garantie, Gewährleistung, Pfand und Kaution sind im Buchungsformular erreichbar. Dialoge öffnen Auswahllisten erst bei Bedienung. Die App verwendet aktualisierte Icons mit CI-neongrünem Rahmen."
+    },
+    {
       "id": "test-0.8.0",
       "version": "0.8.0",
       "date": "2026-12-09",
       "type": "Update",
       "title": "Version 0.8.0 – Lokale Sicherungen, Firmen und Belege",
-      "text": "Interne Sicherungen ergänzen den externen Export. Geschäft oder Firma lässt sich in Buchungen erfassen und filtern. Die Belegverwaltung bündelt Anhänge, Fristen, Garantien, Gewährleistung sowie Pfand- und Kautionsrückerstattungen."
+      "text": "Interne Sicherungen ergänzen den externen Export. Geschäft oder Firma lässt sich in Buchungen erfassen und filtern. Die Belegverwaltung bündelt Anhänge, Fristen, Garantien, Gewährleistung sowie Pfand- und Kautionsrückerstattungen.",
+      "sourceCommit": "86da2b877ecef79023be4fba561fe424a76280b9"
     },
     {
       "id": "test-0.7.4",

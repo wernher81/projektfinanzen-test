@@ -37,7 +37,7 @@ $('welcomePrivacy').onclick=()=>{
   dialog.append(action('Schließen',()=>dialog.close()));
   dialog.addEventListener('close',()=>dialog.remove(),{once:true});
   document.body.append(dialog);
-  dialog.showModal();
+  openDialog(dialog);
 };
 
 for(const [name,selector] of [

@@ -153,7 +153,7 @@
   showPage('messagesPage');
   refresh();
  }
- function feedback(){el('feedbackDialog').showModal()}
+ function feedback(){openDialog(el('feedbackDialog'))}
  el('openMessages').onclick=open;
  el('messagesBack').onclick=()=>showPage('settings');
  el('messagesRefresh').onclick=refresh;

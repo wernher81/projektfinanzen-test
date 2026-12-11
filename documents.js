@@ -118,7 +118,7 @@ function formDialog(title,addFields,onSave) {
   };
   document.body.append(dialog);
   dialog.addEventListener('close',()=>dialog.remove(),{once:true});
-  dialog.showModal();
+  openDialog(dialog);
 }
 
 function openBookingDocument(entry) {
@@ -173,10 +173,10 @@ function editDocument(existing={}) {
   });
 }
 
-function editDeadline(doc,rule={}) {
-  let kind,start,end,months,extension,reminder,amount,done;
+function editDeadline(doc,rule={},draft) {
+  let kind,start,end,months,extension,reminder,amount,done,notes;
   formDialog('Frist bearbeiten',form=>{
-    kind=formSelect(form,'Art',Object.entries(deadlineNames),rule.kind||'warranty');
+    kind=formSelect(form,'Art',Object.entries(deadlineNames).filter(([key])=>!draft||draft.kinds.includes(key)),rule.kind||draft?.kinds[0]||'warranty');
     if(rule.id)kind.disabled=true;
     start=formInput(form,'Beginn',{type:'date',value:rule.start||''});
     months=formInput(form,'Laufzeit ab Beginn in Monaten',{type:'number',value:rule.months||''});
@@ -193,16 +193,26 @@ function editDeadline(doc,rule={}) {
     reminder.min='0';reminder.max='3650';
     amount=formInput(form,'Pfand / Kaution in Euro',{value:rule.amount?decimalMoney(rule.amount):''});
     amount.inputMode='decimal';
+    notes=field(form,'Notizen (optional)',el('textarea'));
+    notes.value=rule.notes||'';
+    notes.maxLength=2000;
     done=formInput(form,'Erledigt',{type:'checkbox'});
     done.checked=rule.done||false;
+    kind.onchange=()=>{
+      const deposit=['deposit','bond'].includes(kind.value);
+      for(const field of [start,months,extension])field.parentElement.hidden=deposit;
+      amount.parentElement.hidden=!deposit;
+    };
+    kind.onchange();
   },async()=>{
     const deposit=['deposit','bond'].includes(kind.value);
     const cents=splitCents(amount.value);
     if(deposit&&(!cents||cents<(rule.refunds||[]).reduce((sum,item)=>sum+item.amount,0)))throw Error('Der hinterlegte Betrag muss mindestens den bisherigen Rückerstattungen entsprechen.');
     if(start.value&&end.value&&start.value>end.value)throw Error('Das Ablaufdatum liegt vor dem Beginn.');
     const next={id:rule.id||uid(),kind:kind.value,start:start.value,end:end.value,
-      months:Number(months.value)||0,extension:Number(extension.value)||0,reminder:Number(reminder.value)||0,done:done.checked,
+      months:Number(months.value)||0,extension:Number(extension.value)||0,reminder:Number(reminder.value)||0,done:done.checked,...(notes.value.trim()?{notes:notes.value.trim()}:{}),
       ...(deposit?{amount:cents,refunds:rule.refunds||[]}:{})};
+    if(draft){draft.update(next);return true;}
     const current=documentList().find(record=>record.id===doc.id);
     if(!current)throw Error('Der Beleg ist nicht mehr verfügbar.');
     current.rules=[...current.rules.filter(item=>item.id!==next.id),next];
@@ -211,6 +221,69 @@ function editDeadline(doc,rule={}) {
     return true;
   });
 }
+
+const bookingDeadlineGroups={bookingWarranty:['warranty','legal'],bookingDeposit:['deposit','bond']};
+let bookingDeadlineDraft=null;
+
+function linkedBookingDocument() {
+  const entry=s?.entries.find(row=>row.id===editing);
+  if(!entry)return;
+  const ids=new Set(s.entries.filter(row=>row.id===entry.id||(entry.splitId&&row.splitId===entry.splitId)).map(row=>row.id));
+  return documentList().find(doc=>ids.has(doc.bookingId));
+}
+
+function syncBookingDeadlineControls(){
+  const rules=bookingDeadlineDraft?.rules||linkedBookingDocument()?.rules||[];
+  for(const [id,kinds] of Object.entries(bookingDeadlineGroups)){
+    $(id).dataset.active=String(rules.some(rule=>kinds.includes(rule.kind)&&!rule.done));
+  }
+}
+
+function resetBookingDeadlines(){
+  bookingDeadlineDraft=null;
+  // Clearing an edited booking also clears its marker; the next view refresh reads its own data.
+  for(const id of Object.keys(bookingDeadlineGroups))$(id).dataset.active='false';
+}
+function hasBookingDeadlineDraft(){return Boolean(bookingDeadlineDraft);}
+function bookingDeadlinesCurrent(){
+  if(!bookingDeadlineDraft||JSON.stringify(linkedBookingDocument()||null)===bookingDeadlineDraft.source)return true;
+  pfAlert('Die zugehörigen Fristen wurden inzwischen geändert. Bitte öffne die Buchung erneut.');
+  return false;
+}
+function applyBookingDeadlines(entry){
+  if(!bookingDeadlineDraft)return;
+  const current=linkedBookingDocument();
+  if(current){current.rules=bookingDeadlineDraft.rules;return;}
+  (s.documents||=[]).push({id:uid(),title:entry.desc,company:entry.company||'',project:entry.project||'',
+    category:entry.cat||'',bookingId:entry.id,type:'Rechnung',status:'Offen',receipts:[],rules:bookingDeadlineDraft.rules});
+}
+
+function openBookingDeadlines(title,kinds){
+  const existing=linkedBookingDocument();
+  const baseline=bookingDeadlineDraft||{source:JSON.stringify(existing||null),rules:structuredClone(existing?.rules||[])};
+  const dialog=el('dialog'),content=el('div');
+  dialog.append(el('h2',title),content,action('Schließen',()=>dialog.close()));
+  const update=rule=>{
+    const rules=(bookingDeadlineDraft||baseline).rules.filter(existing=>existing.id!==rule.id);
+    bookingDeadlineDraft={source:baseline.source,rules:[...rules,rule]};
+    syncBookingDeadlineControls();
+    draw();
+  };
+  function draw(){
+    const rules=(bookingDeadlineDraft||baseline).rules;
+    content.replaceChildren(...kinds.flatMap(kind=>{
+      const matches=rules.filter(rule=>rule.kind===kind);
+      if(!matches.length)return [action(deadlineNames[kind]+' erfassen',()=>editDeadline(null,{kind},{kinds:[kind],update}))];
+      return matches.map(rule=>action(deadlineNames[kind]+' bearbeiten'+(rule.end?' · '+rule.end:''),()=>editDeadline(null,rule,{kinds:[kind],update})));
+    }));
+  }
+  draw();
+  document.body.append(dialog);
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+  openDialog(dialog);
+}
+$('bookingWarranty').onclick=()=>openBookingDeadlines('Garantie und Gewährleistung',bookingDeadlineGroups.bookingWarranty);
+$('bookingDeposit').onclick=()=>openBookingDeadlines('Pfand und Kaution',bookingDeadlineGroups.bookingDeposit);
 
 function refundDeposit(doc,rule) {
   let amount,date,booking;
@@ -252,6 +325,7 @@ function downloadDeadline(doc,rule) {
 function deadlineRow(doc,rule) {
   const label=deadlineNames[rule.kind]+' · '+deadlineStatus(rule)+(rule.end?' · '+rule.end:'');
   const row=el('div',undefined,'row');
+  if(rule.notes)row.append(el('p',rule.notes));
   row.append(el('span',label+('amount' in rule?' · Offen: '+money(remainingDeposit(rule)):'')));
   row.append(action('Frist bearbeiten',()=>editDeadline(doc,rule)));
   if('amount' in rule&&remainingDeposit(rule)>0n&&!rule.done)row.append(action('Rückerstattung',()=>refundDeposit(doc,rule)));

@@ -29,6 +29,7 @@ function backupValidate(v){
    const deposit=['deposit','bond'].includes(rule.kind);
    if(!deposit&&!['warranty','legal'].includes(rule.kind))return true;
    if(![rule.start,rule.end].every(value=>value===''||date(value))||typeof rule.done!=='boolean'||!Number.isInteger(rule.reminder)||rule.reminder<0||rule.reminder>3650)return true;
+   if(rule.notes!=null&&(typeof rule.notes!=='string'||rule.notes.length>2000))return true;
    if(!deposit)return Object.hasOwn(rule,'amount');
    return !positive(rule.amount)||!unique(rule.refunds)||rule.refunds.some(refund=>!positive(refund.amount)||!date(refund.date)||typeof refund.bookingId!=='string')||
     rule.refunds.reduce((sum,refund)=>sum+BigInt(refund.amount),0n)>BigInt(rule.amount);
@@ -93,7 +94,7 @@ async function backupStartup(){
  const b=backupSettings(),days=b.days??7;
  if(Date.now()<(b.remindAfter||0))return;
  if(days>0&&(!b.confirmed||Date.now()-Date.parse(b.confirmed)>=days*86400000)&&!await backupCurrent()){
-  const d=document.createElement('dialog');d.className='pf-dialog';const actions=document.createElement('div');actions.className='pf-dialog-actions';let proceed=false;const add=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;actions.append(b)};add('Backup erstellen',()=>{proceed=true;d.close()});add('Ohne Sicherung fortfahren',()=>d.close());actions.lastElementChild.className='secondary pf-cancel';d.append(el('h2','Datensicherung empfohlen'),el('p','Eine externe Datensicherung ist fällig.'),actions);d.addEventListener('close',()=>{d.remove();backupSet({...backupSettings(),remindAfter:Date.now()+86400000});if(proceed)backupOpen()},{once:true});document.body.append(d);d.showModal();
+  const d=document.createElement('dialog');d.className='pf-dialog';const actions=document.createElement('div');actions.className='pf-dialog-actions';let proceed=false;const add=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;actions.append(b)};add('Backup erstellen',()=>{proceed=true;d.close()});add('Ohne Sicherung fortfahren',()=>d.close());actions.lastElementChild.className='secondary pf-cancel';d.append(el('h2','Datensicherung empfohlen'),el('p','Eine externe Datensicherung ist fällig.'),actions);d.addEventListener('close',()=>{d.remove();backupSet({...backupSettings(),remindAfter:Date.now()+86400000});if(proceed)backupOpen()},{once:true});document.body.append(d);openDialog(d);
  }
 }
 async function backupCurrent(){try{const b=backupSettings();return !!b.confirmed&&!!b.hash&&b.hash===await backupHash(JSON.stringify(s))}catch{return false}}
@@ -110,6 +111,6 @@ async function backupBeforeUpdate(){
  if(!current)add('Backup vor Update erstellen',()=>{d.close();backupOpen()});
  add(current?'Aktualisieren':'Ohne Backup aktualisieren',()=>{if(!current)backupSet({...backupSettings(),remindAfter:Date.now()+86400000});result=true;d.close()},!current);
  add('Später aktualisieren',()=>d.close(),true);actions.lastElementChild.classList.add('pf-cancel');
- d.append(title,p,actions);d.addEventListener('close',()=>{d.remove();resolve(result)},{once:true});document.body.append(d);d.showModal();
+ d.append(title,p,actions);d.addEventListener('close',()=>{d.remove();resolve(result)},{once:true});document.body.append(d);openDialog(d);
  });
 }

@@ -19,3 +19,12 @@
 - Aufbewahrung, Intervall, Wiederherstellung einer älteren Sicherung und Demo-Trennung prüfen.
 - Firmen, Belege, Fristen, ICS, Teilrückzahlungen und Konkurrenzschutz prüfen.
 - Layout, erstes Laden und Offline-Update jeweils lokal und öffentlich prüfen.
+
+## 0.8.1 TEST
+
+- Dialogfokus im Budget- und Projektfenster testen.
+- Projekterstellung aus einem Buchungsentwurf mit Anhang, Unterprojekt und Abbruch prüfen.
+- Garantie, Gewährleistung, Pfand und Kaution gemeinsam mit der Buchung speichern und im Backup prüfen.
+- Rücknavigation, fünf gleich große Rasterflächen und sämtliche aktiven Icons prüfen.
+- Worker-Update von 0.8.0 mit vorhandenen Daten und Anhang durchführen.
+- Icon-Aktualisierung einer bestehenden physischen iOS-PWA separat prüfen.

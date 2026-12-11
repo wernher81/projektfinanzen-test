@@ -65,7 +65,7 @@ $('companyAdd').onclick=async()=>{
   (s.companies||=[]).push(name);
   await save();
 };
-$('manageCompanies').onclick=()=>{if(s){drawCompanyManager();$('companyDialog').showModal();}};
+$('manageCompanies').onclick=()=>{if(s){drawCompanyManager();openDialog($('companyDialog'));}};
 $('companyClose').onclick=()=>$('companyDialog').close();
 $('pickCompany').onchange=()=>{if($('pickCompany').value)$('company').value=$('pickCompany').value;$('pickCompany').value='';};
 $('bookingCompany').onchange=()=>render('bookings');
