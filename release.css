@@ -68,7 +68,6 @@ body:has(#welcome:not([hidden])) {
 body:has(#welcome:not([hidden])) > h1 {
   justify-content: center;
   margin-bottom: 0;
-  zoom: 1.06;
 }
 body:has(#welcome:not([hidden])) > nav { display: none }
 #welcome.page:not([hidden]) {
@@ -148,9 +147,6 @@ body:has(#welcome:not([hidden])) > nav { display: none }
   line-height: 1.25;
 }
 @media (max-height: 640px) {
-  body:has(#welcome:not([hidden])) {
-    padding-top: calc(12px + env(safe-area-inset-top));
-  }
   #welcome.page:not([hidden]) { margin-top: 12px }
   .welcome-intro { margin-bottom: 12px }
   .welcome-intro p:first-child { font-size: calc(19px * var(--font-scale, 1)) }
@@ -162,7 +158,6 @@ body:has(#welcome:not([hidden])) > nav { display: none }
 }
 
 @media (min-height: 700px) {
-  body:has(#welcome:not([hidden])) > h1 { zoom: 1.1 }
   #welcome.page:not([hidden]) { margin-top: clamp(36px, 5vh, 52px) }
   .welcome-intro { margin-bottom: 28px }
   .welcome-actions { margin-top: 20px; gap: 10px }
@@ -691,7 +686,6 @@ dialog.pf-modal label {overflow-wrap:anywhere}
     --pf-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
 }
-body {padding-top:max(12px,env(safe-area-inset-top))}
 .page h2 {
   overflow-wrap:anywhere;
   min-inline-size:0;
@@ -828,8 +822,13 @@ body {padding-top:max(12px,env(safe-area-inset-top))}
 #backupExternal .backup-file {overflow-wrap:anywhere}
 
 /* Page chrome, compact forms and disclosures. */
+html {
+  min-block-size:100%;
+  background:linear-gradient(145deg,transparent 58%,var(--pattern) 58%,transparent 86%) top right/100% 220px no-repeat,var(--bg);
+}
 body {
-  padding-block-start:calc(env(safe-area-inset-top, 0px) + 8px);
+  padding-block-start:calc(env(safe-area-inset-top, 0px) + 12px);
+  background:none;
 }
 body > h1:has(.pf-brand-icon) {
   align-items:center;
@@ -983,16 +982,28 @@ label > input[type=checkbox] {
     grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5em),1fr));
   }
 }
-h1 .pf-brand-word {color:#fff}
-:root[data-theme=light] h1 :is(.pf-brand-icon,.pf-brand-word) {
-  background:#202039;
-  box-shadow:0 0 0 2px #202039;
+h1 .pf-brand-lockup {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:2px 4px;
+  border-radius:7px;
+  flex:none;
 }
+h1 .pf-brand-lockup .pf-brand-icon {
+  display:block;
+  inline-size:28px;
+  block-size:28px;
+  flex:none;
+  background:none;
+}
+h1 .pf-brand-lockup .pf-brand-word {
+  color:#fff;
+  background:none;
+}
+:root[data-theme=light] h1 .pf-brand-lockup {background:#202039}
 @media (prefers-color-scheme:light) {
-  :root:not([data-theme]) h1 :is(.pf-brand-icon,.pf-brand-word) {
-    background:#202039;
-    box-shadow:0 0 0 2px #202039;
-  }
+  :root:not([data-theme]) h1 .pf-brand-lockup {background:#202039}
 }
 :root[data-palette] #moreMenu :is(.moreTiles,.moreGroup) button,
 :root[data-palette] #moreMenu button .moreText {

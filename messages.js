@@ -1,7 +1,7 @@
 (()=>{
  const {version,channel}=APP_RELEASE;
- const key=(channel==='test'?'pftest':'projektfinanzen')+'-messages-v1'+(demoMode?'-demo':'');
- const endpoint=channel==='test'?'./messages.json':'./messages-live.json';
+ const key=RELEASE_PROFILE.messageKey+(demoMode?'-demo':'');
+ const endpoint='./'+RELEASE_PROFILE.messageFile;
  const el=id=>document.getElementById(id);
  const compare=(a,b)=>{
   const left=a.split('.').map(Number),right=b.split('.').map(Number);
@@ -192,7 +192,7 @@
   if(!text)return pfAlert('Bitte Nachricht eingeben.');
   if(!state.email)pfAlert('Die Entwickleradresse ist noch nicht hinterlegt. Bitte Empfänger in der E-Mail ergänzen.');
   location.href='mailto:'+state.email+'?subject='+encodeURIComponent('ProjektFinanzen – '+el('feedbackKind').value)
-   +'&body='+encodeURIComponent(text+'\n\nApp-Version: '+version+(channel==='test'?' TEST':''));
+   +'&body='+encodeURIComponent(text+'\n\nApp-Version: '+version+RELEASE_PROFILE.suffix);
  };
  window.addEventListener('storage',event=>{
   if(event.key!==key)return;

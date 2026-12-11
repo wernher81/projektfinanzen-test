@@ -3,6 +3,14 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.8.8",
+      "version": "0.8.8",
+      "date": "2026-12-11",
+      "type": "Update",
+      "title": "Version 0.8.8 – Verlässliche Versionsanzeige und klarer Kopfbereich",
+      "text": "Die installierte Version wird aus der laufenden App gelesen. Das Logo und der obere Sicherheitsabstand wurden vereinheitlicht. Ein automatischer Vergleich prüft künftig beide App-Varianten vor der Veröffentlichung."
+    },
+    {
       "id": "test-0.8.7",
       "version": "0.8.7",
       "date": "2026-12-11",

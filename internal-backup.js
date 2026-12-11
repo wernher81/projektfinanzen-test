@@ -20,17 +20,12 @@ function internalOptions() {
 }
 
 function backupPreferences() {
-  const live=APP_RELEASE.channel==='live';
-  const prefix=live?'pf-':'pftest-';
-  const favorites=live?'pfLiveMoreFavorites':'pfMoreFavorites';
-  const messages=(live?'projektfinanzen':'pftest')+'-messages-v1';
-  const keys=demoMode?[favorites+'Demo',messages+'-demo']:[
-    live?'projektfinanzen-theme':'pftest-theme',
+  const {settingsPrefix:prefix,favorites,messageKey,theme,autoUpdate,authorId,authorName,showMeta}=RELEASE_PROFILE;
+  const keys=demoMode?[favorites+'Demo',messageKey+'-demo']:[
+    theme,
     ...['palette','font-size','sortDate','grouping','detailGrouping','show-budgets',
       'install-guide-seen','quick-guide-seen','welcome-seen'].map(key=>prefix+key),
-    live?'pfAutoUpdateCheck':'pftest-auto-update-check',messages,
-    ...(live?['pfLiveAuthorId','pfLiveAuthorName','pfLiveShowMeta']:['pfAuthorId','pfAuthorName','pfShowMeta']),
-    favorites
+    autoUpdate,messageKey,authorId,authorName,showMeta,favorites
   ];
   return [...keys,backupKey];
 }

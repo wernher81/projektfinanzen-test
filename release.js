@@ -1,2 +1,3 @@
-const APP_RELEASE = Object.freeze({version:'0.8.7',channel:'test'});
+const APP_RELEASE = Object.freeze({version:'0.8.8',channel:'test'});
+const RELEASE_PROFILE = Object.freeze({"url":"https://wernher81.github.io/projektfinanzen-test/","suffix":" TEST","cache":"pftest-v","cacheFamily":"pftest-","settingsPrefix":"pftest-","theme":"pftest-theme","iconPrefix":"ProjektFinanzen_TEST_icon5_","authorId":"pfAuthorId","authorName":"pfAuthorName","showMeta":"pfShowMeta","favorites":"pfMoreFavorites","importRetry":"pftest-import-retry","version":"0.8.8","database":"ProjektFinanzen_TEST","autoUpdate":"pftest-auto-update-check","legacyAutoUpdate":"pfAutoUpdateCheck","messageKey":"pftest-messages-v1","messageFile":"messages.json"});
 const FIRST_RUN_DISPLAY = Object.freeze({palette:'neon',font:'normal',theme:'system'});

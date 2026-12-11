@@ -25,3 +25,9 @@ Die Zielverzeichnisse müssen neu sein. Die Profile unter `_profiles/` enthalten
 - Rollback aus einem festgehaltenen Commit in einem separaten Kandidaten erstellen und gegen die aktuelle IndexedDB sowie bestehende Nutzerdaten testen. Bei einer geänderten Worker-Fassung einen eigenen Cache-Namen verwenden. Erst nach geprüfter Datenbankkompatibilität ausliefern.
 
 Das LIVE-Repository enthält diese Strategie auf dem Dokumentationszweig `entwicklung-strategie`. Sein Produktionszweig und die bestehenden Sicherheitszweige bleiben von der Dokumentation unberührt.
+
+### Verbindlicher Kanalvergleich
+
+Der freigegebene TEST-Commit liefert den gemeinsamen Programm- und Layoutcode. Die Datei `_profiles/channels.json` enthält die unabhängigen Versionsnummern und bestehenden Identitäten beider Kanäle. `scripts/build-channel.mjs` erzeugt die Kanalvarianten. Kanalunterschiede im Build beschränken sich auf Konfiguration, Web-App-Identität, Icons, Versionskataloge und die aus dieser Konfiguration abgeleiteten HTML- und Service-Worker-Angaben.
+
+Vor dem Upload `node scripts/check-channel-pair.mjs /pfad/zum/test-checkout /pfad/zum/live-checkout` aus dem sauberen TEST-Commit ausführen. Jede zusätzliche, fehlende oder byteabweichende Datei stoppt die Freigabe. Der Vergleich erstellt beide Builds neu und kontrolliert den gemeinsamen Code unabhängig vom Kanalprofil. Upload-Skripte müssen den Vergleich erfolgreich abschließen, bevor sie GitHub verändern. Nach dem Deployment Worker, Laufzeitversion und Versionsanzeige im Browser prüfen.

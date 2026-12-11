@@ -3,6 +3,32 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "live-0.8.5",
+      "version": "0.8.5",
+      "date": "2026-12-11",
+      "type": "Update",
+      "title": "Version 0.8.5 – Verlässliche Versionsanzeige und klarer Kopfbereich",
+      "text": "Die installierte Version wird aus der laufenden App gelesen. Das Logo und der obere Sicherheitsabstand wurden vereinheitlicht. Ein automatischer Vergleich prüft künftig beide App-Varianten vor der Veröffentlichung."
+    },
+    {
+      "id": "live-0.8.0",
+      "version": "0.8.0",
+      "date": "2026-12-11",
+      "type": "Update",
+      "title": "Version 0.8.0 – Automatische Sicherungen, Belege und Fristen",
+      "text": "ProjektFinanzen legt lokale Sicherungen an und bietet Wiederherstellungspunkte. Die Buchungserfassung unterstützt Firmen und die direkte Anlage von Projekten. Belege lassen sich verwalten und mit Buchungen verknüpfen. Garantie, Gewährleistung, Pfand und Kaution sind mit Fristen und Erstattungen erfasst. Auswertungen, Filter und Menüs sind kompakter. Ausgewählte Buchungen lassen sich summieren, auswerten, Projekten zuordnen und als Excel oder CSV exportieren. Alle Finanzdaten bleiben auf deinem Gerät. Die Darstellungs- und Demo-Bedienelemente passen sich auch auf kleinen Bildschirmen an die gewählte Schriftgröße an.",
+      "sourceCommit": "564f1250400daaa64fc77d90d5ddeb3b7e36fdcb"
+    },
+    {
+      "id": "live-0.7.4",
+      "version": "0.7.4",
+      "date": "2026-12-09",
+      "type": "Update",
+      "title": "Version 0.7.4 – Sicherer Start und Updates",
+      "text": "Bei der ersten Nutzung zeigt ProjektFinanzen die Begrüßungsseite im Neon-Farbkonzept. Die App prüft nach Wiederverbindung erneut auf Updates. Offene Eingaben und laufende Schreibvorgänge blockieren die Aktualisierung. Vorhandene Finanzdaten, Einstellungen und Lesestatus bleiben erhalten.",
+      "sourceCommit": "0dd2e495eb1a8f828fa81da7e29277538f878936"
+    },
+    {
       "id": "live-0.7.3",
       "version": "0.7.3",
       "date": "2026-12-09",

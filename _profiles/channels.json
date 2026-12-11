@@ -11,7 +11,13 @@
     "authorName": "pfAuthorName",
     "showMeta": "pfShowMeta",
     "favorites": "pfMoreFavorites",
-    "importRetry": "pftest-import-retry"
+    "importRetry": "pftest-import-retry",
+    "version": "0.8.8",
+    "database": "ProjektFinanzen_TEST",
+    "autoUpdate": "pftest-auto-update-check",
+    "legacyAutoUpdate": "pfAutoUpdateCheck",
+    "messageKey": "pftest-messages-v1",
+    "messageFile": "messages.json"
   },
   "live": {
     "url": "https://wernher81.github.io/projektfinanzen/",
@@ -25,6 +31,12 @@
     "authorName": "pfLiveAuthorName",
     "showMeta": "pfLiveShowMeta",
     "favorites": "pfLiveMoreFavorites",
-    "importRetry": "pfImportRetry"
+    "importRetry": "pfImportRetry",
+    "version": "0.8.5",
+    "database": "ProjektFinanzen",
+    "autoUpdate": "pfAutoUpdateCheck",
+    "legacyAutoUpdate": null,
+    "messageKey": "projektfinanzen-messages-v1",
+    "messageFile": "messages-live.json"
   }
 }

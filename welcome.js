@@ -1,8 +1,8 @@
-const welcomeSeenKey='pftest-welcome-seen';
+const welcomeSeenKey=(RELEASE_PROFILE.settingsPrefix+'welcome-seen');
 
 function hasPriorAppUse(){
   try{
-    return ['pftest-install-guide-seen','pftest-quick-guide-seen','pftest-palette'].some(key=>localStorage.getItem(key)!==null)
+    return [(RELEASE_PROFILE.settingsPrefix+'install-guide-seen'),(RELEASE_PROFILE.settingsPrefix+'quick-guide-seen'),(RELEASE_PROFILE.settingsPrefix+'palette')].some(key=>localStorage.getItem(key)!==null)
       || Boolean(rememberedState()?.hasRecords);
   }catch{return false}
 }

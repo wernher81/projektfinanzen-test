@@ -4,77 +4,51 @@ import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const [channel, directory] = process.argv.slice(2);
-assert((channel === 'test' || channel === 'live') && directory,
- 'Aufruf: node scripts/build-channel.mjs test|live /pfad/zum/neuen-ziel');
-const root = fileURLToPath(new URL('../', import.meta.url));
-const target = resolve(directory);
-assert(!existsSync(target), 'Das Ziel muss neu sein.');
-const read = path => readFileSync(resolve(root, path), 'utf8');
-const profiles = JSON.parse(read('_profiles/channels.json'));
-const {test, live} = profiles;
-const version = read('release.js').match(/version:'(\d+\.\d+\.\d+)',channel:'test'/)?.[1];
-assert(version, 'Als Quelle wird der kanonische TEST-Quellstand erwartet.');
-execFileSync(process.execPath, [resolve(root, 'scripts/verify-release.mjs')], {stdio:'inherit'});
+const [channel, directory]=process.argv.slice(2);
+assert(['test','live'].includes(channel)&&directory,'Aufruf: node scripts/build-channel.mjs test|live /neues-ziel');
+const root=fileURLToPath(new URL('../',import.meta.url));
+const target=resolve(directory);
+assert(!existsSync(target),'Das Build-Ziel muss neu sein.');
+const read=name=>readFileSync(resolve(root,name),'utf8');
+const profiles=JSON.parse(read('_profiles/channels.json'));
+const profile=profiles[channel],test=profiles.test;
+assert(read('release.js').includes("version:'"+test.version+"',channel:'test'"),'Als Quelle dient der kanonische TEST-Commit.');
+const verifier=resolve(root,'scripts/verify-release.mjs');
+execFileSync(process.execPath,[verifier],{stdio:'inherit',env:{...process.env,GITHUB_REPOSITORY:'wernher81/projektfinanzen-test'}});
 
-const files = execFileSync('git',['ls-files','-z'],{cwd:root}).toString().split('\0').filter(Boolean);
-const handled = /^(?:ProjektFinanzen_TEST.*\.png|test-icon\.png|_data\/versions_test\.json)$/;
+const files=execFileSync('git',['ls-files','-z'],{cwd:root}).toString().split('\0').filter(Boolean);
+const testOnly=/^(?:ProjektFinanzen_TEST.*\.png|test-icon\.png|_data\/versions_test\.json)$/;
 for(const name of files){
- if(name.startsWith('_profiles/') || (channel==='live' && handled.test(name)))continue;
+ if(channel==='live'&&(name.startsWith('_profiles/live/')||testOnly.test(name)))continue;
  const destination=resolve(target,name);
  mkdirSync(dirname(destination),{recursive:true});
  cpSync(resolve(root,name),destination);
 }
-const edit=(file,transform)=>{
- const targetFile=resolve(target,file);
- writeFileSync(targetFile,transform(readFileSync(targetFile,'utf8')));
+const write=(name,data)=>writeFileSync(resolve(target,name),data);
+const replace=(text,old,value)=>{
+ assert(text.includes(old),'Erwartete Kanal-Vorlage fehlt: '+old);
+ return text.replaceAll(old,value);
 };
-const replace=(text,from,to)=>{
- assert(text.includes(from),'Erwarteter Quelltext fehlt: '+from);
- return text.replaceAll(from,to);
-};
-const quoted=(s,old,value)=>replace(s,"'"+old+"'","'"+value+"'");
-
 if(channel==='live'){
- const liveAssets = ['manifest.json','projektfinanzen-icon.svg','ProjektFinanzen_LIVE_180.png',
+ const liveAssets=['manifest.json','projektfinanzen-icon.svg','ProjektFinanzen_LIVE_180.png',
   'ProjektFinanzen_LIVE_192.png','ProjektFinanzen_LIVE_512.png','ProjektFinanzen_LIVE_maskable.png','ProjektFinanzen_0.3.zip'];
- for(const file of liveAssets)cpSync(resolve(root,'_profiles/live',file),resolve(target,file));
- edit('release.js',s=>replace(s,"channel:'test'","channel:'live'"));
- edit('index.html',s=>replace(replace(replace(s,'<span class="pf-test-badge">TEST</span>',''),test.iconPrefix,live.iconPrefix),test.suffix,live.suffix));
- edit('theme.js',s=>replace(replace(s,test.theme,live.theme),test.settingsPrefix,live.settingsPrefix));
- for(const name of ['welcome.js','install.js','backup.js']){
-  edit(name,s=>{
-   if(name==='backup.js')s=quoted(s,test.importRetry,live.importRetry);
-   return replace(s,test.settingsPrefix,live.settingsPrefix);
-  });
- }
- edit('sw.js',s=>{
-  s=replace(s,"startsWith('"+test.cacheFamily+"')","startsWith('"+live.cacheFamily+"')");
-  return replace(replace(s,test.cache,live.cache),test.iconPrefix,live.iconPrefix);
- });
- edit('app.js',s=>{
-  s=replace(s,test.cache,live.cache);
-  s=replace(s,"match[1]+"+"'"+test.suffix+"'",'match[1]');
-  s=quoted(s,test.importRetry,live.importRetry);
-  s=replace(s,test.settingsPrefix+'show-budgets',live.settingsPrefix+'show-budgets');
-  s=quoted(s,test.settingsPrefix,live.settingsPrefix);
-  for(const key of ['authorId','authorName','showMeta','favorites']){
-   for(const method of ['getItem','setItem']){
-    const from=method+"('"+test[key]+"'";
-    if(s.includes(from))s=s.replaceAll(from,method+"('"+live[key]+"'");
-   }
-  }
-  s=quoted(quoted(s,test.favorites,live.favorites),test.favorites+'Demo',live.favorites+'Demo');
-  const start=' const autoUpdateKey=';
-  const end="$('autoUpdateCheck').checked?'on':'off');";
-  const a=s.indexOf(start),b=s.indexOf(end,a);
-  assert(a>=0&&b>a,'Quelltext für die Update-Einstellung fehlt.');
-  return s.slice(0,a)+" $('autoUpdateCheck').checked=localStorage.getItem('pfAutoUpdateCheck')!=='off';$('autoUpdateCheck').onchange=()=>{localStorage.setItem('pfAutoUpdateCheck',"+s.slice(b);
- });
+ for(const name of liveAssets)cpSync(resolve(root,'_profiles/live',name),resolve(target,name));
+ const html=replace(replace(replace(replace(read('index.html'),
+  'Version '+test.version+test.suffix+'</footer>','Version '+profile.version+profile.suffix+'</footer>'),
+  '<span class="pf-test-badge">TEST</span>',''),
+  'ProjektFinanzen'+test.suffix,'ProjektFinanzen'+profile.suffix),
+  test.iconPrefix,profile.iconPrefix);
+ write('index.html',html);
+ const worker=replace(replace(replace(read('sw.js'),
+  test.cache+test.version,profile.cache+profile.version),
+  "startsWith('"+test.cacheFamily+"')","startsWith('"+profile.cacheFamily+"')"),
+  test.iconPrefix,profile.iconPrefix);
+ write('sw.js',worker);
 }
-const catalog=JSON.parse(read('_data/versions_'+channel+'.json'));
-assert(catalog.messages.some(message=>message.version===version),'Aktive Versionsnachricht fehlt: '+version);
+write('release.js',"const APP_RELEASE = Object.freeze({version:'"+profile.version+"',channel:'"+channel+"'});\n"+
+ 'const RELEASE_PROFILE = Object.freeze('+JSON.stringify(profile)+');\n'+
+ read('release.js').split('\n').find(line=>line.startsWith('const FIRST_RUN_DISPLAY'))+'\n');
 execFileSync(process.execPath,[resolve(target,'scripts/verify-release.mjs')],{
- stdio:'inherit',env:{...process.env,GITHUB_REPOSITORY:'wernher81/'+(channel==='test'?'projektfinanzen-test':'projektfinanzen')}
+ stdio:'inherit',env:{...process.env,GITHUB_REPOSITORY:'wernher81/projektfinanzen'+(channel==='test'?'-test':'')}
 });
-console.log(channel.toUpperCase()+' '+version+' → '+target);
+console.log(channel.toUpperCase()+' '+profile.version+' → '+target);

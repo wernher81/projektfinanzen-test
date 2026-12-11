@@ -11,6 +11,11 @@ if (repository) {
  const expected = repository.toLowerCase().endsWith('-test') ? 'test' : 'live';
  assert.equal(channel, expected, 'KANAL: Repository und release.js passen nicht zusammen.');
 }
+const profiles=JSON.parse(read('_profiles/channels.json'));
+const profile=profiles[channel];
+assert.equal(version,profile.version,'Versionsangabe weicht von der Kanalkonfiguration ab.');
+assert(read('release.js').includes('const RELEASE_PROFILE = Object.freeze('+JSON.stringify(profile)+');'),
+ 'Laufzeitprofil stimmt nicht mit der Kanalkonfiguration überein.');
 const cache = channel === 'test' ? 'pftest' : 'projektfinanzen';
 const suffix = channel === 'test' ? ' TEST' : '';
 const worker = read('sw.js');
@@ -18,6 +23,10 @@ const cacheKey = worker.match(/const CACHE='([^']+)';/)?.[1];
 assert.equal(cacheKey?.replace(/-r\d+$/, ''), cache + '-v' + version, 'CACHE: Version stimmt nicht mit release.js überein.');
 assert(worker.includes("'./release.js'"), 'CACHE: release.js fehlt im Offline-Cache.');
 const html = read('index.html');
+assert(html.includes('Installierte Version: <strong data-app-version data-channel-suffix></strong>'),
+ 'Die installierte Versionsanzeige muss aus der Laufzeitkonfiguration stammen.');
+assert(html.includes('Kurzanleitung – Version <span data-app-version></span>'),
+ 'Die Kurzanleitung muss die Laufzeitversion verwenden.');
 assert(html.includes('Version ' + version + suffix + '</footer>'), 'HTML: sichtbare Versionsnummer stimmt nicht überein.');
 function validateCatalog(path, name) {
  const catalog = parse(name);
@@ -36,7 +45,7 @@ function validateCatalog(path, name) {
   assert(/^\d+\.\d+\.\d+$/.test(message.version) && !versions.has(message.version), path + ': fehlende oder doppelte Version');
   versions.add(message.version);
   assert(message.title.includes(message.version), path + ': Titel enthält die Version nicht');
-  if (message.sourceCommit || (name === 'live' && message.version !== version)) {
+  if (message.sourceCommit || (name === 'live' && message.version !== profiles.live.version)) {
    assert(/^[a-f0-9]{40}$/.test(message.sourceCommit), path + ': historischer Build-Commit fehlt bei ' + message.version);
   }
  }

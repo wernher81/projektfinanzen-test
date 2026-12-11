@@ -1,5 +1,5 @@
 'use strict';
-const backupKey=demoMode?'pftest-demo-backup-settings':'pftest-backup-settings';
+const backupKey=demoMode?(RELEASE_PROFILE.settingsPrefix+'demo-backup-settings'):(RELEASE_PROFILE.settingsPrefix+'backup-settings');
 function backupSettings(){try{return JSON.parse(localStorage.getItem(backupKey))||{days:7}}catch{return {days:7}}}
 function backupSet(v){localStorage.setItem(backupKey,JSON.stringify(v))}
 async function backupHash(text){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),b=>b.toString(16).padStart(2,'0')).join('')}
@@ -46,7 +46,7 @@ async function pfImportError(e,prefix){
   if(await pfConfirm('Aktualisierung erforderlich\nInstallierte Version: '+pfDataAppVersion+'\nErforderliche Version: '+e.required+'\nDie Datei benötigt ein neueres Datenformat oder eine neuere App. Vorhandene Daten wurden nicht verändert. Zur Aktualisierung wechseln?')){
    window.pfOpenUpdate();
    $('checkStatus').textContent='Bitte nach Updates suchen. Falls keine kompatible Version verfügbar ist, warte auf eine Aktualisierung.';
-   sessionStorage.setItem('pftest-import-retry',pfDataAppVersion);$('checkUpdate').click();
+   sessionStorage.setItem(RELEASE_PROFILE.importRetry,pfDataAppVersion);$('checkUpdate').click();
   }
  }else if(e instanceof SyntaxError||e.code==='PF_DAMAGE')pfAlert('Datei beschädigt oder nicht lesbar. Bitte erneut zusenden lassen oder neu exportieren. Keine Daten übernommen.');
  else pfAlert(prefix+e.message);

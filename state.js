@@ -2,7 +2,7 @@
 const emptyState = () => ({version:1,...dataContextFields(), projects:[], entries:[]});
 let db, s, editing=null, attachment=null;
 let storedState, storedRevision, writeQueue=Promise.resolve(), writeGeneration=0, pendingWrites=0;
-const databaseName=(APP_RELEASE.channel==='live'?'ProjektFinanzen':'ProjektFinanzen_TEST')+(demoMode?'_DEMO':'');
+const databaseName=RELEASE_PROFILE.database+(demoMode?'_DEMO':'');
 const continuityKey=databaseName+':last-confirmed-state';
 const recoveryKeys=['migration-v1-main','beforeRestore','beforeTableImport','beforeExchange'];
 const validState=value=>value?.version===1&&Array.isArray(value.projects)&&Array.isArray(value.entries);
