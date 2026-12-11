@@ -35,3 +35,10 @@
 - Fokus auf Titel, sichtbaren Tastaturfokus, Touch-Flächen und native Auswahlfelder prüfen.
 - Kombinierte Firmeneingabe und getrennte Fristarten im direkten Formular prüfen.
 - Automatisches Update, Wiederherstellungspunkt und Sperre bei simulierter Speichererschöpfung prüfen.
+
+## 0.8.3 TEST
+
+- Geschlossene und geöffnete Filterzustände, Kombinationen, Mehrfachauswahl und gespeicherte Gruppierung prüfen.
+- Vorher-Nachher-Vergleich aus realen Browseransichten erstellen.
+- Layout in Chromium und WebKit mit allen Paletten, Schriftgrößen und verschiedenen Orientierungen prüfen.
+- Vom öffentlichen 0.8.2-Worker auf 0.8.3 wechseln und den internen Update-Schutzpunkt samt Wiederherstellung verifizieren.

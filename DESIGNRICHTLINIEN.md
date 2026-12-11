@@ -9,3 +9,7 @@ Das ProjektFinanzen-Logo verwendet CI-Neongrün #92f51a und kontrastgerechte Sch
 - Kombinierte Eingabe und Auswahlliste verwenden dieselbe schmale seitliche Auswahlfläche. Die Liste öffnet sich erst nach Bedienung des Auswahlfelds.
 - Vergleichbare Formularaktionen gruppieren. Primäraktion breit, Abbrechen mittig und Löschaktionen eindeutig erkennbar darstellen.
 - Vor einer Freigabe sämtlichen Paletten, Schriftgrößen und Darstellungsmodi prüfen. Browseremulation und physische Geräte getrennt ausweisen.
+
+## Kompakte Filter und Listen
+
+Zeitraum und Projektfilter stehen vor optionalen Filtern. Der Bereich „Weitere Filter“ ist beim Start geschlossen und zeigt aktive Zusatzoptionen an. Das Schließen ändert keine Auswahl. Suchfelder erhalten die bestehende Linien-Lupe. Listen verwenden eine gemeinsame Kartenfläche und Trennlinien zwischen Menüzeilen. Die vier Hauptregister, vorhandene Schnellzugriffe und freigegebene Rücknavigation bleiben verbindlich.

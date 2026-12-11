@@ -278,7 +278,6 @@ h1 .pf-brand-icon,h1 .pf-brand-word{background:transparent;color:var(--pf-brand-
 #moreMenu .moreTiles button{display:flex;flex-direction:column;justify-content:center;text-align:center;gap:6px;min-height:76px;margin:0;white-space:normal;overflow-wrap:anywhere;font-size:.9em}
 #moreMenu svg{width:22px;height:22px;flex:none}
 #moreMenu .moreGroup{border:1px solid var(--line);border-radius:12px;padding:0 10px;min-width:0}
-#moreMenu .moreGroup[open]{border-color:var(--accent)}
 #moreMenu .moreGroup summary{display:flex;align-items:center;gap:8px;min-height:54px;cursor:pointer;list-style:none;font-weight:600;flex-wrap:wrap}
 #moreMenu .moreGroup summary::-webkit-details-marker{display:none}
 #moreMenu .moreGroup summary svg{color:var(--accent)}
@@ -543,3 +542,138 @@ dialog.pf-modal .pf-initial-focus:focus {outline:none;box-shadow:none}
   outline-offset:-2px;
 }
 #projectCreateDialog .booking-actions > button[type=submit] {order:-1}
+
+/* Shared compact form, filter and list components. */
+.pf-page-toolbar,
+#overview .projects-toolbar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:var(--pf-space-xs);
+  margin-block:0 var(--pf-space-xs);
+}
+.pf-page-toolbar > h2,
+#overview .projects-toolbar > h2,
+.pf-page-toolbar > button,
+#overview .projects-toolbar > button {margin:0}
+.pf-page-toolbar > button,
+#overview .projects-toolbar > button {min-height:var(--pf-control-height)}
+.pf-filter-pair {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--pf-space-xs);
+  align-items:end;
+}
+.pf-filter-pair > label {min-width:0;margin-block:0 var(--pf-space-xs)}
+.pf-filter-pair select {min-height:var(--pf-control-height);padding-inline-start:8px}
+.pf-filter-disclosure {
+  padding:0;
+  border:0;
+  border-block:1px solid var(--line);
+  border-radius:0;
+  background:transparent;
+  margin-block:var(--pf-space-xs);
+}
+.pf-filter-disclosure > summary {
+  display:flex;
+  align-items:center;
+  gap:var(--pf-space-xs);
+  min-height:var(--pf-control-height);
+  padding-inline:var(--pf-space-xs);
+  cursor:pointer;
+  list-style:none;
+}
+.pf-filter-disclosure > summary::-webkit-details-marker {display:none}
+.pf-filter-disclosure > summary::before {content:none!important}
+.pf-filter-disclosure > summary::after,
+#moreMenu .moreGroup > summary::after {
+  content:"";
+  inline-size:6px;
+  block-size:6px;
+  border:solid currentColor;
+  border-width:0 2px 2px 0;
+  transform:rotate(45deg);
+  flex:none;
+}
+.pf-filter-disclosure > summary::after {margin-inline-start:auto}
+.pf-filter-disclosure[open] > summary::after,
+#moreMenu .moreGroup[open] > summary::after {transform:rotate(225deg)}
+.pf-filter-count {
+  color:var(--accent);
+  font-size:.8em;
+  font-weight:normal;
+}
+.pf-filter-content {padding:0 var(--pf-space-xs) var(--pf-space-xs)}
+.pf-filter-content .filter-actions {margin-block:var(--pf-space-xs) 0}
+.pf-filter-content .filter-actions button {min-height:var(--pf-control-height)}
+.pf-search {display:block;position:relative}
+.pf-search > svg {
+  position:absolute;
+  inline-size:18px;
+  block-size:18px;
+  inset-inline-start:var(--pf-space-sm);
+  inset-block-start:50%;
+  transform:translateY(-50%);
+  color:var(--muted);
+  pointer-events:none;
+}
+.pf-search > input {
+  width:100%;
+  min-height:var(--pf-control-height);
+  padding-inline-start:calc(var(--pf-space-sm) + 26px);
+}
+#overview .pf-project-totals {
+  gap:var(--pf-space-xs);
+  margin-block:var(--pf-space-xs);
+}
+#overview .pf-project-totals > div {
+  padding:var(--pf-space-xs);
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+#new .pf-booking-fields {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:start;
+  row-gap:var(--pf-space-xs);
+}
+#new .pf-booking-fields .wide {grid-column:1/-1}
+#new .pf-booking-fields :is(input:not([type=hidden]),select) {min-height:var(--pf-control-height)}
+#new .pf-booking-fields label {margin-block:0;min-width:0}
+#new .pf-booking-fields input[type=date] {width:100%;min-width:0}
+#new .booking-extras {margin-block:var(--pf-space-xs)}
+#new .booking-actions {margin-top:var(--pf-space-xs)}
+#bookings #entries .entry-line {
+  margin-block:0;
+  padding-block:var(--pf-space-xs);
+  border-block-end:1px solid var(--line);
+}
+#bookings #entries .entry-line .entry-info {min-width:0}
+#bookings #entries .entry-line :is(b,small) {overflow-wrap:anywhere}
+#moreMenu .moreGroup {
+  background:var(--surface);
+  border-color:var(--line);
+  padding-inline:var(--pf-space-sm);
+}
+#moreMenu .moreGroup[open] {border-color:var(--line)}
+:root[data-palette] #moreMenu .moreGroup > button {
+  min-height:var(--pf-control-height);
+  border:0!important;
+  border-top:1px solid var(--line)!important;
+  background:transparent!important;
+}
+#moreMenu .moreGroup > button .moreText {min-width:0;overflow-wrap:anywhere}
+#moreMenu .moreGroup > button svg {inline-size:20px;block-size:20px;fill:none;stroke-width:1.8}
+#settings .settings-card,
+#messagesPage .message-content {
+  line-height:1.45;
+}
+#settings .settings-card :is(h3,p) {overflow-wrap:anywhere}
+dialog.pf-modal label {overflow-wrap:anywhere}
+
+@media (max-width:390px) {
+  :root[data-font=xl] .pf-filter-pair {grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:330px) {
+  :root[data-font=xl] #new .pf-booking-fields > :is(label:has(#amount),div:has(#cat)) {grid-column:1/-1}
+}

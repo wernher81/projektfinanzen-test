@@ -46,3 +46,7 @@ Vorgesehen sind Beleg-Randerkennung, Perspektivkorrektur, Kontrast- und Schärfe
 ## 0.8.2 TEST
 
 Die Bedienung verwendet gemeinsame Regeln für Dialoge, Programmfokus, Funktionsraster und kombinierte Auswahlfelder. Die verbindlichen Entscheidungen stehen in den [Designrichtlinien](DESIGNRICHTLINIEN.md). Pfand und Kaution sowie Garantie und Gewährleistung öffnen jeweils direkt das gemeinsame Formular. Bestehende Datensätze bleiben über die Auswahl im Formular bearbeitbar. Die Datenbank, das Backupformat und die Update-Aktivierung bleiben erhalten.
+
+## 0.8.3 TEST
+
+Die kompakte Designlinie gilt für die Hauptregister, Menülisten und die gemeinsamen Komponenten auf Unterseiten. In Projekten und Buchungen stehen Zeitraum und Projektfilter unmittelbar zur Verfügung. Suchfeld, Mehrfachauswahl und sichtbarer Aktivzähler unterstützen die Buchungsliste. Eingaben und gruppierte Menülisten verwenden die vorhandenen CI-Farben. Berechnungen, Backupformate, Datenbank und automatische Aktualisierung bleiben auf dem Funktionsstand 0.8.2.

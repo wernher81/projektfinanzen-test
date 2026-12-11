@@ -107,10 +107,13 @@ function renderVisibleView(keepScroll=true){
  if(!viewDirty.delete(page))return;
  const position=keepScroll&&scrollY>0&&isListPage(page)?listPosition():null;
  if(page==='overview'){
+  const datesEdited=$('period').value==='custom'&&Boolean($('from').value||$('to').value);
+  updateFilterCount('projectFilterCount',[Boolean($('catfilter').value),datesEdited]);
   const entries=overviewEntries(),[a,e]=totals(entries);
   setText($('out'),money(a));setText($('inc'),money(e));setText($('net'),money(a-e));
   refreshDashboard(entries);
  }else if(page==='bookings'){
+  updateFilterCount('bookingFilterCount',[$('sortDate').value!=='desc',$('grouping').value!=='month',Boolean($('bookingCategory').value),Boolean($('bookingCompany').value),receiptOnly]);
   const project=$('bookingProject').value,cat=$('bookingCategory').value,company=$('bookingCompany').value,search=$('search').value.toLowerCase(),paths=new Map();
   const projects=project?new Set(s.projects.filter(p=>within(p.id,project)).map(p=>p.id)):null;
   const from=$('bookingFrom').value,to=$('bookingTo').value;const entries=s.entries.filter(x=>{
@@ -131,6 +134,13 @@ function renderVisibleView(keepScroll=true){
  }
  if(position)restoreListPosition(position);
 }
+function updateFilterCount(id, flags){
+ const count=flags.filter(Boolean).length;
+ const indicator=$(id);
+ indicator.hidden=!count;
+ setText(indicator,count?count+' aktiv':'');
+}
+
 function setText(node,text){if(node.textContent!==text)node.textContent=text}
 $('filter').onchange=()=>render('filter');$('date').value=new Date().toLocaleDateString('sv-SE');$('booking').onsubmit=async ev=>{ev.preventDefault();const button=ev.currentTarget.querySelector('[type=submit]');if(button.disabled)return;button.disabled=true;try{const cents=splitActive?splitTotalInput():splitCents($('amount').value);if(cents<=0)return pfAlert('Positiven Betrag mit maximal zwei Nachkommastellen eingeben.');if(receiptBusy)return pfAlert('Belege werden noch geladen.');if(splitActive)return await saveSplit(cents);const old=s.entries.find(y=>y.id===editing);if(editing && !bookingSourceMatches())return pfAlert('Die bearbeitete Buchung wurde inzwischen geändert. Der Entwurf bleibt offen.');let x={...pfStamp(old),...bookingCompanyFields(),receipt:null,receipts:[...(attachment||[])],id:editing||uid(),cents,updatedAt:new Date().toISOString()};for(let k of ['kind','project','date','desc','cat'])x[k]=$(k).value;x.cat=x.cat.trim();const known=categoryList().find(c=>catKey(c.name)===catKey(x.cat));if(known){if(known.archived&&old?.cat!==known.name)return pfAlert('Kategorie ist archiviert.');x.cat=known.name}if(!bookingDeadlinesCurrent())return;if(!await recApply([x],old))return;applyBookingDeadlines(x);if(old)s.entries[s.entries.indexOf(old)]=x;else s.entries.push(x);if(await save()){resetBooking();showPage('bookings')}}finally{button.disabled=false}};let projectForBooking=false, bookingProjectSelection='';
 const bookingProjectField=$('project');
@@ -331,7 +341,7 @@ function refreshDashboard(entries){
  dashboardCards=nextCards;
  syncChildren(dashboard,nodes);
 }
-$('search').oninput=()=>render('bookings');$('onlyReceipts').onclick=()=>{receiptOnly=!receiptOnly;$('onlyReceipts').textContent=receiptOnly?'Alle Buchungen anzeigen':'Nur Belege anzeigen';render('bookings')};$('clearFilters').onclick=()=>{for(let k of ['filter','catfilter','from','to','search','bookingProject','bookingCategory','bookingCompany'])$(k).value='';$('period').value='all';$('bookingPeriod').value='all';$('bookingFrom').value='';$('bookingTo').value='';$('bookingDates').hidden=true;receiptOnly=false;$('onlyReceipts').textContent='Nur Belege anzeigen';render('filter')};$('period').onchange=()=>{let p=$('period').value,n=new Date(),fmt=d=>d.toLocaleDateString('sv-SE');if(p==='custom'){document.querySelector('details').open=true;return} $('from').value=p==='all'?'':fmt(new Date(n.getFullYear(),p==='year'?0:n.getMonth(),1));$('to').value=p==='all'?'':fmt(new Date(n.getFullYear(),p==='year'?12:n.getMonth()+1,0));render('filter')};
+$('search').oninput=()=>render('bookings');$('onlyReceipts').onclick=()=>{receiptOnly=!receiptOnly;$('onlyReceipts').textContent=receiptOnly?'Alle Buchungen anzeigen':'Nur Belege anzeigen';render('bookings')};$('clearFilters').onclick=()=>{for(let k of ['filter','catfilter','from','to','search','bookingProject','bookingCategory','bookingCompany'])$(k).value='';$('period').value='all';$('bookingPeriod').value='all';$('bookingFrom').value='';$('bookingTo').value='';$('bookingDates').hidden=true;receiptOnly=false;$('onlyReceipts').textContent='Nur Belege anzeigen';render('filter')};$('period').onchange=()=>{let p=$('period').value,n=new Date(),fmt=d=>d.toLocaleDateString('sv-SE');if(p==='custom'){$('projectFilterDetails').open=true;render('filter');return} $('from').value=p==='all'?'':fmt(new Date(n.getFullYear(),p==='year'?0:n.getMonth(),1));$('to').value=p==='all'?'':fmt(new Date(n.getFullYear(),p==='year'?12:n.getMonth()+1,0));render('filter')};
 
 function allowedParent(id,parent){return !parent||s.projects.some(p=>p.id===parent)&&!within(parent,id)}
 function editProject(id){
