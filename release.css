@@ -340,7 +340,7 @@ h1 .pf-brand-icon,h1 .pf-brand-word{background:transparent;color:var(--pf-brand-
 #moreMenu .moreQuickHead button::before{content:'';position:absolute;inset:7px 0;border:1px solid var(--accent);border-radius:8px;pointer-events:none;z-index:-1}
 #moreMenu .moreGroup>summary::after{width:5px;height:5px;border-width:2px}
 
-#privacyCard details{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0} #privacyCard summary{cursor:pointer;font-weight:600} #privacyCard p{line-height:1.5} #welcomePrivacy{white-space:normal;overflow-wrap:anywhere}
+#privacyCard details{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0} #privacyCard summary{cursor:pointer;font-weight:600} #privacyCard p{line-height:1.5} #welcomePrivacy{white-space:normal;overflow-wrap:normal}
 
 #messagesPage .messages-actions {
   display: flex;
@@ -934,5 +934,77 @@ label > input[type=checkbox] {
   :root:not([data-font=large]):not([data-font=xl]) #new #booking .booking-actions > [type=submit] {
     flex:1 1 11rem;
     margin:0;
+  }
+}
+
+/* Keep whole button labels readable as the available width changes. */
+:root[data-palette] :is(button,.category-picker),
+:root[data-palette] button .moreText {
+  overflow-wrap:normal;
+  word-break:normal;
+  hyphens:none;
+}
+:root[data-palette] :is(button,.category-picker) {
+  white-space:normal;
+}
+:root[data-palette] :is(.pf-two,.pf-palette-list,.pf-segments) {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5em),1fr));
+}
+:root[data-palette] :is(.pf-two,.pf-palette-list) {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+:root[data-palette] .pf-segments#themeChoices {
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-auto-rows:1fr;
+  align-items:stretch;
+}
+#themeChoices > button {
+  align-content:center;
+  justify-items:center;
+  row-gap:.25rem;
+  padding:.45rem .2rem;
+  min-block-size:3.3em;
+}
+#demoBanner {
+  padding:.2rem .55rem;
+  column-gap:.65rem;
+  row-gap:0;
+}
+#demoBanner > div {gap:.55rem}
+#demoBanner > div > button {
+  min-block-size:44px;
+  padding:.2rem .5rem;
+}
+@media (max-width:420px) {
+  :root[data-palette][data-font=xl] :is(.pf-two,.pf-palette-list) {
+    grid-template-columns:1fr;
+  }
+  :root[data-palette][data-font=xl] #moreMenu .moreTiles {
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5em),1fr));
+  }
+}
+h1 .pf-brand-word {color:#fff}
+:root[data-theme=light] h1 :is(.pf-brand-icon,.pf-brand-word) {
+  background:#202039;
+  box-shadow:0 0 0 2px #202039;
+}
+@media (prefers-color-scheme:light) {
+  :root:not([data-theme]) h1 :is(.pf-brand-icon,.pf-brand-word) {
+    background:#202039;
+    box-shadow:0 0 0 2px #202039;
+  }
+}
+:root[data-palette] #moreMenu :is(.moreTiles,.moreGroup) button,
+:root[data-palette] #moreMenu button .moreText {
+  overflow-wrap:normal;
+}
+:root[data-palette] .pf-two:has(#backupRestoreOpen) {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,10em),1fr));
+}
+@media (max-width:480px) {
+  #new #booking .booking-actions > #cancel {
+    flex:0 0 auto;
+    inline-size:auto;
+    min-inline-size:max-content;
   }
 }

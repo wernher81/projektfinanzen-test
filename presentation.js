@@ -38,7 +38,7 @@ const themeIcons={
   dark:'M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z',
   system:'M3 4h18v13H3zm9 13v4m-4 0h8'
 };
-makeSegments('themeChoice','themeChoices',{system:'Automatisch'},(button,value)=>{
+makeSegments('themeChoice','themeChoices',{},(button,value)=>{
   button.prepend(documentIcon('',themeIcons[value],()=>{}).firstElementChild);
 });
 makeSegments('paletteChoice','paletteChoices',{},paletteSwatch);
