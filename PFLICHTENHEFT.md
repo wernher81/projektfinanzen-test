@@ -50,3 +50,11 @@ Die Bedienung verwendet gemeinsame Regeln für Dialoge, Programmfokus, Funktions
 ## 0.8.3 TEST
 
 Die kompakte Designlinie gilt für die Hauptregister, Menülisten und die gemeinsamen Komponenten auf Unterseiten. In Projekten und Buchungen stehen Zeitraum und Projektfilter unmittelbar zur Verfügung. Suchfeld, Mehrfachauswahl und sichtbarer Aktivzähler unterstützen die Buchungsliste. Eingaben und gruppierte Menülisten verwenden die vorhandenen CI-Farben. Berechnungen, Backupformate, Datenbank und automatische Aktualisierung bleiben auf dem Funktionsstand 0.8.2.
+
+## 0.8.4 TEST
+
+Die kompakte CI gilt auch für Auswertungen, Datensicherung, Belegverwaltung und Einstellungen. Zusatzfilter zählen ausschließlich einschränkende Optionen. Auswertungszeitraum und Kennzahl steuern die bestehenden Berechnungen. Sicherungsübersicht und Wiederherstellungsauswahl verwenden die bestehenden lokalen Sicherungspunkte. Die Palette zeigt Muster aus den aktiven Theme-Variablen.
+
+## Späteres Arbeitspaket – ELBA-Bankumsatzanalyse und Abo-Erkennung
+
+Die vereinbarte spätere ELBA-Bankumsatzanalyse soll bereitgestellte Umsatzdaten lokal auswerten. Ziel der Abo-Erkennung sind Vorschläge für wiederkehrende Zahlungen. Nutzerinnen und Nutzer bestätigen die Erkennung und eine etwaige Übernahme vor einer Datenänderung. Anforderungen an Format, Dublettenprüfung, Rundungsregeln, Zuordnung und Vorschlagsqualität werden für dieses Arbeitspaket separat geprüft. 0.8.4 enthält dafür weder Import noch Erkennung. Die OCR-Erweiterung bleibt auf dem eigenen Pfad für 0.9.0.

@@ -182,22 +182,32 @@ function checkInternalBackups() {
   });
 }
 
+let showBackupHistory=false;
+$('backupHistory').onclick=()=>{
+  showBackupHistory=!showBackupHistory;
+  refreshInternalBackups().catch(error=>{$('internalBackupError').textContent=error.message;});
+};
+
 async function refreshInternalBackups() {
   if (!db || !s) return;
   const request = ++internalListRequest;
   const rows = await readInternal(internalIndexKey)||[];
   if (request!==internalListRequest) return;
   const config = internalOptions();
-  const latest = rows[0], automatic = rows.find(row=>row.reason==='automatic');
+  const automatic = rows.find(row=>row.reason==='automatic');
   const date = value=>new Date(value).toLocaleString('de-AT');
   const size = value=>new Intl.NumberFormat('de-AT',{style:'unit',unit:'kilobyte',maximumFractionDigits:1}).format(value/1000);
   const due = !config.enabled?'deaktiviert':config.interval==='change'?'bei der nächsten Änderung':
     automatic?date(Date.parse(automatic.createdAt)+(config.interval==='weekly'?7:1)*86400000):'bei der nächsten Nutzung mit Daten';
   $('internalBackupStatus').textContent =
-    'Letzte interne Sicherung: '+(latest?date(latest.createdAt):'keine')+
+    'Letzte automatische Sicherung: '+(automatic?date(automatic.createdAt):'keine')+
     ' · Nächste automatische Sicherung: '+due+' · '+rows.length+' Sicherungen · '+size(rows.reduce((n,row)=>n+row.bytes,0));
-  $('internalBackupList').replaceChildren(...rows.map(row=>{
-    const item = el('div',undefined,'settings-card');
+  $('backupHistory').hidden=rows.length<=3;
+  $('backupHistory').textContent=showBackupHistory?'Weniger anzeigen':'Alle anzeigen';
+  $('backupHistory').setAttribute('aria-expanded',String(showBackupHistory));
+  const visible=showBackupHistory?rows:rows.slice(0,3);
+  $('internalBackupList').replaceChildren(...visible.map(row=>{
+    const item = el('div',undefined,'pf-backup-row');
     item.append(el('p',date(row.createdAt)+' · '+internalLabels[row.reason]+' · App '+row.appVersion+' · Datenbank '+row.dbVersion+' · '+size(row.bytes)));
     item.append(action('Wiederherstellen',()=>restoreInternalBackup(row.id)),action('Sicherung löschen',()=>deleteInternalBackup(row.id)));
     return item;
@@ -239,7 +249,7 @@ async function deleteInternalBackup(id) {
   } catch(error) {pfAlert(error.message);}
 }
 
-$('internalBackupNow').onclick = () => runInternalBackup('manual').catch(error=>pfAlert('Interne Sicherung fehlgeschlagen. '+error.message));
+$('internalBackupNow').onclick = () => runInternalBackup('manual').catch(error=>{$('internalBackupError').textContent=error.message;pfAlert('Interne Sicherung fehlgeschlagen. '+error.message);});
 for (const [id,key,read] of [
   ['internalEnabled','internalEnabled',input=>input.checked],
   ['internalInterval','internalInterval',input=>input.value],

@@ -61,6 +61,7 @@ function renderDocuments() {
   if (!s) return;
   const query = $('documentSearch').value.trim().toLocaleLowerCase('de-AT');
   const company = $('documentCompany').value;
+  updateFilterCount('documentFilterCount',[Boolean(company)]);
   const type = $('documentType').value;
   const status = $('documentStatus').value;
   const rows = attachmentRows().filter(doc=>
@@ -68,15 +69,38 @@ function renderDocuments() {
     [doc.title,doc.company,doc.category,path(doc.project)].join(' ').toLocaleLowerCase('de-AT').includes(query)
   );
   $('documentRows').replaceChildren(...(rows.length?rows.map(doc=>{
-    const row=el('div',undefined,'project-card');
+    const row=el('article',undefined,'pf-document-row');
     const files=documentReceipts(doc);
-    row.append(el('strong',doc.title),el('p',[doc.company,doc.type,doc.status,files.length+' Anhänge'].filter(Boolean).join(' · ')));
-    if (files.length) row.append(action('Belege öffnen',()=>receiptList(files)));
-    row.append(action('Beleg bearbeiten',()=>editDocument(doc)));
-    for (const rule of doc.rules) row.append(deadlineRow(doc,rule));
+    row.append(el('strong',doc.title),el('p',[doc.company,doc.type,doc.status,files.length===1?'1 Anhang':files.length+' Anhänge'].filter(Boolean).join(' · ')));
+    const controls=el('div',undefined,'pf-document-controls');
+    if(files.length)controls.append(documentIcon('Belege öffnen','M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12Zm7 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0',()=>receiptList(files)));
+    controls.append(documentIcon('Beleg bearbeiten','M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-6 2v4',()=>editDocument(doc)));
+    row.append(controls);
+    if(doc.rules.length){
+      const section=el('details'), summary=el('summary','Fristen und Aktionen');
+      for(const rule of doc.rules){
+        row.append(el('small',[deadlineNames[rule.kind],rule.end||'Ohne Frist',deadlineStatus(rule)].join(' · ')));
+        section.append(deadlineRow(doc,rule));
+      }
+      section.prepend(summary);
+      row.append(section);
+    }
     return row;
   }):[el('p','Keine passenden Belege.')]));
   renderDeadlines();
+}
+
+function documentIcon(label,path,handler){
+  const button=action('',handler,label);
+  button.title=label;
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 24 24');
+  svg.setAttribute('aria-hidden','true');
+  const line=document.createElementNS(svg.namespaceURI,'path');
+  line.setAttribute('d',path);
+  svg.append(line);
+  button.append(svg);
+  return button;
 }
 
 function field(parent,text,input) {

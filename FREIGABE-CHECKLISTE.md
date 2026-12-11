@@ -42,3 +42,12 @@
 - Vorher-Nachher-Vergleich aus realen Browseransichten erstellen.
 - Layout in Chromium und WebKit mit allen Paletten, Schriftgrößen und verschiedenen Orientierungen prüfen.
 - Vom öffentlichen 0.8.2-Worker auf 0.8.3 wechseln und den internen Update-Schutzpunkt samt Wiederherstellung verifizieren.
+
+## 0.8.4 TEST
+
+- Alle 16 Punkte für Filter, Formulare, Auswertung, Sicherung und Menü unter kleinen und großen Profilen prüfen.
+- Filterzähler bei Sortierung, Gruppierung und Zurücksetzen prüfen.
+- Status einer fehlenden oder fehlgeschlagenen Sicherung prüfen.
+- 0.8.3 mit synthetischen Projekten, Buchungen, Belegen und Einstellungen aktualisieren.
+- Schutzpunkt wiederherstellen und Sperre bei simuliertem Speichermangel prüfen.
+- Belegdatei offline öffnen und Browseraufnahmen vergleichen.

@@ -3,12 +3,21 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.8.4",
+      "version": "0.8.4",
+      "date": "2026-12-11",
+      "type": "Update",
+      "title": "Version 0.8.4 – Kompaktere Einstellungen und Ansichten",
+      "text": "Auswertungen und Sicherungen erhalten kompakte Übersichten. Filter zählen nur einschränkende Optionen. Belege, Firmen, Kategorien und Darstellungsoptionen sind schneller erreichbar. Die vorhandenen Daten und Sicherungsabläufe bleiben erhalten."
+    },
+    {
       "id": "test-0.8.3",
       "version": "0.8.3",
       "date": "2026-12-11",
       "type": "Update",
       "title": "Version 0.8.3 – Kompaktere Ansichten und Filter",
-      "text": "Projekte, Buchungen und Eingabemasken sind kompakter. Weitere Filter lassen sich einklappen und zeigen an, wenn Optionen aktiv sind. Das Menü „Mehr“ verwendet gruppierte Listen. Alle bisherigen Funktionen und lokalen Daten bleiben erhalten."
+      "text": "Projekte, Buchungen und Eingabemasken sind kompakter. Weitere Filter lassen sich einklappen und zeigen an, wenn Optionen aktiv sind. Das Menü „Mehr“ verwendet gruppierte Listen. Alle bisherigen Funktionen und lokalen Daten bleiben erhalten.",
+      "sourceCommit": "2e556e45e9903743ce1c58d2648c61c63d0b9f09"
     },
     {
       "id": "test-0.8.2",

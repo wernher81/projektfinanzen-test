@@ -13,3 +13,7 @@ Das ProjektFinanzen-Logo verwendet CI-Neongrün #92f51a und kontrastgerechte Sch
 ## Kompakte Filter und Listen
 
 Zeitraum und Projektfilter stehen vor optionalen Filtern. Der Bereich „Weitere Filter“ ist beim Start geschlossen und zeigt aktive Zusatzoptionen an. Das Schließen ändert keine Auswahl. Suchfelder erhalten die bestehende Linien-Lupe. Listen verwenden eine gemeinsame Kartenfläche und Trennlinien zwischen Menüzeilen. Die vier Hauptregister, vorhandene Schnellzugriffe und freigegebene Rücknavigation bleiben verbindlich.
+
+## Verwaltungsansichten
+
+Kombinierte Firmeneingaben verwenden eine separate feste Pfeilfläche und ein flexibel breites Textfeld. Alle Auswahlpfeile teilen sich Größe, Position und kontrastgerechte Farbe. Einstellungen zur Darstellung, Kennzahl und Schriftgröße nutzen kompakte Auswahlleisten mit sichtbarem Auswahlzustand. Der Sicherungsstatus benennt fehlende und fehlgeschlagene Sicherungen ausdrücklich. Hauptmenü und Schnellzugriff verwenden dieselben Linien-Symbole.

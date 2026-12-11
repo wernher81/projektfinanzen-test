@@ -53,32 +53,51 @@ function refreshCompanies() {
   if ($('companyDialog').open) drawCompanyManager();
 }
 
+async function companyChange(name,target,merge){
+  const clean=target.trim().slice(0,160);
+  if(!clean||clean===name)return;
+  const match=companyOptions().find(option=>option!==name&&catKey(option)===catKey(clean));
+  if(!merge&&match)return pfAlert('Diese Firma ist bereits vorhanden. Bitte „Zusammenführen“ verwenden.');
+  if(merge&&!match)return pfAlert('Die Zielfirma ist nicht mehr verfügbar.');
+  if(merge&&!await pfConfirm('„'+name+'“ mit „'+match+'“ zusammenführen?'))return;
+  const next=match||clean;
+  for(const record of companyRecords())if(catKey(record.company||'')===catKey(name))record.company=next;
+  if(catKey($('company').value)===catKey(name))$('company').value=next;
+  s.companies=[...new Set([...(s.companies||[]).filter(option=>catKey(option)!==catKey(name)),next])];
+  await save();
+}
 function drawCompanyManager() {
-  $('companyRows').replaceChildren(...companyOptions().map(name=>{
-    const row = el('div',undefined,'row');
-    const used = companyRecords().some(record=>catKey(record.company||'')===catKey(name));
-    row.append(el('strong',name));
-    row.append(action('Umbenennen / zusammenführen',async()=>{
-      const answer = await pfPrompt('Neuer Firmenname',name);
-      if (answer===null||!answer.trim()||answer.trim()===name) return;
-      const clean = answer.trim().slice(0,160);
-      const target = companyOptions().find(option=>option!==name&&catKey(option)===catKey(clean));
-      if (target&&!await pfConfirm('„'+name+'“ mit „'+target+'“ zusammenführen?')) return;
-      for (const record of companyRecords()) {
-        if (catKey(record.company||'')===catKey(name)) record.company=target||clean;
+  const names=companyOptions();
+  const query=catKey($('companyManagerSearch').value);
+  $('companyRows').replaceChildren(...names.filter(name=>catKey(name).includes(query)).map(name=>{
+    return action(name,()=>{
+      const dialog=el('dialog');
+      dialog.append(el('h3',name),action('Umbenennen',async()=>{
+        const answer=await pfPrompt('Neuer Firmenname',name);
+        if(answer!==null){await companyChange(name,answer,false);dialog.close();}
+      }));
+      const targets=names.filter(option=>option!==name);
+      if(targets.length){
+        const select=el('select');
+        select.setAttribute('aria-label','Zielfirma');
+        for(const target of targets)select.add(new Option(target,target));
+        dialog.append(select,action('Zusammenführen',async()=>{
+          await companyChange(name,select.value,true);
+          dialog.close();
+        }));
       }
-      if (catKey($('company').value)===catKey(name)) $('company').value=target||clean;
-      s.companies=[...new Set([...(s.companies||[]).filter(option=>catKey(option)!==catKey(name)),target||clean])];
-      await save();
-    }));
-    if (!used) row.append(action('Löschen',async()=>{
-      if (!await pfConfirm('Unbenutzte Firma „'+name+'“ löschen?')) return;
-      s.companies=(s.companies||[]).filter(option=>catKey(option)!==catKey(name));
-      await save();
-    }));
-    return row;
+      if(!companyRecords().some(record=>catKey(record.company||'')===catKey(name)))dialog.append(action('Löschen',async()=>{
+        if(!await pfConfirm('Unbenutzte Firma „'+name+'“ löschen?'))return;
+        if(companyRecords().some(record=>catKey(record.company||'')===catKey(name)))return pfAlert('Firma wird verwendet.');
+        s.companies=(s.companies||[]).filter(option=>catKey(option)!==catKey(name));
+        if(await save())dialog.close();
+      }));
+      dialog.append(action('Schließen',()=>dialog.close()));
+      openActionMenu(dialog);
+    });
   }));
 }
+$('companyManagerSearch').oninput=drawCompanyManager;
 
 $('companyAdd').onclick=async()=>{
   const answer=await pfPrompt('Firmenname');
