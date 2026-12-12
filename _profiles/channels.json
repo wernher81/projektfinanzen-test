@@ -12,7 +12,7 @@
     "showMeta": "pfShowMeta",
     "favorites": "pfMoreFavorites",
     "importRetry": "pftest-import-retry",
-    "version": "0.8.8",
+    "version": "0.8.9",
     "database": "ProjektFinanzen_TEST",
     "autoUpdate": "pftest-auto-update-check",
     "legacyAutoUpdate": "pfAutoUpdateCheck",

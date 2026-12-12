@@ -64,3 +64,7 @@ Die vereinbarte spätere ELBA-Bankumsatzanalyse soll bereitgestellte Umsatzdaten
 Auswertungsgruppen beginnen eingeklappt. Sicherungsstatus, Fälligkeit und Bestand sind getrennt lesbar. Kopfbereich, Dialogaktionen, Kontrollkästchen und Buchungserfassung berücksichtigen kleine Displays und die verfügbaren Schriftgrößen. Der Demomodus behält seine eigenen Daten und Nachrichten.
 
 Die Mehrfachauswahl zeigt Ausgaben, Erträge und Nettokosten centgenau. Aktionen für Auswertung, Projektzuordnung und CSV-Export arbeiten ausschließlich mit der ausgewählten Menge. Die Auswertung kann mehrere Jahre umfassen. Beim Öffnen von „Mehr“ kann die nächste ungelesene Nachricht als gelesen markiert oder auf später verschoben werden. Die bestehende Datensicherungs- und Aktualisierungslogik gilt weiterhin.
+
+## Verbindliche Gestaltung und Freigabe ab 0.8.9
+
+TEST ist die führende Quellcodebasis. LIVE ist ein Veröffentlichungsziel. Zulässige Kanalunterschiede sind zentral dokumentiert. [CI-Handbuch](docs/CI-DESIGN-SYSTEM.md), [Entwicklungsregeln](AGENTS.md) und [Freigabecheckliste](docs/RELEASE-CHECKLIST.md) sind Teil jeder Änderung. Lokale Daten, Sicherungen und die Trennung von Demo, TEST und LIVE bleiben erhalten. Ein automatisierter Prüflauf ersetzt die ausdrückliche Freigabe des Auftraggebers für LIVE nicht.

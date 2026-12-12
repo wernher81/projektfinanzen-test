@@ -3,6 +3,14 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.8.9",
+      "version": "0.8.9",
+      "date": "2026-12-12",
+      "type": "Update",
+      "title": "Version 0.8.9 – Einheitliche Bedienung und Darstellung",
+      "text": "Aktionsmenüs, Kopfbereiche, Projektbudgets und Auswertungen folgen gemeinsamen Gestaltungsregeln. Erstellungsdetails unterscheiden Neuanlagen, tatsächliche Änderungen und unbekannte Angaben. Die Sicherungs- und Aktualisierungslogik bleibt erhalten."
+    },
+    {
       "id": "test-0.8.8",
       "version": "0.8.8",
       "date": "2026-12-11",

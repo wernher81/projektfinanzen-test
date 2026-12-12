@@ -845,7 +845,6 @@ body > h1:has(.pf-brand-icon) {
 }
 #demoBanner > div {gap:.125rem}
 #demoBanner button {min-block-size:44px;padding-inline:.35rem}
-#new > h2 {margin-block:.15rem .35rem}
 #new .pf-booking-fields {gap:.3rem .5rem}
 #new .pf-booking-fields :is(input:not([type=hidden]),select) {margin-block:.15rem 0}
 #new .booking-extras {margin-block:.25rem;gap:.125rem .35rem;grid-template-rows:repeat(2,minmax(44px,2.7em))}
@@ -897,13 +896,11 @@ label > input[type=checkbox] {
 #backupExternal {padding-block-start:.25rem}
 #backupExternal > h3 {margin:.3rem 0}
 @media (max-width:480px) {
-  :root:not([data-font=large]):not([data-font=xl]) #new {margin-block-start:.25rem}
   :root:not([data-font=large]):not([data-font=xl]) #new .pf-booking-fields {
     padding:.3rem;
     gap:.25rem .4rem;
   }
   :root:not([data-font=large]):not([data-font=xl]) #new .pf-booking-fields label {
-    font-size:.875rem;
     line-height:1.15;
   }
   :root:not([data-font=large]):not([data-font=xl]) #new .booking-extras {
@@ -1019,3 +1016,195 @@ h1 .pf-brand-lockup .pf-brand-word {
     min-inline-size:max-content;
   }
 }
+
+/* Shared visual contract. The palette supplies surfaces and the active accent. */
+:root {
+  --pf-stroke:1px;
+  --pf-radius:.65rem;
+  --pf-heading-size:calc(1.35rem * var(--font-scale,1));
+  --pf-heading-gap:.75rem;
+  --pf-symbol-size:20px;
+  --pf-symbol-stroke:1.75;
+  --pf-ink-muted:var(--muted);
+  --pf-coral:light-dark(#a72742,#ff7885);
+  --pf-green:#92f51a;
+  --pf-green-backdrop:#202039;
+}
+html {
+  background:
+    linear-gradient(transparent,var(--bg)) top/100% 220px no-repeat,
+    linear-gradient(145deg,transparent 58%,var(--pattern) 58%,transparent 86%) top/100% 220px no-repeat,
+    var(--bg);
+}
+:root[data-palette] .page :is(h2,.projects-toolbar,.pf-page-toolbar) {
+  scroll-margin-block:var(--pf-heading-gap);
+}
+:root[data-palette] :is(#new,#bookings,#reports,#messagesPage,#projectDetail) > h2,
+:root[data-palette] #overview .projects-toolbar > h2,
+:root[data-palette] #moreHome .moreHeadingRow > h2,
+:root[data-palette] .page > h2,
+:root[data-palette] .page > :is(.projects-toolbar,.pf-page-toolbar) > h2,
+:root[data-palette] #settings :is(#moreHome,.settings-card) > h2,
+:root[data-palette] #settings .settings-card > .pf-page-toolbar > h2 {
+  margin:0;
+  font-size:var(--pf-heading-size);
+  font-weight:700;
+  line-height:1.25;
+}
+:root[data-palette] .page {
+  margin-block-start:var(--pf-heading-gap);
+  scroll-margin-block-start:var(--pf-heading-gap);
+}
+:root[data-palette] .page > :is(h2,.projects-toolbar,.pf-page-toolbar),
+:root[data-palette] #settings :is(#moreHome,.settings-card) > :is(h2,.pf-page-toolbar) {
+  margin-block-end:var(--pf-heading-gap);
+}
+:root[data-palette] #overview .projects-toolbar,
+:root[data-palette] #moreHome .moreHeadingRow,
+:root[data-palette] .page :is(.projects-toolbar,.pf-page-toolbar) {
+  position:static;
+  padding-block:0;
+  margin-block:0 var(--pf-heading-gap);
+  background:none;
+  align-items:start;
+  flex-wrap:wrap;
+  gap:var(--pf-space-xs) var(--pf-space-sm);
+}
+:root[data-palette] :is(#moreBack,.pf-more-return):not([hidden]) {
+  margin-block:0 var(--pf-heading-gap);
+}
+:root[data-palette] :is(.page,dialog) button:not(nav button) {
+  border-radius:var(--pf-radius);
+  overflow-wrap:normal;
+  hyphens:none;
+}
+:root[data-palette] :is(.page,dialog) :is(input:not([type=checkbox],[type=radio]),select,textarea):not([hidden]) {
+  border-radius:var(--pf-radius);
+}
+:root[data-palette] :is(button,a,input,select,summary):focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+}
+:root[data-palette] .action-menu-dialog {padding:var(--pf-space-sm) var(--pf-space-md)!important}
+dialog:has(> .pf-close-x) > :is(h2,h3) {
+  padding-inline-end:var(--pf-control-height);
+  min-block-size:var(--pf-control-height);
+  align-content:center;
+  margin-block-start:0;
+}
+:root[data-palette] dialog.pf-modal > button.pf-close-x {
+  float:inline-end;
+  position:sticky;
+  inset-block-start:0;
+  z-index:1;
+  inline-size:var(--pf-control-height);
+  block-size:var(--pf-control-height);
+  padding:0;
+  margin:0;
+  border:0!important;
+  background:var(--surface)!important;
+  color:var(--accent)!important;
+  font-size:1.4em;
+}
+:root[data-palette] dialog.action-menu-dialog > button.pf-action-row {
+  display:flex;
+  align-items:center;
+  gap:var(--pf-space-sm);
+  text-align:start;
+  min-block-size:var(--pf-control-height);
+  inline-size:100%;
+  margin:0;
+  padding:.55em 0;
+  border:0!important;
+  border-block-start:var(--pf-stroke) solid var(--line)!important;
+  border-radius:0;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:var(--ink)!important;
+}
+:root[data-palette] dialog.action-menu-dialog > button.pf-action-row.pf-danger {color:var(--pf-coral)!important}
+.pf-action-row svg {
+  flex:none;
+  inline-size:var(--pf-symbol-size);
+  block-size:var(--pf-symbol-size);
+  stroke:var(--accent);
+  stroke-width:var(--pf-symbol-stroke);
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  fill:none;
+}
+.pf-action-row.pf-danger svg {stroke:currentColor}
+.pf-information-dialog dl {display:grid;gap:.25rem}
+.pf-information-dialog dt {font-weight:650}
+.pf-information-dialog dd {margin:0 0 .45rem;overflow-wrap:anywhere}
+dialog.pf-receipt-preview.pf-modal {width:min(94vw,720px)!important}
+.pf-preview-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:var(--pf-space-sm);
+  margin-block:var(--pf-space-sm);
+}
+.pf-preview-actions > :is(button,a) {
+  flex:1 1 max-content;
+  min-block-size:var(--pf-control-height);
+  inline-size:auto;
+  margin:0;
+}
+.pf-file-action {
+  display:grid;
+  place-items:center;
+  border:var(--pf-stroke) solid var(--accent);
+  color:var(--accent);
+  border-radius:var(--pf-radius);
+  padding-inline:var(--pf-space-sm);
+  text-decoration:none;
+}
+.pf-receipt-preview img {display:block;max-inline-size:100%;block-size:auto;margin:auto}
+.pf-receipt-preview iframe {display:block;inline-size:100%;block-size:60dvh;border:0}
+:root[data-palette] #dashboard .tree-card .budget-box,
+:root[data-palette] .page .budget-box {
+  background:none;
+  border:0;
+  border-block-start:var(--pf-stroke) solid var(--line);
+  padding:var(--pf-space-xs) 0 0;
+  margin-block:var(--pf-space-xs) 0;
+  border-radius:0;
+  box-shadow:none;
+}
+.budget-box .budget-head,.budget-box .budget-values {
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  align-items:start;
+  gap:.25rem var(--pf-space-sm);
+}
+.budget-box .budget-values > div {margin-inline-start:auto;text-align:end}
+.budget-box progress {block-size:.35rem}
+:root[data-palette] #reports .report-bar {
+  margin:0;
+  padding:.5rem 0;
+  border:0!important;
+  border-block-end:var(--pf-stroke) solid var(--line)!important;
+  border-radius:0;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:var(--ink)!important;
+}
+.report-bar .report-bar-head {grid-template-columns:minmax(0,1fr) auto auto}
+.report-bar-head span:first-child {overflow-wrap:anywhere}
+.report-bar .report-bar-track {height:.3rem}
+[data-amount-tone=expense] {--pf-amount:var(--pf-coral)}
+[data-amount-tone=income] {--pf-amount:var(--pf-green)}
+[data-amount-tone=neutral] {--pf-amount:var(--pf-ink-muted)}
+#reports :is(strong[data-amount-tone],.report-bar-head strong) {color:var(--pf-amount)}
+#reports :is(strong[data-amount-tone=income],[data-amount-tone=income] .report-bar-head strong) {
+  background:var(--pf-green-backdrop);
+  padding-inline:.25em;
+  border-radius:.2em;
+}
+#reports .report-bar-fill {background:var(--pf-amount)}
+#reports .report-bar-head strong {text-align:end}
+.pf-backup-row {display:flex;align-items:center;justify-content:space-between;gap:var(--pf-space-sm)}
+.pf-backup-row > p {margin:0;min-inline-size:0}
+#backupExternal {border-block-start:0}
+#settings #exchangePreview:empty {display:none}

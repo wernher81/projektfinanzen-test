@@ -1,0 +1,28 @@
+# Verbindliches Designsystem · ProjektFinanzen
+
+Der gemeinsame Quellcode in TEST definiert das Erscheinungsbild für beide Kanäle. Die Kanalkonfiguration steuert Namen, TEST-Kennzeichnung, Icon, Version, Adressen, getrennte Datenspeicher und Worker sowie die Versionsnachrichten.
+
+## Logo und App-Icons
+
+Die Wortmarke ist weiß, Symbol und „Finanzen“ sind neongrün (#92f51a). Das Vektorsymbol wird in ganzzahliger Größe gerendert. Im Hellmodus steht die gesamte Wortmarke auf einer zusammenhängenden Kontrastfläche (#202039). Keine palettenabhängigen Logo-Farben oder Zoom-Transformationen. Die referenzierten icon5-Dateien verwenden den Neonrahmen; der TEST-Kanal trägt das gelbe Band (#ffda00). Ältere PNGs sind unreferenzierte historische Dateien. Die Installation verwendet „ProjektFinanzen“ als Kurznamen. Der Apple-Touch-Verweis, das Manifest und der Cache zeigen auf die aktuellen Dateien.
+
+## Farben
+
+Die Palette liefert Hintergrund (`--bg`), Oberfläche (`--surface`), Text (`--ink`), Sekundärtext (`--muted`), Trennlinie (`--line`) und Akzent (`--accent`). Die verbindlichen Farbwerte für Hell und Dunkel stehen in den Palettendefinitionen im Stylesheet der Anwendung. Die acht Farbkonzepte sind Emerald, Midnight Blue, Graphite & Copper, Nordic Violet, Aurora, Nordic, Neon und Prism. Die Auswahl der App ist verbindlich für die tatsächlich angebotenen Namen.
+
+Für Auswertungen sind Ausgaben und positive Nettokosten korallenrot, Erträge und negative Nettokosten neongrün, Nullwerte neutralgrau. Zahl und Balken verwenden dasselbe Farbtokens. Neonwerte erhalten bei Bedarf eine dunkle Kontrastfläche. Projektfarbe und Budgetampel sind unabhängig. Die Budgetampel zeigt unter 80 % Grün, ab 80 % Gelb und ab 100 % Korallenrot.
+
+## Komponenten und Layout
+
+| Element | Verbindliches Muster | Unzulässig |
+| --- | --- | --- |
+| Typografie | Systemschrift. Standard, Groß und Sehr groß verwenden das vorhandene Skalensystem. Titelfont über `--pf-heading-size`. | Schrift bei Platzmangel eigenmächtig verkleinern. |
+| Abstände | Komponentenabstände über `--pf-space-xs`, `--pf-space-sm`, `--pf-space-md`; Titelabstand über `--pf-heading-gap`. | Zufällige Leerflächen oder direkt aneinanderstoßende Aktionen. |
+| Schaltflächen | Transparente Standardaktion mit Akzentfarbenrahmen; mindestens 44 CSS-Pixel hohe Haupt- und Touch-Aktionen. Wortweise Umbrüche, bei Bedarf weniger Spalten. | Deckende schwarze Füllungen und getrennte Wörter. |
+| Symbole | Linien-Symbole mit `--pf-symbol-size` und `--pf-symbol-stroke`; sichtbarer Tastaturfokus. | Schwarze Füllung oder unsichtbarer Fokus. |
+| Eingaben und Filter | Gemeinsame Radien, gleichmäßige Höhe, erreichbare Auswahlpfeile, beschriftete Checkboxen. | Abgeschnittene Kombifelder oder automatisches Öffnen von Auswahllisten. |
+| Karten und Listen | Projektfarben bleiben erhalten, Listen verwenden dezente Trennlinien. Budget steht innerhalb der Projektkarte hinter einer Trennlinie mit schmalem Balken. | Zusätzliche dunkle Budgetkarte oder individuelle Rahmen um Auswertungszeilen. |
+| Dialoge | Gemeinsame Breite, Innenabstände und Scrollgrenze. Aktionslisten mit Linien-Symbol, X rechts und Löschen am Ende. Eingaben mit Speichern und Abbrechen. | X, das Eingaben unbemerkt verwirft, mehrfach verschachtelte Vorschaudialoge. |
+| Kopf und Navigation | Festes Logo-Raster, gemeinsamer Überschriftenabstand; Safe Area plus Grundabstand. Natürlicher Scrollbereich oberhalb der Navigation. | Fixierte Überschriften über Filtern oder abgeschnittene letzte Aktionen. |
+
+Hell, Dunkel und System verwenden dieselben Layoutregeln. Profile schmaler und breiter Bildschirme werden in Hoch- und Querformat geprüft. Freigegebene Ausgangsbilder stehen in [references](references/README.md). Neue Vergleichsbilder gelten bis zur ausdrücklichen Freigabe als Prüfnachweise.

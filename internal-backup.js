@@ -191,7 +191,7 @@ async function refreshInternalBackups() {
   const config = internalOptions();
   const automatic = rows.find(row=>row.reason==='automatic');
   const date = value=>new Date(value).toLocaleString('de-AT');
-  const size = value=>new Intl.NumberFormat('de-AT',{style:'unit',unit:'kilobyte',maximumFractionDigits:1}).format(value/1000);
+  const size = value=>value>0&&value<1000?'unter 0,001 MB':new Intl.NumberFormat('de-AT',{maximumFractionDigits:3}).format(value/1000000)+' MB';
   const due = !config.enabled?'deaktiviert':config.interval==='change'?'bei der nächsten Änderung':
     automatic?date(Date.parse(automatic.createdAt)+(config.interval==='weekly'?7:1)*86400000):'bei der nächsten Nutzung mit Daten';
   $('internalBackupStatus').textContent =
@@ -204,7 +204,13 @@ async function refreshInternalBackups() {
   $('internalBackupList').replaceChildren(...visible.map(row=>{
     const item = el('div',undefined,'pf-backup-row');
     item.append(el('p',date(row.createdAt)+' · '+internalLabels[row.reason]+' · App '+row.appVersion+' · Datenbank '+row.dbVersion+' · '+size(row.bytes)));
-    item.append(action('Wiederherstellen',()=>restoreInternalBackup(row.id)),action('Sicherung löschen',()=>deleteInternalBackup(row.id)));
+    item.append(menuAction(()=>{
+      const dialog=el('dialog');
+      dialog.append(el('h2','Sicherung · '+date(row.createdAt)),
+       action('Wiederherstellen',()=>{dialog.close();restoreInternalBackup(row.id)}),
+       action('Sicherung löschen',()=>{dialog.close();deleteInternalBackup(row.id)}));
+      openActionMenu(dialog);
+    },'Sicherungsaktionen'));
     return item;
   }));
 }

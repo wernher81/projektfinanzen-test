@@ -74,7 +74,12 @@ function renderDocuments() {
     row.append(el('strong',doc.title),el('p',[doc.company,doc.type,doc.status,files.length===1?'1 Anhang':files.length+' Anhänge'].filter(Boolean).join(' · ')));
     const controls=el('div',undefined,'pf-document-controls');
     if(files.length)controls.append(documentIcon('Belege öffnen','M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12Zm7 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0',()=>receiptList(files)));
-    controls.append(documentIcon('Beleg bearbeiten','M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-6 2v4',()=>editDocument(doc)));
+    controls.append(menuAction(()=>{
+      const dialog=el('dialog');
+      dialog.append(el('h2',doc.title),action('Bearbeiten',()=>{dialog.close();editDocument(doc)}));
+      if(files.length)dialog.append(action('Belege öffnen',()=>{dialog.close();receiptList(files)}));
+      openActionMenu(dialog);
+    },'Belegaktionen'));
     row.append(controls);
     if(doc.rules.length){
       const section=el('details'), summary=el('summary','Fristen und Aktionen');
@@ -301,6 +306,10 @@ function bookingDeadlinesCurrent(){
   if(!bookingDeadlineDraft||JSON.stringify(linkedBookingDocument()||null)===bookingDeadlineDraft.source)return true;
   pfAlert('Die zugehörigen Fristen wurden inzwischen geändert. Bitte öffne die Buchung erneut.');
   return false;
+}
+function bookingDeadlineChanged(){
+ return Boolean(bookingDeadlineDraft&&
+   JSON.stringify(linkedBookingDocument()?.rules||[])!==JSON.stringify(bookingDeadlineDraft.rules));
 }
 function applyBookingDeadlines(entry){
   if(!bookingDeadlineDraft)return;

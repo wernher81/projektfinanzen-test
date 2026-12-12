@@ -1,0 +1,22 @@
+# Regressionen und visuelle Prüfung
+
+Mit Node und Playwright 1.57 ausführen. Chromium und WebKit über Playwright installieren. Mit `CHROMIUM_EXECUTABLE` oder `WEBKIT_WRAPPER` kann die Testumgebung eine bereits installierte Browserdatei verwenden. `TEST_URL` muss auf einen statischen lokalen Prüfserver zeigen. Für den statischen Server vorher `node scripts/verify-release.mjs <staging-pfad>` ausführen, um die beiden Nachrichtenkataloge zu erzeugen. Skripte und Dateien in ein separates Prüfverzeichnis kopieren, damit Rohdaten und Haltebilder die Quellkopie nicht verändern.
+
+| Kennung | Fehlerbild und Soll | Verfahren |
+| --- | --- | --- |
+| CI-01 | Unterschiedlich positionierte Hauptüberschriften, Logo bleibt überall an derselben Stelle | Positionen und Schriftgrößen im Browser messen |
+| CI-02 | Separate Budgetkarte und falsche Farbe bei 100 % | Integrierte Darstellung und exakte Schwelle prüfen |
+| CI-03 | Unübersichtliche Befehlsmenüs | Reihenfolge, Löschaktion, Trennlinien und erreichbares X prüfen |
+| CI-04 | Scheinbare Änderungen am Erstellungszeitpunkt oder an unveränderten Datensätzen | Metadaten von Neuanlage, No-op, Änderung und Altdaten vergleichen |
+| CI-05 | Falsche oder abweichende Betrag- und Balkenfarbe | Vorzeichenfälle und berechnete CSS-Farben kontrollieren |
+| CI-06 | Weißer Icon-Rahmen oder falsche Verweise | PNG-Pixel, Manifest, Favicon und Cache mit `python icons.py` prüfen (Pillow) |
+| VIS-01 | Überläufe, Worttrennung und falsche Größen | `layout.cjs` über sechs Geräteprofile, zwei Orientierungen, drei Schriftgrößen, acht Paletten und zwei Modi ausführen |
+| V-01 | Falsche App-Version oder falscher Worker | `version.cjs` gleicht Anzeige, Manifest, Laufzeit, Datenbank und Worker ab |
+| X-01 | Mehr Daten als die gewählten Buchungen exportiert | `excel-auswahl.cjs` vergleicht Zeilen, Logo, Stile und Centbeträge offline |
+| T01–T29, R01–R07 | Bestand, Export, Anhänge, Import, OCR/PDF, Konkurrenz und Migration | `test.cjs`, `ocr-test.cjs`, `regression.cjs`; Altsuiten mit `NODE_OPTIONS=--require=.../menu-harness.cjs` |
+| U-01 | Verlust durch Upgrade oder fehlgeschlagene Sicherung | `upgrade.cjs` auf einem Server über Verzeichnisse `before` und `after` mit `PF_STAGE_ROOT` sowie `PF_STAGE_URL` ausführen |
+| G-01 | Zusätzliche oder geänderte Datei in einem Kanal | `scripts/check-channel-pair.mjs`; eine absichtliche CSS-Abweichung muss fehlschlagen |
+
+`PF_ENGINE=WebKit` wählt WebKit. `PF_PROFILES` und `PF_DIRECTIONS` erlauben getrennte Läufe der Layoutmatrix. `audit.cjs <blattname>` zeichnet synthetische Register und Dialogzustände auf. Die Aufnahmen niemals automatisch als freigegebene Referenz übernehmen.
+
+Die bisherigen lokalen Prüfablagen von 0.6.68 bis 0.8.8 sind keine vollständige historische Fehlerdatenbank. Nutzerberichte ohne erhaltene Screenshots oder reproduzierbaren Datensatz können nicht verlässlich rekonstruiert werden. Die physischen iOS-PWA-Szenarien bedürfen der manuellen Abnahme.

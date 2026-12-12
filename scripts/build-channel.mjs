@@ -33,8 +33,7 @@ if(channel==='live'){
  const liveAssets=['manifest.json','projektfinanzen-icon.svg','ProjektFinanzen_LIVE_180.png',
   'ProjektFinanzen_LIVE_192.png','ProjektFinanzen_LIVE_512.png','ProjektFinanzen_LIVE_maskable.png','ProjektFinanzen_0.3.zip'];
  for(const name of liveAssets)cpSync(resolve(root,'_profiles/live',name),resolve(target,name));
- const html=replace(replace(replace(replace(read('index.html'),
-  'Version '+test.version+test.suffix+'</footer>','Version '+profile.version+profile.suffix+'</footer>'),
+ const html=replace(replace(replace(read('index.html'),
   '<span class="pf-test-badge">TEST</span>',''),
   'ProjektFinanzen'+test.suffix,'ProjektFinanzen'+profile.suffix),
   test.iconPrefix,profile.iconPrefix);

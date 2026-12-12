@@ -27,7 +27,7 @@ assert(html.includes('Installierte Version: <strong data-app-version data-channe
  'Die installierte Versionsanzeige muss aus der Laufzeitkonfiguration stammen.');
 assert(html.includes('Kurzanleitung – Version <span data-app-version></span>'),
  'Die Kurzanleitung muss die Laufzeitversion verwenden.');
-assert(html.includes('Version ' + version + suffix + '</footer>'), 'HTML: sichtbare Versionsnummer stimmt nicht überein.');
+assert(html.includes('<footer>Version <span data-app-version data-channel-suffix></span></footer>'), 'HTML: sichtbare Versionsnummer stimmt nicht überein.');
 function validateCatalog(path, name) {
  const catalog = parse(name);
  assert.equal(catalog.channel, name, path + ': falscher Kanal');
