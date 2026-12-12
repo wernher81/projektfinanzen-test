@@ -14,11 +14,9 @@ layout: null
 {%- if channel == "test" -%}
   {%- assign catalog = site.data.versions_test -%}
   {%- assign cache_prefix = "pftest" -%}
-  {%- assign suffix = " TEST" -%}
 {%- elsif channel == "live" -%}
   {%- assign catalog = site.data.versions_live -%}
   {%- assign cache_prefix = "projektfinanzen" -%}
-  {%- assign suffix = "" -%}
 {%- endif -%}
 {%- assign matching = catalog.messages | where: "version", version -%}
 {%- assign message = matching | first -%}
@@ -32,7 +30,7 @@ layout: null
 {%- capture page -%}{%- include_relative index.html -%}{%- endcapture -%}
 {%- assign cache_value = worker | split: "const CACHE='" | last | split: "'" | first | split: "-r" | first -%}
 {%- capture cache -%}{{ cache_prefix }}-v{{ version }}{%- endcapture -%}
-{%- capture label -%}Version {{ version }}{{ suffix }}</footer>{%- endcapture -%}
+{%- capture label -%}<footer>Version <span data-app-version data-channel-suffix></span></footer>{%- endcapture -%}
 {%- unless segments.size == 3 and catalog.channel == channel and matching.size == 1 and title contains version and text != empty and id != empty and type != empty and message.date == date and timestamp > 946684800 and cache_value == cache and page contains label -%}
   {%- include FEHLER_VOLLSTAENDIGE_VERSIONSNACHRICHT_ODER_PASSENDE_CACHE_VERSION_FEHLT -%}
 {%- endunless -%}

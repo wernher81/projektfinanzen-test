@@ -17,7 +17,6 @@ assert.equal(version,profile.version,'Versionsangabe weicht von der Kanalkonfigu
 assert(read('release.js').includes('const RELEASE_PROFILE = Object.freeze('+JSON.stringify(profile)+');'),
  'Laufzeitprofil stimmt nicht mit der Kanalkonfiguration überein.');
 const cache = channel === 'test' ? 'pftest' : 'projektfinanzen';
-const suffix = channel === 'test' ? ' TEST' : '';
 const worker = read('sw.js');
 const cacheKey = worker.match(/const CACHE='([^']+)';/)?.[1];
 assert.equal(cacheKey?.replace(/-r\d+$/, ''), cache + '-v' + version, 'CACHE: Version stimmt nicht mit release.js überein.');
@@ -27,7 +26,10 @@ assert(html.includes('Installierte Version: <strong data-app-version data-channe
  'Die installierte Versionsanzeige muss aus der Laufzeitkonfiguration stammen.');
 assert(html.includes('Kurzanleitung – Version <span data-app-version></span>'),
  'Die Kurzanleitung muss die Laufzeitversion verwenden.');
-assert(html.includes('<footer>Version <span data-app-version data-channel-suffix></span></footer>'), 'HTML: sichtbare Versionsnummer stimmt nicht überein.');
+const footer='<footer>Version <span data-app-version data-channel-suffix></span></footer>';
+assert(html.includes(footer),'HTML: Versionsfuß muss die Laufzeitversion verwenden.');
+assert(read('messages.json').includes('{%- capture label -%}'+footer+'{%- endcapture -%}'),
+ 'Pages und lokale Freigabeprüfung müssen denselben Versionsfuß erwarten.');
 function validateCatalog(path, name) {
  const catalog = parse(name);
  assert.equal(catalog.channel, name, path + ': falscher Kanal');
