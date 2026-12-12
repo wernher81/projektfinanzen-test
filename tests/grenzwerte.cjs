@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path');
 const {chromium,devices}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const {fixture,cases,rounding}=require('./grenzwerte-soll.json');
-const url=process.env.TEST_URL||'http://127.0.0.1:3807/after/';
+const url=process.env.TEST_URL||'http://127.0.0.1:3809/after/';
 const results=[];
 const id=(p,key)=>p.locator('#'+key);
 const nav=(p,key)=>p.locator('nav [data-page="'+key+'"]').click();

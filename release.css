@@ -639,7 +639,6 @@ dialog.pf-modal .pf-initial-focus:focus {outline:none;box-shadow:none}
 #new .booking-extras {margin-block:var(--pf-space-xs)}
 #new .booking-actions {margin-top:var(--pf-space-xs)}
 #bookings #entries .entry-line {
-  margin-block:0;
   padding-block:var(--pf-space-xs);
   border-block-end:1px solid var(--line);
 }
@@ -1208,3 +1207,103 @@ dialog.pf-receipt-preview.pf-modal {width:min(94vw,720px)!important}
 .pf-backup-row > p {margin:0;min-inline-size:0}
 #backupExternal {border-block-start:0}
 #settings #exchangePreview:empty {display:none}
+
+/* Screen geometry is a release contract in CSS pixels. */
+:root {
+  --pf-brand-title-gap:24px;
+  --pf-heading-content-gap:16px;
+  --pf-button-rule-gap:16px;
+  --pf-card-gap:8px;
+  --pf-action-gap:8px;
+  --pf-heading-row:max(44px,calc(58px * var(--font-scale,1)));
+  --pf-safe-top:env(safe-area-inset-top,0px);
+}
+html {
+  /* Keep the native status-bar background opaque. The diagonal starts below the reading zone. */
+  background:
+    linear-gradient(transparent,var(--bg)) center top calc(var(--pf-safe-top) + 175px)/100% 220px no-repeat,
+    linear-gradient(145deg,transparent 58%,var(--pattern) 58%,transparent 86%) center top calc(var(--pf-safe-top) + 175px)/100% 220px no-repeat,
+    var(--bg);
+}
+body {
+  padding-block-start:calc(var(--pf-safe-top) + 12px);
+}
+body > h1:has(.pf-brand-icon) {
+  margin-block:0;
+  min-block-size:32px;
+}
+body > h1:has(.pf-brand-icon),.pf-brand-lockup,.pf-screen-heading {
+  filter:none;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  text-shadow:none;
+  transform:none;
+}
+.pf-brand-lockup > svg {shape-rendering:geometricPrecision}
+body > #demoBanner:not([hidden]) {
+  position:static;
+  margin-block:0 var(--pf-action-gap);
+}
+:root[data-palette] body > :is(#overview,#new,#bookings,#settings,#reports,#messagesPage,#projectDetail):not([hidden]) {
+  padding-block-start:0;
+  margin-block-start:var(--pf-brand-title-gap);
+}
+:root[data-palette] .pf-screen-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:var(--pf-action-gap);
+  min-block-size:var(--pf-heading-row);
+  margin:0 0 var(--pf-heading-content-gap);
+  padding:0;
+  position:relative;
+  background:none;
+}
+:root[data-palette] .pf-screen-heading[data-actions] {
+  padding-block-end:var(--pf-button-rule-gap);
+  border-block-end:var(--pf-stroke) solid var(--line);
+}
+:root[data-palette] .pf-screen-heading > h2 {
+  margin:0;
+  padding:0;
+  border:0;
+  min-inline-size:0;
+  color:var(--ink);
+  font-size:var(--pf-heading-size);
+  line-height:1.25;
+  font-weight:700;
+}
+:root[data-palette] .pf-screen-heading > button {
+  flex:0 1 auto;
+  max-inline-size:55%;
+  min-block-size:var(--pf-control-height);
+  margin:0;
+  white-space:normal;
+}
+:root[data-palette] #moreHome .moreGroupControls {display:flex;gap:var(--pf-action-gap)}
+:root[data-palette] #moreHome .moreGroupControls button::before {
+  inset:4px 0;
+  border:1px solid var(--line);
+  border-radius:var(--pf-radius);
+}
+:root[data-palette] #moreHome .moreGroupControls button+button::before {
+  border-inline-start:1px solid var(--line);
+  border-radius:var(--pf-radius);
+}
+:root[data-palette] #dashboard > .tree-line,
+:root[data-palette] :is(#entries,#projectDetail,#reportDrillRows) .entry-line {
+  margin-block:0;
+}
+:root[data-palette] #dashboard > .tree-line+.tree-line,
+:root[data-palette] :is(#entries,#projectDetail,#reportDrillRows) .entry-line+.entry-line {
+  margin-block-start:var(--pf-card-gap);
+}
+:root[data-palette] #overview .budget-switch:has(> input) {align-items:center}
+:root[data-palette] .pf-screen-heading {box-sizing:content-box}
+:root[data-palette] :is(#overview,#new,#bookings,#moreHome) .pf-screen-heading > h2 {
+  flex:1 0 max-content;
+}
+:root[data-palette] .pf-screen-heading > button {
+  min-inline-size:0;
+  padding-inline:.25em;
+}

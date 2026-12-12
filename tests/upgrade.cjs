@@ -2,8 +2,8 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const {chromium,webkit,devices}=require('playwright');
 const engine=process.env.PF_ENGINE||'Chromium';
-const location=(process.env.PF_STAGE_ROOT||'/workspace/pf-089/serve')+'/transition-'+engine;
-const url=(process.env.PF_STAGE_URL||'http://127.0.0.1:3807')+'/transition-'+engine+'/';
+const location=(process.env.PF_STAGE_ROOT||'/workspace/pf-0810/serve')+'/transition-'+engine;
+const url=(process.env.PF_STAGE_URL||'http://127.0.0.1:3809')+'/transition-'+engine+'/';
 async function route(name){
  await fs.unlink(location).catch(()=>{});
  await fs.symlink(name,location);
@@ -17,7 +17,7 @@ async function route(name){
    await route('before');
    const p=await context.newPage();p.setDefaultTimeout(16000);
    await p.goto(url);await p.waitForFunction(()=>typeof s==='object'&&s&&!!navigator.serviceWorker.controller);
-   assert.equal(await p.evaluate(()=>APP_RELEASE.version),'0.8.8');
+   assert.equal(await p.evaluate(()=>APP_RELEASE.version),'0.8.9');
    await p.locator('#welcomeStart').click();
    await p.evaluate(async fault=>{
     backupSet({...backupSettings(),days:0,internalEnabled:false,internalProtection:true});
@@ -42,11 +42,11 @@ async function route(name){
    await p.evaluate(()=>window.dispatchEvent(new Event('online')));
    if(fault){
     await p.waitForFunction(()=>document.querySelector('#updateStatus').textContent.includes('Update angehalten'));
-    assert.equal(await p.evaluate(()=>APP_RELEASE.version),'0.8.8');
+    assert.equal(await p.evaluate(()=>APP_RELEASE.version),'0.8.9');
     assert.deepEqual(await p.evaluate(()=>readState()),previous);
     console.log('PASS',engine,'Quotenfehler verhindert Update und Finanzdaten bleiben identisch');
    }else{
-    await p.waitForFunction(()=>APP_RELEASE.version==='0.8.9'&&s?.entries.length===2);
+    await p.waitForFunction(()=>APP_RELEASE.version==='0.8.10'&&s?.entries.length===2);
     assert.deepEqual(await p.evaluate(()=>readState()),previous);
     const safety=await p.evaluate(async()=>{
      const point=(await readInternal(internalIndexKey)).find(record=>record.reason==='update');
@@ -60,7 +60,7 @@ async function route(name){
     });
     assert.equal(safety.reason,'update');assert.equal(safety.palette,'prism');
     assert.deepEqual(safety.data,previous.data);
-    assert.deepEqual(safety.caches.filter(key=>key.startsWith('pftest-v')),['pftest-v0.8.9']);
+    assert.deepEqual(safety.caches.filter(key=>key.startsWith('pftest-v')),['pftest-v0.8.10']);
     console.log('PASS',engine,'Automatisches Update, Schutzpunkt und vollständige Wiederherstellung');
    }
   }finally{await context.close();}

@@ -22,3 +22,9 @@ Mit Node und Playwright 1.57 ausführen. Chromium und WebKit über Playwright in
 Die bisherigen lokalen Prüfablagen von 0.6.68 bis 0.8.8 sind keine vollständige historische Fehlerdatenbank. Nutzerberichte ohne erhaltene Screenshots oder reproduzierbaren Datensatz können nicht verlässlich rekonstruiert werden. Die physischen iOS-PWA-Szenarien bedürfen der manuellen Abnahme.
 
 Zusätzlich prüfen G01–G07 in `grenzwerte.cjs` Rechnungen, Monats-/Jahresbudget, Serien, Splits und Tabellenextremwerte. SF01–SF03 in `schreibfehler.cjs` simulieren Quoten- und Transaktionsfehler. `render-regression.cjs` prüft das Verhalten bestehender Karten und Listen bei Buchungsänderungen.
+
+### Geometrie und Einstellungserhalt
+
+- GEO-01 (`header-geometry.cjs`) misst Logo, Titel, Aktionsmitten, Trennlinie, nachfolgenden Inhalt, Aktions- und Kartenabstände. `PF_BASELINE=1` protokolliert alte Stände. Mit `PF_NEGATIVE=gap`, `title` und `cards` muss der Lauf fehlschlagen. Die Mutationen gelten ausschließlich im isolierten Browser.
+- GEO-02 (`header-scroll.cjs`) misst zwei mobile Größen und dokumentiert Kopf und vollständig erreichbare Speichern-Aktion beim Scrollen. Chromium kann die Stand-alone-Medienabfrage emulieren. WebKit unter Linux prüft die emulierte Web-API `navigator.standalone`.
+- E/U-PREF (`display-settings.cjs)) prüft Systemwechsel und manuelle Wahl, Neustart sowie vollständige gespeicherte Einstellungen bei einem echten Workerwechsel aus 0.8.9. Der bekannte Versionskatalog darf wechseln, Lese-IDs müssen erhalten bleiben. `PF_MUTATE_PREFERENCE=1` muss die Gegenprobe abbrechen. `PF_SKIP_UPDATE=1` prüft ausschließlich den aktuell ausgelieferten Build. Der Offline-Neustart ist in dieser Umgebung mit Chromium automatisiert.

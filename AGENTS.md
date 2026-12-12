@@ -16,3 +16,6 @@
 14. Dokumentation und Versionsnachrichten pflegen.
 15. Personenbezogene Finanzdaten und Belege lokal halten.
 16. Automatisierte Prüfungen ausschließlich mit synthetischen Daten ausführen.
+
+17. Die gemeinsame Kopfkomponente `.pf-screen-heading` und die verbindlichen CSS-Abstände aus dem CI-Handbuch verwenden. Geometrie in Browsern messen und Negativproben mit absichtlich falschen Abständen ausführen.
+18. Gespeicherte Präferenzen beim Start und Update vollständig erhalten. Gültige Werte wie `false` und `0` sind von fehlenden Werten zu unterscheiden. Systemmodus, manuelle Wahl, Offline-Neustart und ein absichtlich veränderter Wert gehören zur Freigabeprüfung.

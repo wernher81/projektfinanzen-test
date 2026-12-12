@@ -68,3 +68,9 @@ Die Mehrfachauswahl zeigt Ausgaben, Erträge und Nettokosten centgenau. Aktionen
 ## Verbindliche Gestaltung und Freigabe ab 0.8.9
 
 TEST ist die führende Quellcodebasis. LIVE ist ein Veröffentlichungsziel. Zulässige Kanalunterschiede sind zentral dokumentiert. [CI-Handbuch](docs/CI-DESIGN-SYSTEM.md), [Entwicklungsregeln](AGENTS.md) und [Freigabecheckliste](docs/RELEASE-CHECKLIST.md) sind Teil jeder Änderung. Lokale Daten, Sicherungen und die Trennung von Demo, TEST und LIVE bleiben erhalten. Ein automatisierter Prüflauf ersetzt die ausdrückliche Freigabe des Auftraggebers für LIVE nicht.
+
+### Kopfbereich und Darstellung ab 0.8.10
+
+Die Hauptregister und Unterseiten nutzen die gemeinsame Kopfkomponente. Sie nutzt zentrale Maße in CSS-Pixeln: 24 vom Logo zum Hauptkopf, mindestens 16 vom Kopf zum Inhalt und von der Aktionsunterkante zur Trennlinie, 8 im Kartenstapel und mindestens 8 zwischen horizontal benachbarten Aktionen. Beim Scrollen bleibt der Inhalt außerhalb der Statusleiste und die Navigation darf keine letzte Aktion verdecken.
+
+Die Darstellung wird vor dem Seitenaufbau aus vorhandenen gültigen Einstellungen gelesen. System, Neon und Standard sind die Ausgangswerte für fehlende Einstellungen. Eine manuelle Hell- oder Dunkelwahl hat Vorrang. Ein Update erhält vorhandene Schlüssel einschließlich gültiger Null- und Falschwerte.

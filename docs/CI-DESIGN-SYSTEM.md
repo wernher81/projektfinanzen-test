@@ -26,3 +26,15 @@ Für Auswertungen sind Ausgaben und positive Nettokosten korallenrot, Erträge u
 | Kopf und Navigation | Festes Logo-Raster, gemeinsamer Überschriftenabstand; Safe Area plus Grundabstand. Natürlicher Scrollbereich oberhalb der Navigation. | Fixierte Überschriften über Filtern oder abgeschnittene letzte Aktionen. |
 
 Hell, Dunkel und System verwenden dieselben Layoutregeln. Profile schmaler und breiter Bildschirme werden in Hoch- und Querformat geprüft. Freigegebene Ausgangsbilder stehen in [references](references/README.md). Neue Vergleichsbilder gelten bis zur ausdrücklichen Freigabe als Prüfnachweise.
+
+## Verbindliche Layoutmaße ab 0.8.10
+
+| Messung (CSS-Pixel) | Soll |
+| --- | ---: |
+| Logo-Unterkante zum Hauptkopf | 24 |
+| Hauptkopf zum folgenden Inhalt | ≥16 |
+| Unterkante der Aktion zur Trennlinie | ≥16 |
+| Karten innerhalb eines Projekt- oder Buchungsstapels | 8 |
+| Horizontale Nachbaraktionen | ≥8 |
+
+Die Hauptregister nutzen `.pf-screen-heading`. Eine gemeinsame Mindesthöhe der Titelzeile hält Titel und Aktionen mittig, auch wenn „Projekt anlegen“ zweizeilig steht. Der diagonale Hintergrund liegt auf der Seitenfläche unterhalb der Lesezone und blendet zum einheitlichen Hintergrund aus. Das Logo bleibt ein SVG. Aktive Überschriften scrollen mit; die Safe Area bleibt undurchsichtig. Der Demohinweis steht vor dem Logo im normalen Seitenfluss. Die Klarheit auf der installierten iOS-PWA wird am Gerät abgenommen.
