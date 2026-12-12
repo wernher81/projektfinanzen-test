@@ -1,0 +1,220 @@
+{
+  "fixture": {
+    "version": 1,
+    "projects": [
+      {
+        "id": "root",
+        "name": "Grenzbudget",
+        "parent": null,
+        "budget": {
+          "mode": "auto",
+          "period": "month"
+        }
+      },
+      {
+        "id": "left",
+        "name": "Monat A",
+        "parent": "root",
+        "budget": {
+          "mode": "own",
+          "period": "month",
+          "cents": 9007199254740991,
+          "repeat": "year",
+          "month": "2026-01"
+        }
+      },
+      {
+        "id": "right",
+        "name": "Monat B",
+        "parent": "root",
+        "budget": {
+          "mode": "own",
+          "period": "month",
+          "cents": 9,
+          "repeat": "year",
+          "month": "2026-01"
+        }
+      },
+      {
+        "id": "expense",
+        "name": "Großausgaben",
+        "parent": null,
+        "budget": {
+          "mode": "own",
+          "period": "total",
+          "cents": 9007199254740991
+        }
+      }
+    ],
+    "entries": [
+      {
+        "id": "s1",
+        "desc": "Große Aufteilung",
+        "kind": "Ausgabe",
+        "project": "left",
+        "cents": 9007199254740991,
+        "splitId": "split",
+        "date": "2026-12-08",
+        "cat": "QA Grenze",
+        "receipts": []
+      },
+      {
+        "id": "s2",
+        "desc": "Große Aufteilung",
+        "kind": "Ausgabe",
+        "project": "right",
+        "cents": 2,
+        "splitId": "split",
+        "date": "2026-12-08",
+        "cat": "QA Grenze",
+        "receipts": []
+      },
+      {
+        "id": "in1",
+        "desc": "Hoher Ertrag",
+        "kind": "Ertrag",
+        "project": "left",
+        "cents": 9007199254740991,
+        "date": "2026-12-08",
+        "cat": "QA Grenze",
+        "receipts": []
+      },
+      {
+        "id": "in2",
+        "desc": "Ertragsdifferenz",
+        "kind": "Ertrag",
+        "project": "right",
+        "cents": 4,
+        "date": "2026-12-08",
+        "cat": "QA Grenze",
+        "receipts": []
+      },
+      {
+        "id": "out1",
+        "desc": "Budgetüberschreitung A",
+        "kind": "Ausgabe",
+        "project": "expense",
+        "cents": 9007199254740991,
+        "date": "2026-12-08",
+        "cat": "QA Grenze",
+        "receipts": []
+      },
+      {
+        "id": "out2",
+        "desc": "Budgetüberschreitung B",
+        "kind": "Ausgabe",
+        "project": "expense",
+        "cents": 2,
+        "date": "2026-12-08",
+        "cat": "QA Grenze",
+        "receipts": []
+      }
+    ],
+    "categories": [
+      {
+        "name": "QA Grenze",
+        "archived": false
+      }
+    ],
+    "series": []
+  },
+  "cases": {
+    "expenses": {
+      "cents": "18014398509481986",
+      "decimal": "180143985094819.86",
+      "local": "€ 180.143.985.094.819,86"
+    },
+    "income": {
+      "cents": "9007199254740995",
+      "decimal": "90071992547409.95",
+      "local": "€ 90.071.992.547.409,95"
+    },
+    "net": {
+      "cents": "9007199254740991",
+      "decimal": "90071992547409.91",
+      "local": "€ 90.071.992.547.409,91"
+    },
+    "split": {
+      "cents": "9007199254740993",
+      "decimal": "90071992547409.93",
+      "local": "€ 90.071.992.547.409,93"
+    },
+    "monthly": {
+      "cents": "9007199254741000",
+      "decimal": "90071992547410.00",
+      "local": "€ 90.071.992.547.410,00"
+    },
+    "annual": {
+      "cents": "108086391056892000",
+      "decimal": "1080863910568920.00",
+      "local": "€ 1.080.863.910.568.920,00"
+    },
+    "root_net": {
+      "cents": "-2",
+      "decimal": "-0.02",
+      "local": "-€ 0,02"
+    },
+    "root_rest": {
+      "cents": "9007199254741002",
+      "decimal": "90071992547410.02",
+      "local": "€ 90.071.992.547.410,02"
+    },
+    "expense_rest": {
+      "cents": "-2",
+      "decimal": "-0.02",
+      "local": "-€ 0,02"
+    },
+    "total_limit": {
+      "cents": "9007199254740991",
+      "decimal": "90071992547409.91",
+      "local": "€ 90.071.992.547.409,91"
+    },
+    "near_negative": {
+      "cents": "-1",
+      "decimal": "-0.01",
+      "local": "-€ 0,01"
+    },
+    "weekly_annual": {
+      "cents": "468374361246531532",
+      "decimal": "4683743612465315.32",
+      "local": "€ 4.683.743.612.465.315,32"
+    },
+    "monthly_annual": {
+      "cents": "108086391056891892",
+      "decimal": "1080863910568918.92",
+      "local": "€ 1.080.863.910.568.918,92"
+    }
+  },
+  "rounding": [
+    {
+      "n": "1",
+      "d": "2",
+      "want": "1"
+    },
+    {
+      "n": "-1",
+      "d": "2",
+      "want": "0"
+    },
+    {
+      "n": "-3",
+      "d": "2",
+      "want": "-1"
+    },
+    {
+      "n": "-5",
+      "d": "3",
+      "want": "-2"
+    },
+    {
+      "n": "5",
+      "d": "3",
+      "want": "2"
+    },
+    {
+      "n": "900719925474099200",
+      "d": "9007199254740991",
+      "want": "100"
+    }
+  ]
+}

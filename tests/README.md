@@ -20,3 +20,5 @@ Mit Node und Playwright 1.57 ausführen. Chromium und WebKit über Playwright in
 `PF_ENGINE=WebKit` wählt WebKit. `PF_PROFILES` und `PF_DIRECTIONS` erlauben getrennte Läufe der Layoutmatrix. `audit.cjs <blattname>` zeichnet synthetische Register und Dialogzustände auf. Die Aufnahmen niemals automatisch als freigegebene Referenz übernehmen.
 
 Die bisherigen lokalen Prüfablagen von 0.6.68 bis 0.8.8 sind keine vollständige historische Fehlerdatenbank. Nutzerberichte ohne erhaltene Screenshots oder reproduzierbaren Datensatz können nicht verlässlich rekonstruiert werden. Die physischen iOS-PWA-Szenarien bedürfen der manuellen Abnahme.
+
+Zusätzlich prüfen G01–G07 in `grenzwerte.cjs` Rechnungen, Monats-/Jahresbudget, Serien, Splits und Tabellenextremwerte. SF01–SF03 in `schreibfehler.cjs` simulieren Quoten- und Transaktionsfehler. `render-regression.cjs` prüft das Verhalten bestehender Karten und Listen bei Buchungsänderungen.
