@@ -71,6 +71,8 @@ TEST ist die führende Quellcodebasis. LIVE ist ein Veröffentlichungsziel. Zul�
 
 ### Kopfbereich und Darstellung ab 0.8.10
 
-Die Hauptregister und Unterseiten nutzen die gemeinsame Kopfkomponente. Sie nutzt zentrale Maße in CSS-Pixeln: 24 vom Logo zum Hauptkopf, mindestens 16 vom Kopf zum Inhalt und von der Aktionsunterkante zur Trennlinie, 8 im Kartenstapel und mindestens 8 zwischen horizontal benachbarten Aktionen. Beim Scrollen bleibt der Inhalt außerhalb der Statusleiste und die Navigation darf keine letzte Aktion verdecken.
+Die Hauptregister und Unterseiten nutzen die gemeinsame Kopfkomponente. Sie nutzt zentrale Maße in CSS-Pixeln: 12 vom Logo zum Hauptkopf, mindestens 16 vom Kopf zum Inhalt und von der Aktionsunterkante zur Trennlinie, 8 im Kartenstapel und mindestens 8 zwischen horizontal benachbarten Aktionen. Beim Scrollen bleibt der Inhalt außerhalb der Statusleiste und die Navigation darf keine letzte Aktion verdecken.
 
 Die Darstellung wird vor dem Seitenaufbau aus vorhandenen gültigen Einstellungen gelesen. System, Neon und Standard sind die Ausgangswerte für fehlende Einstellungen. Eine manuelle Hell- oder Dunkelwahl hat Vorrang. Ein Update erhält vorhandene Schlüssel einschließlich gültiger Null- und Falschwerte.
+
+Der Logo-Block nutzt den gemeinsamen zusätzlichen oberen Versatz von 12 CSS-Pixeln. Sein Platzbedarf im Fluss bleibt gleich. Gegen 0.8.10 werden Kopf, Titel, Aktionen und Folgeinhalt auf unveränderte Rechtecke geprüft.

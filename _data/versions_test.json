@@ -3,6 +3,14 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.8.11",
+      "version": "0.8.11",
+      "date": "2026-12-12",
+      "type": "Update",
+      "title": "Version 0.8.11 – Logo im Kopfbereich",
+      "text": "Der vollständige Logo-Block sitzt zwölf CSS-Pixel tiefer. Überschriften, Aktionen und Inhalte bleiben an ihrer bisherigen Position."
+    },
+    {
       "id": "test-0.8.10",
       "version": "0.8.10",
       "date": "2026-12-12",

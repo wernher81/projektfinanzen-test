@@ -9,6 +9,9 @@ assert(['test','live'].includes(channel)&&testCheckout&&liveCheckout&&/^[a-f0-9]
 const source=fileURLToPath(new URL('../',import.meta.url));
 const directory=resolve(channel==='test'?testCheckout:liveCheckout);
 const git=(...args)=>execFileSync('git',args,{cwd:directory,encoding:'utf8'}).trim();
+execFileSync(process.execPath,[join(source,'scripts/check-logo-evidence.mjs'),
+ testCheckout,process.env.PF_RELEASE_EVIDENCE||''],{stdio:'inherit'});
+
 const repo='https://github.com/wernher81/projektfinanzen'+(channel==='test'?'-test':'');
 assert([repo,repo+'.git'].includes(git('remote','get-url','--push','origin')),'Falsches Veröffentlichungsrepository.');
 assert.equal(git('status','--porcelain'),'','Der Veröffentlichungscheckout muss commit-treu sein.');

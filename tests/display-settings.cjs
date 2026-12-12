@@ -2,8 +2,8 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const {chromium,webkit,devices}=require('playwright');
 const engine=process.env.PF_ENGINE||'Chromium';
-const root=process.env.PF_STAGE_ROOT||'/workspace/pf-0810/serve';
-const testURL=process.env.TEST_URL||'http://127.0.0.1:3809/after/';
+const root=process.env.PF_STAGE_ROOT||'/workspace/pf-0811/serve';
+const testURL=process.env.TEST_URL||'http://127.0.0.1:3813/after/';
 const slot='preferences-'+engine+(process.env.PF_MUTATE_PREFERENCE==='1'?'-negative':'');
 const upgradeURL=new URL('/'+slot+'/',testURL).href;
 const route=root+'/'+slot;
@@ -60,7 +60,7 @@ async function pass(name,fn){await fn();results.push(name);console.log('PASS',na
    await setRoute('before');
    const p=await c.newPage();await p.goto(upgradeURL);
    await p.waitForFunction(()=>s&&navigator.serviceWorker.controller);
-   assert.equal(await p.evaluate(()=>APP_RELEASE.version),'0.8.9');
+   assert.equal(await p.evaluate(()=>APP_RELEASE.version),'0.8.10');
    await p.locator('#welcomeStart').click();
    await p.waitForFunction(()=>document.getElementById('messagesStatus').textContent!=='Nachrichten werden geladen …');
    await p.evaluate(async mode=>{
@@ -90,7 +90,7 @@ async function pass(name,fn){await fn();results.push(name);console.log('PASS',na
    const before=await read();
    await setRoute('after');
    await p.evaluate(()=>window.dispatchEvent(new Event('online')));
-   await p.waitForFunction(()=>typeof s!=='undefined'&&APP_RELEASE.version==='0.8.10'&&s?.entries.length===1,{},{timeout:22000});
+   await p.waitForFunction(()=>typeof s!=='undefined'&&APP_RELEASE.version==='0.8.11'&&s?.entries.length===1,{},{timeout:22000});
    await p.waitForFunction(()=>document.getElementById('messagesStatus').textContent!=='Nachrichten werden geladen …');
    if(process.env.PF_MUTATE_PREFERENCE==='1')await p.evaluate(()=>localStorage.setItem('pftest-show-budgets','true'));
    await pass('U-PREF-'+mode+' Vollständiger Einstellungs- und Datenvergleich',async()=>{

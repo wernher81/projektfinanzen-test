@@ -31,10 +31,12 @@ Hell, Dunkel und System verwenden dieselben Layoutregeln. Profile schmaler und b
 
 | Messung (CSS-Pixel) | Soll |
 | --- | ---: |
-| Logo-Unterkante zum Hauptkopf | 24 |
+| Logo-Unterkante zum Hauptkopf | 12 |
 | Hauptkopf zum folgenden Inhalt | ≥16 |
 | Unterkante der Aktion zur Trennlinie | ≥16 |
 | Karten innerhalb eines Projekt- oder Buchungsstapels | 8 |
 | Horizontale Nachbaraktionen | ≥8 |
 
 Die Hauptregister nutzen `.pf-screen-heading`. Eine gemeinsame Mindesthöhe der Titelzeile hält Titel und Aktionen mittig, auch wenn „Projekt anlegen“ zweizeilig steht. Der diagonale Hintergrund liegt auf der Seitenfläche unterhalb der Lesezone und blendet zum einheitlichen Hintergrund aus. Das Logo bleibt ein SVG. Aktive Überschriften scrollen mit; die Safe Area bleibt undurchsichtig. Der Demohinweis steht vor dem Logo im normalen Seitenfluss. Die Klarheit auf der installierten iOS-PWA wird am Gerät abgenommen.
+
+Der Logo-Block nutzt den gemeinsamen zusätzlichen oberen Versatz von 12 CSS-Pixeln. Sein Platzbedarf im Fluss bleibt gleich. Gegen 0.8.10 werden Kopf, Titel, Aktionen und Folgeinhalt auf unveränderte Rechtecke geprüft.

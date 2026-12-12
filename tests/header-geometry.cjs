@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs/promises');
 const {chromium,webkit,devices}=require('playwright');
 const engine=process.env.PF_ENGINE||'Chromium';
-const url=process.env.TEST_URL||'http://127.0.0.1:3809/after/';
+const url=process.env.TEST_URL||'http://127.0.0.1:3813/after/';
 const profiles={
  '320×568':[320,568],'375×667':[375,667],'390×844':[390,844],'430×932':[430,932],Tablet:[768,1024],Desktop:[1440,900]
 };
@@ -79,7 +79,7 @@ const baseline=process.env.PF_BASELINE==='1';
      const near=(a,b)=>Math.abs(a-b)<=1;
      assert(main.every(m=>near(m.logoTop,main[0].logoTop)&&near(m.titleTop,main[0].titleTop)),key+' Titel/Logo '+JSON.stringify(main));
      for(const m of main){
-      assert(near(m.logoGap,24),key+' '+m.id+' Logoabstand '+m.logoGap);
+      assert(near(m.logoGap,12),key+' '+m.id+' Logoabstand '+m.logoGap);
       assert(m.contentGap>=16,key+' '+m.id+' Inhaltsabstand '+m.contentGap);
       assert(m.ruleGap===null||m.ruleGap>=16,key+' '+m.id+' Trennlinienabstand '+m.ruleGap);
       assert(m.centerDeltas.every(delta=>delta<=1),key+' '+m.id+' Zentrierung '+m.centerDeltas);

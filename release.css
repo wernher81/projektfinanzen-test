@@ -1210,7 +1210,8 @@ dialog.pf-receipt-preview.pf-modal {width:min(94vw,720px)!important}
 
 /* Screen geometry is a release contract in CSS pixels. */
 :root {
-  --pf-brand-title-gap:24px;
+  --pf-brand-title-gap:12px;
+  --pf-brand-offset:12px;
   --pf-heading-content-gap:16px;
   --pf-button-rule-gap:16px;
   --pf-card-gap:8px;
@@ -1231,6 +1232,8 @@ body {
 body > h1:has(.pf-brand-icon) {
   margin-block:0;
   min-block-size:32px;
+  position:relative;
+  inset-block-start:var(--pf-brand-offset);
 }
 body > h1:has(.pf-brand-icon),.pf-brand-lockup,.pf-screen-heading {
   filter:none;
@@ -1246,7 +1249,7 @@ body > #demoBanner:not([hidden]) {
 }
 :root[data-palette] body > :is(#overview,#new,#bookings,#settings,#reports,#messagesPage,#projectDetail):not([hidden]) {
   padding-block-start:0;
-  margin-block-start:var(--pf-brand-title-gap);
+  margin-block-start:calc(var(--pf-brand-title-gap) + var(--pf-brand-offset));
 }
 :root[data-palette] .pf-screen-heading {
   display:flex;

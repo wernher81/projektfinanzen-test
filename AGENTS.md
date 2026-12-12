@@ -19,3 +19,4 @@
 
 17. Die gemeinsame Kopfkomponente `.pf-screen-heading` und die verbindlichen CSS-Abstände aus dem CI-Handbuch verwenden. Geometrie in Browsern messen und Negativproben mit absichtlich falschen Abständen ausführen.
 18. Gespeicherte Präferenzen beim Start und Update vollständig erhalten. Gültige Werte wie `false` und `0` sind von fehlenden Werten zu unterscheiden. Systemmodus, manuelle Wahl, Offline-Neustart und ein absichtlich veränderter Wert gehören zur Freigabeprüfung.
+19. Der Abstand vom Logo zum Hauptkopf beträgt 12 CSS-Pixel. Die Freigabe erfordert einen geometrischen Vergleich gegen die Referenz und unabhängige Gegenproben. Einen nicht bestandenen Abnahmepunkt vor dem Upload klären.

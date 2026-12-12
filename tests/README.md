@@ -28,3 +28,9 @@ Zusätzlich prüfen G01–G07 in `grenzwerte.cjs` Rechnungen, Monats-/Jahresbudg
 - GEO-01 (`header-geometry.cjs`) misst Logo, Titel, Aktionsmitten, Trennlinie, nachfolgenden Inhalt, Aktions- und Kartenabstände. `PF_BASELINE=1` protokolliert alte Stände. Mit `PF_NEGATIVE=gap`, `title` und `cards` muss der Lauf fehlschlagen. Die Mutationen gelten ausschließlich im isolierten Browser.
 - GEO-02 (`header-scroll.cjs`) misst zwei mobile Größen und dokumentiert Kopf und vollständig erreichbare Speichern-Aktion beim Scrollen. Chromium kann die Stand-alone-Medienabfrage emulieren. WebKit unter Linux prüft die emulierte Web-API `navigator.standalone`.
 - E/U-PREF (`display-settings.cjs)) prüft Systemwechsel und manuelle Wahl, Neustart sowie vollständige gespeicherte Einstellungen bei einem echten Workerwechsel aus 0.8.9. Der bekannte Versionskatalog darf wechseln, Lese-IDs müssen erhalten bleiben. `PF_MUTATE_PREFERENCE=1` muss die Gegenprobe abbrechen. `PF_SKIP_UPDATE=1` prüft ausschließlich den aktuell ausgelieferten Build. Der Offline-Neustart ist in dieser Umgebung mit Chromium automatisiert.
+
+### Logo-Versatz und Freigabesperre
+
+LOGO-01 (`logo-position.cjs`) vergleicht den gerenderten Stand 0.8.10 in `before` und den Kandidaten in `after`. `PF_STAGE_URL` bezeichnet den Prüfserver. `PF_SHOTS` aktiviert Aufnahmen. `PF_NEGATIVE` akzeptiert `old`, `one`, `title`, `height` und `content`. Jede dieser Varianten muss am zugehörigen Sollwert scheitern. Die Einstellungsgegenprobe bleibt `PF_MUTATE_PREFERENCE=1` in `display-settings.cjs`.
+
+Das Veröffentlichungsskript verlangt `PF_RELEASE_EVIDENCE` mit den lokalen QA-Protokollen und dem unabhängigen Prüfbericht samt `review/freigabe.json`. Fehlende Bestätigung, offene Befunde oder abweichende CSS-Prüfsumme sperren den Upload. Für nachfolgende Versionen Referenz, Prüfprotokolle und Freigabeprüfung gemeinsam pflegen.

@@ -37,9 +37,11 @@ Ein Haken setzt einen nachvollziehbaren Prüfnachweis voraus. Offene und nicht d
 
 ## Geometrie und Präferenzen
 
-- [ ] Logo 24 px vor dem Hauptkopf, Mindestabstände 16 px und 8 px sowie Kartenabstände 8 px mit realen Rechtecken gemessen.
+- [ ] Logo 12 px vor dem Hauptkopf, Mindestabstände 16 px und 8 px sowie Kartenabstände 8 px mit realen Rechtecken gemessen.
 - [ ] Titel-, Aktions- und Logo-Positionen in allen vier Registern, bei Scrollen und großer Schrift geprüft.
 - [ ] Drei absichtliche Geometrieabweichungen werden erkannt. Regulärer Lauf bleibt erfolgreich.
 - [ ] Systemmodus in Hell und Dunkel, Systemwechsel, manuelle Wahl und Neustart geprüft.
 - [ ] Update-Snapshot für Hell, Dunkel und System verglichen. Eine absichtlich geänderte gespeicherte Präferenz wird erkannt.
 - [ ] Offene iOS-Abnahme erst nach Prüfung der installierten App am Gerät abschließen.
+
+Der Logo-Block nutzt den gemeinsamen zusätzlichen oberen Versatz von 12 CSS-Pixeln. Sein Platzbedarf im Fluss bleibt gleich. Gegen 0.8.10 werden Kopf, Titel, Aktionen und Folgeinhalt auf unveränderte Rechtecke geprüft.
