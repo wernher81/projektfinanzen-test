@@ -95,6 +95,7 @@ async function compare(p, prev, count = 0) {
  return after;
 }
 async function enter(p, scope, scenario = 'test', overrides = {}) {
+ const {legacyCacheLost,...serverOptions}=overrides;
  const old = scenario==='test'?'0.8.11':'0.8.5';
  const start = scopeURL(scope);
  await set(scope,legacy(scenario));
@@ -103,7 +104,13 @@ async function enter(p, scope, scenario = 'test', overrides = {}) {
  await seed(p);
  const original=await read(p);
  assert(original.state.data?.entries.some(entry=>entry.id==='e'),'Ausgangsbestand im Altprogramm fehlt.');
- await set(scope,chosen(scenario),overrides);
+ if(legacyCacheLost)await p.evaluate(async()=>{
+  const cache=await caches.open(RELEASE_PROFILE.cache+APP_RELEASE.version);
+  const url=new URL('release.js',location.href);
+  await cache.delete(url);
+  if(await cache.match(url))throw Error('Der simulierte Verlust der alten Versionsdatei ist nicht wirksam.');
+ });
+ await set(scope,chosen(scenario),serverOptions);
  await p.goto(start+'aktualisieren.html');
  await p.locator('#transitionStart').click({timeout:45_000});
  await expectVersion(p,old);
@@ -205,6 +212,15 @@ async function newPage(suffix, fn) {
   await compare(p,snapshot,1);
   const manifest=await p.locator('link[rel=manifest]').getAttribute('href');
   assert.equal(new URL(manifest,p.url()).href,scopeURL(scope)+'manifest.json');
+ }));
+ await test('UP24 Bekannter Altworker bei fehlendem Cache-Nachweis hält den Altstand',()=>newPage('lostlegacycache',async(p,ctx,scope)=>{
+  await enter(p,scope,'test',{legacyCacheLost:true});
+  const original=await read(p);
+  await check(p);
+  await p.locator('#updateLater').click();
+  await p.goto(scopeURL(scope));
+  await expectVersion(p,'0.8.11');
+  await compare(p,original);
  }));
  await test('UP08–UP10 Download fehlt, verändert und offline; Bestand bleibt gepinnt',()=>newPage('download',async(p,ctx,scope)=>{
   const stopped='pf-artifacts/'+first.id+'/state.js.pfdata';
