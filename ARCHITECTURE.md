@@ -58,7 +58,7 @@ Ein neuer Infrastruktur-Worker darf bei fehlendem Journal keinen Standardstand s
 
 ## Migration, Rollback und Freigabe
 
-Der getestete Ablauf führt Schema 2 nach Schema 2 fort. Ein vorhandener Schema-1-Stand bleibt unverändert. Eine aktivierbare Schema-1-Übernahme fehlt. Für diesen Altstand ist ein separater Ablauf nötig, der den Bestand schreibgeschützt liest, eine vollständige externe Datei erzeugt, die erneut ausgewählte Datei und den Rücksicherungsweg prüft und vor dem ersten Datenbankschreibzugriff die Zustimmung zum konkreten Migrationsziel speichert. Danach muss die Migration transaktional und mit einer unabhängigen Integritätsprüfung durchgeführt werden. Der Schreibschutz bleibt bis zur erfolgreichen Prüfung bestehen.
+Ein normaler App-Versionswechsel führt Schema 2 ohne Datenbankänderung fort. Ein Schema-1-Altbestand nutzt zuvor den eigenen, unten beschriebenen Übernahmeweg. Die Brücke prüft die extern gespeicherte Datei und das vollständige Rückspielen in einen separaten lokalen Store. Die eigentliche Versionchange-Transaktion bleibt bis zur Zustimmung gesperrt.
 
 Der Rücksprung zur vorherigen Programmfassung ist nur bei erwiesener Schemakompatibilität und ausdrücklicher Entscheidung zulässig. Keine ältere Sicherung automatisch in den Finanzbestand zurückschreiben. Dadurch bleiben nach einem Update erfasste Buchungen und Belege erhalten. Eine automatische Neuzuordnung bei verlorenem Journal wäre unbegründet. Der sichere Wiederanlauf muss in diesem Fall getrennt vom Notfallexport entwickelt und getestet werden.
 

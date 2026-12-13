@@ -27,3 +27,5 @@
 22. Service-Worker-Lebenszyklus und Freigabe des App-Inhalts unabhängig behandeln. Versionspakete mit fehlerhaften oder fehlenden Dateien sperren. Im Fehlerfall ausschließlich den bereits freigegebenen Fingerabdruck reparieren.
 23. Den einmaligen Übergang und zwei weitere Versionswechsel mit synthetischen Buchungen, Belegen und Einstellungen getrennt nachweisen. Eine nicht reversibel belegte Migration setzt vorab eine verifizierte externe Sicherung voraus.
 24. Historische App-Identität, Datenspeicher und CI-Master je Kanal beibehalten. Das Update-Labor und seine Folgeversionen dürfen ausschließlich lokal betrieben werden.
+25. Beim Excel-Import XML-Namensräume über ihre URI und Paketbeziehungen über interne Ziele auflösen. Beispieldateien und Belege in Tests bleiben synthetisch. Finanzdaten werden erst durch die bestätigte Importtransaktion geschrieben.
+26. Schema-1-Übernahme nur nach Rücklesen eines vollständigen externen Archivs und Prüfung des isoliert wiederhergestellten Bestands. Ausfall und Blockierung einer Übernahme müssen die ursprünglichen Schlüssel und den ursprünglichen Inhalt erhalten.
