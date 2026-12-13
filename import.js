@@ -163,7 +163,7 @@ const importFields=[
  ['company','Geschäft / Firma',['geschäft firma','firma','geschäft','company','anbieter','betreiber']]
 ];
 const expenseHeaders=new Set(['zahlbetrag','preis','kosten','ladekosten','gesamtpreis','belastung','kosten gesamt','gesamtpreis inkl mwst']);
-let importSheets=[],importExcel=false,importPlan=null,importBusy=false;
+let importSheets=[],importExcel=false,importPlan=null,importBusy=false,importLoad=0;
 const importHeader=value=>String(value).normalize('NFKC').toLowerCase().replace(/€|\beur\b/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const currentSheet=()=>importSheets[Number($('importSheetSelect')?.value)];
 const rowNumber=(sheet,index)=>sheet.rowNumbers?.[index] ?? index+1;
@@ -320,13 +320,17 @@ $('importcsv').onchange=async()=>{
  if (importBusy) return;
  const file=$('importcsv').files[0];
  if (!file||!s) return;
+ const load=++importLoad;
  try {
   if (file.size>15000000) throw Error('Maximal 15 MB');
-  importExcel=/\.xlsx$/i.test(file.name);
-  importSheets=importExcel?await readXlsx(await file.arrayBuffer()):[{name:'CSV',rows:readCSV(await file.text())}];
-  if (!importSheets.length) throw Error('Keine importierbaren Tabellenblätter');
-  const demoMarked=importSheets.some(sheet=>sheet.rows.some(row=>row[0]===demoTableMarker||row[0]?.startsWith(demoTableMarker+' · ')));
+  const excel=/\.xlsx$/i.test(file.name);
+  const sheets=excel?await readXlsx(await file.arrayBuffer()):[{name:'CSV',rows:readCSV(await file.text())}];
+  if(load!==importLoad||importBusy||!s)return;
+  if (!sheets.length) throw Error('Keine importierbaren Tabellenblätter');
+  const demoMarked=sheets.some(sheet=>sheet.rows.some(row=>row[0]===demoTableMarker||row[0]?.startsWith(demoTableMarker+' · ')));
   assertDataContext(demoMarked);
+  importExcel=excel;
+  importSheets=sheets;
   for (const sheet of importSheets) {
    if (importExcel&&demoMarked) {
     const header=sheet.rows.find(row=>row[0]==='DEMO Datum');
@@ -349,8 +353,8 @@ $('importcsv').onchange=async()=>{
   $('importDuplicates').checked=true;
   updateImportSheet();
   openDialog($('importDialog'));
- } catch (error) {pfAlert('Import nicht möglich: '+error.message)}
- finally {$('importcsv').value=''}
+ } catch (error) {if(load===importLoad)pfAlert('Import nicht möglich: '+error.message)}
+ finally {if(load===importLoad)$('importcsv').value=''}
 };
 
 $('importHeaderRow').onchange=()=>{
