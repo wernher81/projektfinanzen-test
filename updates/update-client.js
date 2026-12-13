@@ -131,7 +131,7 @@ async function pfCreateUpdateBackup() {
  const key = RELEASE_PROFILE.autoUpdate;
  const saved = localStorage.getItem(key) ?? (RELEASE_PROFILE.legacyAutoUpdate && localStorage.getItem(RELEASE_PROFILE.legacyAutoUpdate));
  auto.checked = saved !== 'off';
- let checking = false, applying = false, candidate = null, deferred = null;
+ let checking = false, manuallyRequested = false, applying = false, candidate = null, deferred = null;
  const blocked = () => !s || document.body.hasAttribute('data-storage-pending') || hasBookingDraft() ||
   document.querySelector('dialog[open]') || [...document.querySelectorAll('input[type=file]')].some(input => input.files?.length);
  function paint() {
@@ -141,22 +141,26 @@ async function pfCreateUpdateBackup() {
   $('updateNotes').textContent = candidate?.notes || '';
  }
  async function check(manual = false) {
-  if (checking || applying || !navigator.onLine || (!manual && !auto.checked)) return;
+  if (applying || !navigator.onLine || (!manual && !auto.checked)) return;
+  if (manual) {
+   manuallyRequested = true;
+   status.textContent = '';
+  }
+  if (checking) return;
   checking = true;
   accept.disabled = true;
-  if (manual) status.textContent = '';
   try {
    const {available} = await pfUpdateRequest('PF_CHECK');
-   candidate = available && (manual || available.id !== deferred) ? available : null;
+   candidate = available && (manuallyRequested || available.id !== deferred) ? available : null;
    $('availableVersion').textContent = (available?.version || APP_RELEASE.version) + RELEASE_PROFILE.suffix;
    $('lastUpdateCheck').textContent = 'Zuletzt geprüft: ' + new Date().toLocaleString('de-AT');
    const note = $('moreUpdateNote');
    if (note) note.textContent = available ? 'Version ' + available.version + ' verfügbar' : '';
-   if (manual && !available) status.textContent = 'Keine weitere Version gefunden.';
+   if (manuallyRequested && !available) status.textContent = 'Keine weitere Version gefunden.';
    paint();
   } catch (error) {
-   if (manual) status.textContent = error.message;
-  } finally { checking = false; accept.disabled = applying; }
+   if (manuallyRequested) status.textContent = error.message;
+  } finally { checking = false; manuallyRequested = false; accept.disabled = applying; }
  }
  function resume() {
   pfWritesFrozen = false;
