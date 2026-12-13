@@ -34,3 +34,10 @@ Zusätzlich prüfen G01–G07 in `grenzwerte.cjs` Rechnungen, Monats-/Jahresbudg
 LOGO-01 (`logo-position.cjs`) vergleicht den gerenderten Stand 0.8.10 in `before` und den Kandidaten in `after`. `PF_STAGE_URL` bezeichnet den Prüfserver. `PF_SHOTS` aktiviert Aufnahmen. `PF_NEGATIVE` akzeptiert `old`, `one`, `title`, `height` und `content`. Jede dieser Varianten muss am zugehörigen Sollwert scheitern. Die Einstellungsgegenprobe bleibt `PF_MUTATE_PREFERENCE=1` in `display-settings.cjs`.
 
 Das Veröffentlichungsskript verlangt `PF_RELEASE_EVIDENCE` mit den lokalen QA-Protokollen und dem unabhängigen Prüfbericht samt `review/freigabe.json`. Fehlende Bestätigung, offene Befunde oder abweichende CSS-Prüfsumme sperren den Upload. Für nachfolgende Versionen Referenz, Prüfprotokolle und Freigabeprüfung gemeinsam pflegen.
+
+## 0.8.12 (lokaler Entwurf)
+
+- ACT-01 misst Akzent/Neutral/Korallenrot, Aktionsreihenfolge, Schrift, Touchgröße und Abstand in tatsächlichen Formularen. `PF_NEGATIVE=border` und `PF_NEGATIVE=order` injizieren Abweichungen ausschließlich im temporären Browserprofil.
+- CI-06 prüft referenzierte Icon-Dateien beider Varianten, den Rahmenpixel am oberen geraden Rahmenstück, das TEST-Band und die PWA-Identität. Bei einem Buildpaar beide Buildverzeichnisse an `python tests/icons.py` übergeben.
+- LOGO-01 vergleicht 0.8.11/0.8.12 pixelgenau in CSS-Koordinaten. `PF_NEGATIVE=old|one|title` prüft die zugehörigen Gegenproben. Das responsive Formular wird separat anhand seiner Höhe dokumentiert.
+- B-SW-01 bis B-SW-04 stehen im unabhängigen Prüfpaket. Sie belegen den Legacy-Fehler, einen isolierten Prototyp und die Installationssperre des Entwurfs. Die vollständige Aktualisierung mit Zustimmung bleibt offen. Historische Prüfungsskripte zum automatisch erlaubten Wechsel sind historische Nachweise.

@@ -9,7 +9,7 @@ const shot=name=>p.screenshot({path:path.join(shots,name+'.png'),animations:'dis
 const state=()=>p.evaluate(()=>structuredClone(s));
 const check=async(fn,timeout=5500)=>{let last;const end=Date.now()+timeout;do{try{return await fn()}catch(e){last=e;await new Promise(r=>setTimeout(r,90))}}while(Date.now()<end);throw last};
 const contains=(l,q)=>check(async()=>assert.match(await l.innerText(),q));
-const confirm=()=>modal().locator('.pf-dialog-actions button').first().click();
+const confirm=()=>modal().locator('.pf-dialog-actions button:not(.pf-cancel)').first().click();
 const close=()=>p.keyboard.press('Escape');
 const download=async(id,fn)=>{const wait=p.waitForEvent('download');wait.catch(()=>{});await click(id);if(fn)await fn();return fs.readFile(await (await wait).path())};
 const test=async(id,fn)=>{try{const detail=await fn();results.push({id,status:'bestanden',detail});console.log('PASS',id,detail||'')}catch(e){results.push({id,status:'fehlgeschlagen',detail:e.message});console.log('FAIL',id,e.message);await shot('fehler-'+id).catch(()=>{})}};

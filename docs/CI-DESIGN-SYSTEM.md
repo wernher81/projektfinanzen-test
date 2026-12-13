@@ -4,7 +4,7 @@ Der gemeinsame Quellcode in TEST definiert das Erscheinungsbild für beide Kanä
 
 ## Logo und App-Icons
 
-Die Wortmarke ist weiß, Symbol und „Finanzen“ sind neongrün (#92f51a). Das Vektorsymbol wird in ganzzahliger Größe gerendert. Im Hellmodus steht die gesamte Wortmarke auf einer zusammenhängenden Kontrastfläche (#202039). Keine palettenabhängigen Logo-Farben oder Zoom-Transformationen. Die referenzierten icon5-Dateien verwenden den Neonrahmen; der TEST-Kanal trägt das gelbe Band (#ffda00). Ältere PNGs sind unreferenzierte historische Dateien. Die Installation verwendet „ProjektFinanzen“ als Kurznamen. Der Apple-Touch-Verweis, das Manifest und der Cache zeigen auf die aktuellen Dateien.
+Die Wortmarke ist weiß, Symbol und „Finanzen“ sind neongrün (#92f51a). Das Vektorsymbol wird in ganzzahliger Größe gerendert. Im Hellmodus steht die gesamte Wortmarke auf einer zusammenhängenden Kontrastfläche (#202039). Keine palettenabhängigen Logo-Farben oder Zoom-Transformationen. Die referenzierten icon5-Dateien verwenden den Neonrahmen; der TEST-Kanal trägt das gelbe Band (#ffda00). Ältere PNGs sind unreferenzierte historische Dateien. Die Installation verwendet „PF TEST“ in TEST und „ProjektFinanzen“ in LIVE als Kurznamen. Manifest-ID, Startpfad und Scope bleiben erhalten. Die Icon-URLs sind versioniert. Der Apple-Touch-Verweis, das Manifest und der Cache zeigen auf die aktuellen Dateien.
 
 ## Farben
 
@@ -18,11 +18,11 @@ Für Auswertungen sind Ausgaben und positive Nettokosten korallenrot, Erträge u
 | --- | --- | --- |
 | Typografie | Systemschrift. Standard, Groß und Sehr groß verwenden das vorhandene Skalensystem. Titelfont über `--pf-heading-size`. | Schrift bei Platzmangel eigenmächtig verkleinern. |
 | Abstände | Komponentenabstände über `--pf-space-xs`, `--pf-space-sm`, `--pf-space-md`; Titelabstand über `--pf-heading-gap`. | Zufällige Leerflächen oder direkt aneinanderstoßende Aktionen. |
-| Schaltflächen | Transparente Standardaktion mit Akzentfarbenrahmen; mindestens 44 CSS-Pixel hohe Haupt- und Touch-Aktionen. Wortweise Umbrüche, bei Bedarf weniger Spalten. | Deckende schwarze Füllungen und getrennte Wörter. |
+| Schaltflächen | Primär transparent mit Akzentfarbenrahmen und Akzenttext. Abbrechen und Später neutral und ohne Rahmen. Löschen korallenrot. Mindestens 44 CSS-Pixel Höhe. Ganze Wörter und responsiver Umbruch der Gruppe. | Deckende schwarze Füllungen und getrennte Wörter. |
 | Symbole | Linien-Symbole mit `--pf-symbol-size` und `--pf-symbol-stroke`; sichtbarer Tastaturfokus. | Schwarze Füllung oder unsichtbarer Fokus. |
 | Eingaben und Filter | Gemeinsame Radien, gleichmäßige Höhe, erreichbare Auswahlpfeile, beschriftete Checkboxen. | Abgeschnittene Kombifelder oder automatisches Öffnen von Auswahllisten. |
 | Karten und Listen | Projektfarben bleiben erhalten, Listen verwenden dezente Trennlinien. Budget steht innerhalb der Projektkarte hinter einer Trennlinie mit schmalem Balken. | Zusätzliche dunkle Budgetkarte oder individuelle Rahmen um Auswertungszeilen. |
-| Dialoge | Gemeinsame Breite, Innenabstände und Scrollgrenze. Aktionslisten mit Linien-Symbol, X rechts und Löschen am Ende. Eingaben mit Speichern und Abbrechen. | X, das Eingaben unbemerkt verwirft, mehrfach verschachtelte Vorschaudialoge. |
+| Dialoge | Gemeinsame Breite, Innenabstände und Scrollgrenze. Aktionslisten mit Linien-Symbol, X rechts und Löschen am Ende. Eingabedialoge ordnen die Nebenaktion links und die Hauptaktion rechts an. Beide sind vertikal zentriert und mindestens 8 CSS-Pixel voneinander entfernt. Bei Platzmangel in derselben Reihenfolge umbrechen. | X, das Eingaben unbemerkt verwirft, mehrfach verschachtelte Vorschaudialoge. |
 | Kopf und Navigation | Festes Logo-Raster, gemeinsamer Überschriftenabstand; Safe Area plus Grundabstand. Natürlicher Scrollbereich oberhalb der Navigation. | Fixierte Überschriften über Filtern oder abgeschnittene letzte Aktionen. |
 
 Hell, Dunkel und System verwenden dieselben Layoutregeln. Profile schmaler und breiter Bildschirme werden in Hoch- und Querformat geprüft. Freigegebene Ausgangsbilder stehen in [references](references/README.md). Neue Vergleichsbilder gelten bis zur ausdrücklichen Freigabe als Prüfnachweise.
@@ -31,7 +31,7 @@ Hell, Dunkel und System verwenden dieselben Layoutregeln. Profile schmaler und b
 
 | Messung (CSS-Pixel) | Soll |
 | --- | ---: |
-| Logo-Unterkante zum Hauptkopf | 12 |
+| Logo-Unterkante zum Hauptkopf | 6 |
 | Hauptkopf zum folgenden Inhalt | ≥16 |
 | Unterkante der Aktion zur Trennlinie | ≥16 |
 | Karten innerhalb eines Projekt- oder Buchungsstapels | 8 |
@@ -39,4 +39,4 @@ Hell, Dunkel und System verwenden dieselben Layoutregeln. Profile schmaler und b
 
 Die Hauptregister nutzen `.pf-screen-heading`. Eine gemeinsame Mindesthöhe der Titelzeile hält Titel und Aktionen mittig, auch wenn „Projekt anlegen“ zweizeilig steht. Der diagonale Hintergrund liegt auf der Seitenfläche unterhalb der Lesezone und blendet zum einheitlichen Hintergrund aus. Das Logo bleibt ein SVG. Aktive Überschriften scrollen mit; die Safe Area bleibt undurchsichtig. Der Demohinweis steht vor dem Logo im normalen Seitenfluss. Die Klarheit auf der installierten iOS-PWA wird am Gerät abgenommen.
 
-Der Logo-Block nutzt den gemeinsamen zusätzlichen oberen Versatz von 12 CSS-Pixeln. Sein Platzbedarf im Fluss bleibt gleich. Gegen 0.8.10 werden Kopf, Titel, Aktionen und Folgeinhalt auf unveränderte Rechtecke geprüft.
+Der Logo-Block nutzt den gemeinsamen zusätzlichen oberen Versatz von 18 CSS-Pixeln. Sein Platzbedarf im Fluss bleibt gleich. Gegen 0.8.11 werden Kopf, Titel, Aktionen und Folgeinhalt auf unveränderte Rechtecke geprüft.

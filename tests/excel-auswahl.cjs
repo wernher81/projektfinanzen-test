@@ -3,7 +3,7 @@ const fs=require('node:fs/promises');
 const {execFileSync}=require('node:child_process');
 const {chromium,webkit,devices}=require('playwright');
 const engine=process.env.PF_ENGINE||'Chromium',url=process.env.TEST_URL||'http://127.0.0.1:3813/after/';
-const expected=process.env.PF_VERSION||'0.8.11';
+const expected=process.env.PF_VERSION||'0.8.12';
 (async()=>{
  const browser=engine==='WebKit'?await webkit.launch({executablePath:process.env.WEBKIT_WRAPPER}):await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||'/usr/bin/chromium',args:['--no-sandbox','--ignore-certificate-errors']});
  try{

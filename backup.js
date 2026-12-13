@@ -94,23 +94,7 @@ async function backupStartup(){
  const b=backupSettings(),days=b.days??7;
  if(Date.now()<(b.remindAfter||0))return;
  if(days>0&&(!b.confirmed||Date.now()-Date.parse(b.confirmed)>=days*86400000)&&!await backupCurrent()){
-  const d=document.createElement('dialog');d.className='pf-dialog';const actions=document.createElement('div');actions.className='pf-dialog-actions';let proceed=false;const add=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;actions.append(b)};add('Backup erstellen',()=>{proceed=true;d.close()});add('Ohne Sicherung fortfahren',()=>d.close());actions.lastElementChild.className='secondary pf-cancel';d.append(el('h2','Datensicherung empfohlen'),el('p','Eine externe Datensicherung ist fällig.'),actions);d.addEventListener('close',()=>{d.remove();backupSet({...backupSettings(),remindAfter:Date.now()+86400000});if(proceed)backupOpen()},{once:true});document.body.append(d);openDialog(d);
+  const d=document.createElement('dialog');d.className='pf-dialog';const actions=document.createElement('div');actions.className='pf-dialog-actions';let proceed=false;const add=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;actions.append(b)};add('Ohne Sicherung fortfahren',()=>d.close());actions.lastElementChild.className='pf-cancel';add('Backup erstellen',()=>{proceed=true;d.close()});d.append(el('h2','Datensicherung empfohlen'),el('p','Eine externe Datensicherung ist fällig.'),actions);d.addEventListener('close',()=>{d.remove();backupSet({...backupSettings(),remindAfter:Date.now()+86400000});if(proceed)backupOpen()},{once:true});document.body.append(d);openDialog(d);
  }
 }
 async function backupCurrent(){try{const b=backupSettings();return !!b.confirmed&&!!b.hash&&b.hash===await backupHash(JSON.stringify(s))}catch{return false}}
-async function backupBeforeUpdate(){
- const current=!backupHasData()||await backupCurrent();
- const draft=hasBookingDraft();
-
- return new Promise(resolve=>{
- const d=document.createElement('dialog');d.className='pf-dialog';
- const title=document.createElement('h2');title.textContent='Neue Version verfügbar';
- const p=document.createElement('p');p.textContent=(current?'Datensicherung ist aktuell oder es sind keine Buchungsdaten vorhanden. Möchtest du die Aktualisierung jetzt starten?':'Kein bestätigtes Backup des aktuellen Datenbestands.')+(draft?' Achtung: Nicht gespeicherte Buchungseingaben können verloren gehen.':'');
- const actions=document.createElement('div');actions.className='pf-dialog-actions';let result=false;
- function add(label,fn,secondary=false){const b=document.createElement('button');b.type='button';b.textContent=label;if(secondary)b.className='secondary';b.onclick=fn;actions.append(b)}
- if(!current)add('Backup vor Update erstellen',()=>{d.close();backupOpen()});
- add(current?'Aktualisieren':'Ohne Backup aktualisieren',()=>{if(!current)backupSet({...backupSettings(),remindAfter:Date.now()+86400000});result=true;d.close()},!current);
- add('Später aktualisieren',()=>d.close(),true);actions.lastElementChild.classList.add('pf-cancel');
- d.append(title,p,actions);d.addEventListener('close',()=>{d.remove();resolve(result)},{once:true});document.body.append(d);openDialog(d);
- });
-}

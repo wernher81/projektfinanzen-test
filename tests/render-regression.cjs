@@ -71,6 +71,7 @@ async function saveNew(p, desc, project) {
   });
   await run(b,'RND02 Sortierung, Filter, Mehrfachauswahl, Scrollanker',async p=>{
    await nav(p,'bookings');
+   await p.locator('#bookingFilterDetails').evaluate(details=>{details.open=true});
    await p.locator('#sortDate').selectOption('asc');
    await p.locator('#search').fill('Messzeile');
    await p.evaluate(()=>{window.firstRow=document.querySelector('#entries .entry-line')});
@@ -95,6 +96,7 @@ async function saveNew(p, desc, project) {
   });
   await run(b,'RND03 Geschlossene Gruppen und vollständige Auswahl',async p=>{
    await nav(p,'bookings');
+   await p.locator('#bookingFilterDetails').evaluate(details=>{details.open=true});
    await p.locator('#grouping').selectOption('both');
    let group=p.locator('#entries .entry-group').filter({has:p.locator('summary', {hasText:'Haus / Garten'})});
    const top=p.locator('#entries > .entry-group').filter({hasText:'Haus / Garten'});

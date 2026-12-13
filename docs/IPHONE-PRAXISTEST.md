@@ -1,10 +1,9 @@
-# iPhone-Praxistest · ProjektFinanzen 0.8.9 TEST
+# iPhone-Praxistest für den späteren 0.8.12-Kandidaten
 
-1. Die bestehende TEST-PWA am Homebildschirm öffnen und die installierte Version unter Mehr → App-Aktualisierung ablesen. Browser- und Websitedaten beibehalten.
-2. Nach dem Update eine vorhandene synthetische Buchung mit Beleg öffnen und den automatischen Wiederherstellungspunkt prüfen. Eine Wiederherstellung nur mit Testdaten ausführen.
-3. Auf allen vier Registern Statusleiste, Logo, Titelzeile, untere Navigation und letzte erreichbare Aktion prüfen. Das iPhone anschließend drehen.
-4. Bei Standard, Groß und Sehr groß Firmen- und Kategorienfelder, System/Hell/Dunkel, Filter und lange Beschriftungen prüfen. Zwischen zwei Farbkonzepten wechseln.
-5. Buchungsaktionen öffnen. X, Reihenfolge, Löschbestätigung und die vier Erstellungsdetails kontrollieren. Eine Testbuchung unverändert und danach mit geänderter Beschreibung speichern.
-6. Ein Bild und eine PDF ansehen, beide lokal sichern. Mehrfachauswahl mit Excel und CSV exportieren. Jeweils die genaue Auswahl und Beträge kontrollieren.
-7. Flugmodus aktivieren und Register, Belegvorschau, Auswahl-Exporte und Sicherungsübersicht erneut öffnen.
-8. Das Icon einer bestehenden und einer frisch installierten TEST-PWA getrennt prüfen. iOS kann das alte Homescreen-Icon weiter anzeigen.
+1. Bestehende TEST-PWA und separate Neuinstallation mit synthetischen Testdaten auseinanderhalten. Die bestehende Installation und ihre Websitedaten beibehalten.
+2. Versionsnummer und Einstellungen notieren. Bei verfügbarer neuer Fassung „Später“ wählen. Alle App-Fenster schließen, das iPhone neu starten und die bisherige Version online und offline prüfen.
+3. Einen synthetischen Buchungsentwurf mit Beleg geöffnet lassen. Die Aktualisierung muss warten. Erst nach beendeter Eingabe und ausdrücklicher Freigabe mit angegebenem Ziel darf die Aktualisierung starten.
+4. Den automatisch angelegten Wiederherstellungspunkt und seinen Sicherungsgrund prüfen. Buchungen, Projekte, Belege und Einstellungen mit dem Ausgangszustand vergleichen. Wiederherstellung nur mit synthetischen Daten prüfen.
+5. In allen vier Registern und in der Belegverwaltung die Position und Schärfe des vollständigen Logos oben und beim Scrollen prüfen. „Abbrechen“ und Hauptaktion bei Standard und Sehr groß in Buchungs- und Projektformularen vergleichen.
+6. Ein eventuell altes Homescreen-Icon fotografieren. Die Anzeige des Icons der separaten Neuinstallation ebenfalls prüfen. Erwartet sind grüner Innenrahmen und „PF TEST“. Die automatische Erneuerung eines vorhandenen Icons hängt von iOS ab.
+7. Bevor eine vorhandene Installation jemals bewusst ersetzt wird, ein vollständiges externes Backup inklusive Belegen speichern und seine Wiederherstellbarkeit in einem isolierten Prüfprofil bestätigen.

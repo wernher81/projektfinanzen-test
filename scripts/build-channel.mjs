@@ -38,9 +38,8 @@ if(channel==='live'){
   'ProjektFinanzen'+test.suffix,'ProjektFinanzen'+profile.suffix),
   test.iconPrefix,profile.iconPrefix);
  write('index.html',html);
- const worker=replace(replace(replace(read('sw.js'),
+ const worker=replace(replace(read('sw.js'),
   test.cache+test.version,profile.cache+profile.version),
-  "startsWith('"+test.cacheFamily+"')","startsWith('"+profile.cacheFamily+"')"),
   test.iconPrefix,profile.iconPrefix);
  write('sw.js',worker);
 }

@@ -8,10 +8,9 @@ Bestehende Repositories und Adressen einschließlich QR-Code-Zielen bleiben gül
 
 ## Online-Start, Offline-Betrieb und Aktualisierung
 
-- Bei aktivierter Updatesuche zeitnah nach Start, Rückkehr zur App und Wiederverbindung prüfen. Die manuelle Suche bleibt verfügbar. Ein vollständiges Worker-Update verwendet den Cache der neuen Version.
-- Ein unbelastetes Profil lädt die aktuell ausgelieferte App. Ein vorhandener alter Worker kann zunächst die zuvor gespeicherte Version ausliefern. Bestehende Builds behalten ihr eigenes Update-Verhalten, bis die neue Fassung die Kontrolle übernimmt.
-- Eine automatische Aktivierung ist nur bei laufender App im Vordergrund, bekannt kompatiblem Schema, genau einem Fenster im App-Scope, ohne Entwurf oder laufende Arbeit und mit leerem Bestand oder aktuell bestätigtem Backup möglich. Bei offenen Dialogen, konkurrierenden Fenstern, lokalem Ladefehler oder laufendem Schreibvorgang wird der Wechsel zurückgestellt. Manuelles Aktualisieren verhindert den Verlust offener Eingaben. Nach erfolgreicher Übernahme lädt das auslösende Fenster einmal neu.
-- Offline-Funktion darf beim Update erhalten bleiben. Browserdaten und IndexedDB werden beim Update nicht gelöscht. Alte Caches werden erst mit Aktivierung des neuen Workers für denselben Kanal entfernt.
+- Bei aktivierter Updatesuche nach Start, Rückkehr zur App und Wiederverbindung nach verfügbaren Versionen suchen. Auch manuelle Suche und Abruf der Nachrichten anbieten.
+- Die Zielversion erst nach ausdrücklicher Einzelfreigabe, geschützt abgeschlossenen Schreibvorgängen und einem vollständig geschriebenen und geprüften internen Wiederherstellungspunkt aktivieren. Entwürfe, konkurrierende Fenster, unzureichender Speicher, Fehler und wechselnde Zielstände sperren den Übergang.
+- Die freigegebene Fassung einschließlich vollständig zugehöriger Programmdateien nach Schließen aller Clients und offline erhalten. Service-Worker-Lebenszyklus und Freigabe entkoppeln. Freigabestatus, Migrationsschutz und Wiederherstellung prüfen. Die historischen Grenzen und den Übergang beschreibt [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Erstnutzung und Darstellung
 
@@ -31,7 +30,7 @@ Mit synthetischen Datensätzen prüfen. Funktionsabgleich, Regressionen, Datenmi
 
 ## 0.8.0 TEST
 
-Interne Wiederherstellungspunkte werden standardmäßig bei täglicher Nutzung erstellt. Als Alternativen stehen jede bestätigte Änderung und wöchentliche Nutzung zur Wahl. Die Aufbewahrung beträgt 5, 10 oder 30 Punkte. Der Standard ist 10. Schutz vor einem Import und vor einer Aktualisierung bleibt standardmäßig aktiv. Externe Exporte und bestätigte externe Dateispeicherung werden getrennt geführt. Ein lokaler Schutzpunkt und die ersetzenden Finanzdaten werden in derselben IndexedDB-Transaktion geschrieben. Die bestehende Migration von Schema 1 auf 2 sichert den Originalbestand vor dem Schemawechsel transaktional. 0.8.0 führt kein neues IndexedDB-Schema ein.
+Interne Wiederherstellungspunkte werden standardmäßig bei täglicher Nutzung erstellt. Als Alternativen stehen jede bestätigte Änderung und wöchentliche Nutzung zur Wahl. Die Aufbewahrung beträgt 5, 10 oder 30 Punkte. Der Standard ist 10. In 0.8.0 war der Schutz vor Import und Aktualisierung standardmäßig aktiv. In der neuen Aktualisierungsarchitektur muss die interne Sicherung vor der Aktivierung erfolgreich sein. Externe Exporte und bestätigte externe Dateispeicherung werden getrennt geführt. Ein lokaler Schutzpunkt und die ersetzenden Finanzdaten werden in derselben IndexedDB-Transaktion geschrieben. Die bestehende Migration von Schema 1 auf 2 sichert den Originalbestand vor dem Schemawechsel transaktional. 0.8.0 führt kein neues IndexedDB-Schema ein.
 
 Firmen werden optional in Buchungen geführt. Anhänge können auch in der Belegverwaltung ohne finanzielle Buchung abgelegt werden. Fristen sind individuell. Die App berechnet aus Teilrückzahlungen offene Pfand- und Kautionsbeträge und kann transaktional einen verknüpften Ertrag buchen. Kalendereinträge lassen sich als ICS exportieren. Hinweise erscheinen lokal bei App-Nutzung.
 
@@ -71,8 +70,10 @@ TEST ist die führende Quellcodebasis. LIVE ist ein Veröffentlichungsziel. Zul�
 
 ### Kopfbereich und Darstellung ab 0.8.10
 
-Die Hauptregister und Unterseiten nutzen die gemeinsame Kopfkomponente. Sie nutzt zentrale Maße in CSS-Pixeln: 12 vom Logo zum Hauptkopf, mindestens 16 vom Kopf zum Inhalt und von der Aktionsunterkante zur Trennlinie, 8 im Kartenstapel und mindestens 8 zwischen horizontal benachbarten Aktionen. Beim Scrollen bleibt der Inhalt außerhalb der Statusleiste und die Navigation darf keine letzte Aktion verdecken.
+Die Hauptregister und Unterseiten nutzen die gemeinsame Kopfkomponente. Sie nutzt zentrale Maße in CSS-Pixeln: 6 vom Logo zum Hauptkopf, mindestens 16 vom Kopf zum Inhalt und von der Aktionsunterkante zur Trennlinie, 8 im Kartenstapel und mindestens 8 zwischen horizontal benachbarten Aktionen. Beim Scrollen bleibt der Inhalt außerhalb der Statusleiste und die Navigation darf keine letzte Aktion verdecken.
 
 Die Darstellung wird vor dem Seitenaufbau aus vorhandenen gültigen Einstellungen gelesen. System, Neon und Standard sind die Ausgangswerte für fehlende Einstellungen. Eine manuelle Hell- oder Dunkelwahl hat Vorrang. Ein Update erhält vorhandene Schlüssel einschließlich gültiger Null- und Falschwerte.
 
-Der Logo-Block nutzt den gemeinsamen zusätzlichen oberen Versatz von 12 CSS-Pixeln. Sein Platzbedarf im Fluss bleibt gleich. Gegen 0.8.10 werden Kopf, Titel, Aktionen und Folgeinhalt auf unveränderte Rechtecke geprüft.
+Der Logo-Block nutzt den gemeinsamen zusätzlichen oberen Versatz von 18 CSS-Pixeln. Sein Platzbedarf im Fluss bleibt gleich. Gegen 0.8.11 werden Kopf, Titel, Aktionen und Folgeinhalt auf unveränderte Rechtecke geprüft.
+
+Vergleichbare Formular- und Bestätigungsdialoge verwenden die Schaltflächenkomponenten des CI-Handbuchs. TEST nutzt den Kurznamen „PF TEST“ und das Icon mit gelbem Band. Beide Varianten verwenden den Rahmen in #92f51a und behalten ihre PWA-Identitäten.

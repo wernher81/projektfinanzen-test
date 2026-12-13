@@ -139,8 +139,7 @@ function formDialog(title,addFields,onSave) {
   submit.type='submit';
   const controls=el('div',undefined,'pf-dialog-actions');
   const cancel=action('Abbrechen',()=>dialog.close());
-  cancel.classList.add('pf-cancel');
-  controls.append(submit,cancel);
+  controls.append(cancel,submit);
   form.append(controls);
   form.onsubmit=async event=>{
     event.preventDefault();

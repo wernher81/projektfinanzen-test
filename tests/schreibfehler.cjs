@@ -97,10 +97,10 @@ async function booking(browser,type){
    await nav(p,'settings');
    await p.locator('#moreMenu').getByRole('button',{name:'Datensicherung',exact:true}).click();
    await p.locator('#restore').setInputFiles({name:'QA-Backup.json',mimeType:'application/json',buffer:Buffer.from(payload)});
-   await alert(p).locator('.pf-dialog-actions button').first().click();
+   await alert(p).locator('.pf-dialog-actions button:not(.pf-cancel)').first().click();
    await alert(p).getByText(/Sicherheitskopie wurde zum Download angeboten/).waitFor();
    await fault(p,'quota');
-   await alert(p).locator('.pf-dialog-actions button').first().click();
+   await alert(p).locator('.pf-dialog-actions button:not(.pf-cancel)').first().click();
    await alert(p).getByText(/Wiederherstellung fehlgeschlagen:.*Speicherplatz.*nicht gespeichert/s).waitFor();
    assert.equal(await p.evaluate(()=>window.abortObserved),true);
    assert.deepEqual(await snapshot(p),before,'Zustand, Revision und Recovery-Schlüssel müssen unverändert sein');

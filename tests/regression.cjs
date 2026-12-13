@@ -9,7 +9,7 @@ const shot=name=>p.screenshot({path:path.join(shots,name+'.png'),animations:'dis
 const state=()=>p.evaluate(()=>structuredClone(s));
 const check=async(fn,timeout=5500)=>{let last;const end=Date.now()+timeout;do{try{return await fn()}catch(e){last=e;await new Promise(r=>setTimeout(r,90))}}while(Date.now()<end);throw last};
 const contains=(l,q)=>check(async()=>assert.match(await l.innerText(),q));
-const confirm=()=>modal().locator('.pf-dialog-actions button').first().click();
+const confirm=()=>modal().locator('.pf-dialog-actions button:not(.pf-cancel)').first().click();
 const close=()=>p.keyboard.press('Escape');
 const download=async(id,fn)=>{const wait=p.waitForEvent('download');wait.catch(()=>{});await click(id);if(fn)await fn();return fs.readFile(await (await wait).path())};
 const test=async(id,fn)=>{try{const detail=await fn();results.push({id,status:'bestanden',detail});console.log('PASS',id,detail||'')}catch(e){results.push({id,status:'fehlgeschlagen',detail:e.message});console.log('FAIL',id,e.message);await shot('fehler-'+id).catch(()=>{})}};
@@ -89,17 +89,27 @@ const verifyCount=n=>check(async()=>assert.equal((await state()).entries.length,
    open.onupgradeneeded=()=>open.result.createObjectStore('state');
    open.onsuccess=()=>{const db=open.result,t=db.transaction('state','readwrite');t.objectStore('state').put(fixture,'main');t.oncomplete=()=>{db.close();resolve()};t.onabort=()=>reject(t.error)};
   }),fixture);
-  await p.goto(url);await p.waitForFunction(()=>s?.entries.length===1);
-  if(await btn('Ohne Sicherung fortfahren',modal()).count())await btn('Ohne Sicherung fortfahren',modal()).click();
-  assert.equal(await el('welcomeStart').isVisible(),false);
-  assert.equal(await p.evaluate(()=>db.version),2);assert.deepEqual(await stored(),fixture);
-  await form('QA nach Migration','3,80','Ertrag','QA Altprojekt','Alt');await submit();await stable(2);
-  assert.equal((await stored()).entries[0].cents,4020);assert.equal(typeof await stored('revision'),'string');
-  await settings('Datensicherung');
-  const legacyEnvelope=await p.evaluate(async fixture=>{const payload=JSON.stringify(fixture);return {format:'ProjektFinanzen-backup',formatVersion:1,appVersion:'0.6.60',sha256:await backupHash(payload),payload}},fixture);
-  await upload('restore','legacy-0.6.60.json',JSON.stringify(legacyEnvelope),'application/json');
-  await contains(modal(),/0\.6\.60/);await confirm();await contains(modal(),/Sicherheitskopie/);await confirm();await contains(modal(),/Backup wiederhergestellt/);await close();
-  assert.deepEqual(await stored(),fixture);assert.equal((await stored('beforeRestore')).entries.length,2);
+  await p.goto(url);
+  await contains(el('storageStatusText'),/Datenbank-Aktualisierung wurde angehalten/);
+  const untouched=await p.evaluate(()=>new Promise((resolve,reject)=>{
+   const open=indexedDB.open('ProjektFinanzen_TEST');
+   open.onerror=()=>reject(open.error);
+   open.onsuccess=()=>{
+    const connection=open.result;
+    const tx=connection.transaction('state');
+    const read=tx.objectStore('state').get('main');
+    tx.oncomplete=()=>{resolve({version:connection.version,data:read.result});connection.close();};
+    tx.onabort=()=>reject(tx.error);
+   };
+  }));
+  assert.deepEqual(untouched,{version:1,data:fixture});
+  assert.equal(await p.evaluate(()=>s),undefined);
+  await ctx.close();
+  ctx=await browser.newContext({...devices['iPhone SE'],ignoreHTTPSErrors:true,acceptDownloads:true});
+  p=await ctx.newPage();p.setDefaultTimeout(4500);
+  await p.goto(url);
+  await p.waitForFunction(()=>s&&navigator.serviceWorker.controller);
+  if(await el('welcomeStart').isVisible())await click('welcomeStart');
  });
  await test('R05',async()=>{
   await nav('settings');await contains(el('moreHome').locator('footer'),/Deine Projekte.\s*Deine Finanzen.\s*Deine Daten.\s*Lokal. Privat. Unabhängig./);

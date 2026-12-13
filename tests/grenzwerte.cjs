@@ -6,12 +6,12 @@ const results=[];
 const id=(p,key)=>p.locator('#'+key);
 const nav=(p,key)=>p.locator('nav [data-page="'+key+'"]').click();
 const dialog=p=>p.locator('dialog[open]').last();
-const settings=async(p,text)=>{await nav(p,'settings');await id(p,'moreMenu').getByRole('button',{name:text,exact:true}).click()};
+const settings=async(p,text)=>{await nav(p,'settings');if(await id(p,'unreadLater').isVisible())await id(p,'unreadLater').click();await id(p,'moreMenu').getByRole('button',{name:text,exact:true}).click()};
 const normalize=s=>s.replace(/\s+/g,' ').replace(/−/g,'-').trim();
 const shot=(p,name)=>p.screenshot({path:path.join(__dirname,'screenshots',name+'.png')});
 const checkText=async(loc,expected)=>assert(normalize(await loc.innerText()).includes(expected),await loc.innerText());
 const file=(p,key,name,body,mimeType='text/csv')=>id(p,key).setInputFiles({name,buffer:Buffer.from(body),mimeType});
-const accept=p=>dialog(p).locator('.pf-dialog-actions button').first().click();
+const accept=p=>dialog(p).locator('.pf-dialog-actions button:not(.pf-cancel)').first().click();
 async function run(b,id,fn){
  const c=await b.newContext({...devices['iPhone 15 Pro Max'],acceptDownloads:true});
  const p=await c.newPage();p.setDefaultTimeout(7500);

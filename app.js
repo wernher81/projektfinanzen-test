@@ -17,7 +17,7 @@ function openDialog(dialog){
  if(document.activeElement!==target)target.focus({preventScroll:true});
 }
 
-function pfDialog(message,kind='alert',initial=''){return new Promise(resolve=>{const d=document.createElement('dialog');d.className='pf-dialog';const title=document.createElement('h2');title.textContent=kind==='alert'?'Hinweis':kind==='prompt'?'Eingabe':String(message).includes('laufenden Eingaben')?'App aktualisieren':'Bestätigung';const p=document.createElement('p');p.textContent=String(message);d.append(title,p);let input;if(kind==='prompt'){input=document.createElement('input');input.value=initial;d.append(input)}const actions=document.createElement('div');actions.className='pf-dialog-actions';let result=kind==='prompt'?null:false;const button=(label,fn,secondary=false)=>{const b=document.createElement('button');b.type='button';b.textContent=label;if(secondary)b.className='secondary pf-cancel';if(label==='Löschen'||label==='Daten ersetzen')b.classList.add('pf-danger');b.onclick=fn;actions.append(b)};const msg=String(message);const label=kind==='alert'?'OK':kind==='prompt'?'Übernehmen':/endgültig löschen|Beleg entfernen|Buchung löschen/i.test(msg)?'Löschen':/Daten.*ersetzen/i.test(msg)?'Daten ersetzen':/Import|Buchungen übernehmen/i.test(msg)?'Importieren':/teilen\?/i.test(msg)?'Teilen':/Aktualisierung|aktualisieren/i.test(msg)?'Aktualisieren':/verschieben/i.test(msg)?'Zuordnen':'Bestätigen';button(label,()=>{result=kind==='prompt'?input.value:true;d.close()});if(kind!=='alert')button('Abbrechen',()=>d.close(),true);d.append(actions);d.addEventListener('close',()=>{d.remove();resolve(result)},{once:true});document.body.append(d);openDialog(d);if(input)input.focus()})}
+function pfDialog(message,kind='alert',initial=''){return new Promise(resolve=>{const d=document.createElement('dialog');d.className='pf-dialog';const title=document.createElement('h2');title.textContent=kind==='alert'?'Hinweis':kind==='prompt'?'Eingabe':String(message).includes('laufenden Eingaben')?'App aktualisieren':'Bestätigung';const p=document.createElement('p');p.textContent=String(message);d.append(title,p);let input;if(kind==='prompt'){input=document.createElement('input');input.value=initial;d.append(input)}const actions=document.createElement('div');actions.className='pf-dialog-actions';let result=kind==='prompt'?null:false;const button=(label,fn,secondary=false)=>{const b=document.createElement('button');b.type='button';b.textContent=label;if(secondary)b.className='pf-cancel';if(label==='Löschen'||label==='Daten ersetzen')b.classList.add('pf-danger');b.onclick=fn;actions.append(b)};const msg=String(message);const label=kind==='alert'?'OK':kind==='prompt'?'Übernehmen':/endgültig löschen|Beleg entfernen|Buchung löschen/i.test(msg)?'Löschen':/Daten.*ersetzen/i.test(msg)?'Daten ersetzen':/Import|Buchungen übernehmen/i.test(msg)?'Importieren':/teilen\?/i.test(msg)?'Teilen':/Aktualisierung|aktualisieren/i.test(msg)?'Aktualisieren':/verschieben/i.test(msg)?'Zuordnen':'Bestätigen';if(kind!=='alert')button('Abbrechen',()=>d.close(),true);button(label,()=>{result=kind==='prompt'?input.value:true;d.close()});d.append(actions);d.addEventListener('close',()=>{d.remove();resolve(result)},{once:true});document.body.append(d);openDialog(d);if(input)input.focus()})}
 function pfConfirm(m){return pfDialog(m,'confirm')}function pfPrompt(m,v=''){return pfDialog(m,'prompt',v)}function pfAlert(m){pfDialog(m)}
 function dialogCloseX(dialog,handler=()=>dialog.close()){
  const button=action('×',handler,'Schließen');
@@ -403,124 +403,54 @@ function editProject(id){
  for(const {p:q} of projectTree()){if(allowedParent(id,q.id)&&(!q.archived||q.id===p.parent))sel.add(new Option(path(q.id)+(q.archived?' (archiviert)':''),q.id))}sel.value=p.parent||'';pl.append(sel);
  const info=document.createElement('p');info.textContent='Buchungen, Belege und Unterprojekte bleiben erhalten. Projektkosten werden neu zugeordnet.';
  const ok=document.createElement('button');ok.textContent='Speichern';const cancel=document.createElement('button');cancel.type='button';cancel.className='pf-cancel';cancel.textContent='Abbrechen';cancel.onclick=()=>d.close();
- const controls=el('div',undefined,'pf-dialog-actions');controls.append(ok,cancel);
+ const controls=el('div',undefined,'pf-dialog-actions');controls.append(cancel,ok);
  const cl=el('label','Projektfarbe'), cs=colorSelect(p.color);cl.append(cs);f.append(h,nl,pl,cl,info,controls);d.append(f);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});
  f.onsubmit=async e=>{e.preventDefault();if(ok.disabled)return;const name=n.value.trim(),parent=sel.value||null,current=s.projects.find(x=>x.id===id);if(!name||!allowedParent(id,parent))return pfAlert('Ungültiger Projektname oder übergeordnetes Projekt.');if(JSON.stringify(current)!==original)return pfAlert('Dieses Projekt wurde inzwischen geändert. Bitte den Projekteditor erneut öffnen.');ok.disabled=true;Object.assign(current,{name,parent,color:cs.value});if(await save())d.close();ok.disabled=false};openDialog(d);
 }
 
-// Updates do not modify IndexedDB or its schema.
+// Update discovery is independent of installing or activating application code.
 (()=>{
- const status=$('checkStatus'), notice=$('updateNotice');
- const retry=sessionStorage.getItem(RELEASE_PROFILE.importRetry);if(retry&&retry!==APP_RELEASE.version){sessionStorage.removeItem(RELEASE_PROFILE.importRetry);status.textContent='Aktualisierung abgeschlossen. Bitte den Dateiimport erneut durchführen.';}
- if(!('serviceWorker' in navigator)){status.textContent='Updates werden in diesem Browser nicht unterstützt.';return;}
- let reg, applying=false, reloading=false, checking=false, repeatManual=false, repeatOnline=false, automaticAttempt, retryAfter=0, manualDeferred=false;
- const show=()=>{const ready=Boolean(reg?.waiting&&navigator.serviceWorker.controller);notice.hidden=!ready;$('checkUpdate').hidden=ready;if(ready)status.textContent='';};
- const canReload=()=>Boolean(s&&!pendingWrites&&!hasBookingDraft()&&!ocrBusy&&!exBusy
-  && !document.querySelector('dialog[open], [data-storage-pending]')
-  && !Array.from(document.querySelectorAll('input[type=file]')).some(input=>input.files?.length));
- async function activate(worker){
-  if(applying||reg.waiting!==worker||!canReload())return;
-  try {
-   if(internalOptions().protection)await runInternalBackup('update');
-  }catch(error){
-   $('updateStatus').textContent='Update angehalten. Die interne Sicherung ist fehlgeschlagen: '+error.message;
-   return;
-  }
-  if(applying||reg.waiting!==worker||!canReload())return;
-  applying=true;
-  $('applyUpdate').disabled=true;
-  $('updateStatus').textContent='Aktualisierung läuft …';
-  // Keep the initiating tab from acquiring a new draft before the worker takes control.
-  document.body.inert=true;
-  const channel=new MessageChannel();
-  const reset=()=>{
-   if(reloading)return;
-   applying=false;
-   channel.port1.close();
-   document.body.inert=false;
-   $('applyUpdate').disabled=false;
-   $('updateStatus').textContent='Aktualisierung noch nicht möglich. Prüfe weitere geöffnete App-Fenster.';
-  };
-  channel.port1.onmessage=event=>{if(event.data?.accepted===false)reset()};
-  setTimeout(reset,8000);
-  worker.postMessage({type:'SKIP_WAITING_IF_SINGLE'},[channel.port2]);
+ const status=$('checkStatus');
+ const retry=sessionStorage.getItem(RELEASE_PROFILE.importRetry);
+ if(retry&&retry!==APP_RELEASE.version){
+  sessionStorage.removeItem(RELEASE_PROFILE.importRetry);
+  status.textContent='Aktualisierung abgeschlossen. Bitte den Dateiimport erneut durchführen.';
  }
- navigator.serviceWorker.addEventListener('controllerchange',()=>{if(applying&&!reloading){reloading=true;location.reload();}});
- $('applyUpdate').onclick=async()=>{
-  const worker=reg?.waiting;
-  if(!worker||applying)return;
-  manualDeferred=true;
-  if(!canReload())return pfAlert('Bitte speichere oder verwirf offene Eingaben und beende laufende Vorgänge vor dem Update.');
-  if((hasLocalRecords(s)||backupHasData())&&!await backupBeforeUpdate())return;
-  activate(worker);
- };
- async function tryAutomatic(worker,version){
-  if(!worker||!version||manualDeferred||document.hidden||!$('autoUpdateCheck').checked||!canReload()||(automaticAttempt===worker&&Date.now()<retryAfter))return;
-  if(version.localeCompare(APP_RELEASE.version,undefined,{numeric:true})<=0)return;
-  if((hasLocalRecords(s)||backupHasData())&&!await backupCurrent())return;
-  // Only workers that explicitly confirm compatibility with this schema can switch automatically.
-  const channel=new MessageChannel();
-  const release=await new Promise(resolve=>{
-   const done=value=>{channel.port1.close();resolve(value)};
-   const timeout=setTimeout(()=>done(null),750);
-   channel.port1.onmessage=event=>{clearTimeout(timeout);done(event.data)};
-   worker.postMessage({type:'UPDATE_INFO'},[channel.port2]);
-  });
-  if(release?.version!==version||release.schema!==2||manualDeferred||document.hidden||!$('autoUpdateCheck').checked||!canReload())return;
-  automaticAttempt=worker;
-  retryAfter=Date.now()+60000;
-  activate(worker);
+ if(!('serviceWorker' in navigator)){
+  status.textContent='Updates werden in diesem Browser nicht unterstützt.';
+  return;
  }
+ let checking=false;
  async function check(manual=false){
-  if(!reg||(!manual&&(!navigator.onLine||!$('autoUpdateCheck').checked)))return;
-  if(checking){if(manual)repeatManual=true;return;}
+  if(!manual&&(!navigator.onLine||!$('autoUpdateCheck').checked))return;
+  if(checking)return;
   checking=true;
   try{
-   await reg.update();
-   show();
-   let version;
-   try{
-    const response=await fetch('./sw.js?pfcheck='+Date.now(),{cache:'no-store'});
-    if(!response.ok)throw Error();
-    const cache=(await response.text()).match(/const CACHE='([^']+)';/)?.[1];
-    const remote=cache?.startsWith(RELEASE_PROFILE.cache)?cache.slice(RELEASE_PROFILE.cache.length):'';
-    if(/^\d+\.\d+\.\d+$/.test(remote)){
-     version=remote;
-     $('availableVersion').textContent=version+RELEASE_PROFILE.suffix;
-     $('lastUpdateCheck').textContent='Zuletzt geprüft: '+new Date().toLocaleString('de-AT');
-     const note=$('moreUpdateNote');
-     if(note)note.textContent=version.localeCompare(APP_RELEASE.version,undefined,{numeric:true})>0?'Version '+version+' verfügbar':'';
-    }
-   }catch{}
-   if(!manual)await tryAutomatic(reg.waiting,version);
-   if(manual&&!reg.waiting)status.textContent=reg.installing?'Update wird geprüft …':'Keine weitere Version gefunden.';
+   const response=await fetch('./sw.js?pfcheck='+Date.now(),{cache:'no-store'});
+   if(!response.ok)throw Error();
+   const cache=(await response.text()).match(/const CACHE='([^']+)';/)?.[1];
+   const version=cache?.startsWith(RELEASE_PROFILE.cache)?cache.slice(RELEASE_PROFILE.cache.length):'';
+   if(!/^\d+\.\d+\.\d+$/.test(version))throw Error();
+   const newer=version.localeCompare(APP_RELEASE.version,undefined,{numeric:true})>0;
+   $('availableVersion').textContent=version+RELEASE_PROFILE.suffix;
+   $('lastUpdateCheck').textContent='Zuletzt geprüft: '+new Date().toLocaleString('de-AT');
+   const note=$('moreUpdateNote');
+   if(note)note.textContent=newer?'Version '+version+' verfügbar':'';
+   if(manual||newer)status.textContent=newer?'Eine neuere Version ist verfügbar. Der sichere Wechsel ist in dieser Vorabfassung gesperrt.':'Keine weitere Version gefunden.';
   }catch{if(manual)status.textContent='Updateprüfung nicht möglich. Bitte Internetverbindung prüfen.';}
-  finally{
-   checking=false;
-   if(repeatManual||repeatOnline){
-    const manual=repeatManual;
-    repeatManual=repeatOnline=false;
-    check(manual);
-   }
-  }
+  finally{checking=false;}
  }
+ $('updateMessages').onclick=()=>$('openMessages').click();
  const autoUpdateKey=RELEASE_PROFILE.autoUpdate;
  const savedAutoUpdate=localStorage.getItem(autoUpdateKey);
  const legacyAutoUpdate=RELEASE_PROFILE.legacyAutoUpdate?localStorage.getItem(RELEASE_PROFILE.legacyAutoUpdate):null;
  if(savedAutoUpdate===null&&legacyAutoUpdate!==null)localStorage.setItem(autoUpdateKey,legacyAutoUpdate);
  $('autoUpdateCheck').checked=(savedAutoUpdate??legacyAutoUpdate)!=='off';$('autoUpdateCheck').onchange=()=>{localStorage.setItem(autoUpdateKey,$('autoUpdateCheck').checked?'on':'off');if($('autoUpdateCheck').checked)check();}; $('checkUpdate').onclick=()=>check(true);
- navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(registration=>{
-  reg=registration;
-  const watch=worker=>worker?.addEventListener('statechange',()=>{
-   if(worker.state==='installed'){show();setTimeout(()=>check(),100);}
-  });
-  watch(reg.installing);
-  reg.addEventListener('updatefound',()=>watch(reg.installing));
-  show();
+ navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(()=>{
   check();
   document.addEventListener('pf-state-ready',()=>check());
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
-  window.addEventListener('online',()=>{if(checking)repeatOnline=true;else check();});
+  window.addEventListener('online',()=>check());
   setInterval(()=>{if(!document.hidden)check();},60000);
  }).catch(()=>{status.textContent='Update-Dienst konnte nicht gestartet werden.';});
 })();
@@ -739,7 +669,7 @@ $('multiMove').onclick=()=>{
   }finally{move.disabled=false}
  });
  const actions=el('div',undefined,'pf-dialog-actions');
- actions.append(move,action('Abbrechen',()=>dialog.close()));
+ actions.append(action('Abbrechen',()=>dialog.close()),move);
  dialog.append(el('h2',source.size+' Buchungen zuordnen'),select,actions);
  document.body.append(dialog);
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
@@ -783,7 +713,7 @@ function editBudget(p){
  const month=el('input');month.type='month';month.value=p.budget?.month||new Date().toLocaleDateString('sv-SE').slice(0,7);
  const rl=el('label','Monatliches Budget'),dl=el('label','Monat / Jahr');rl.append(repeat);dl.append(month);f.append(rl,dl);
  const sync=()=>{const monthly=mode.value!=='off'&&period.value==='month';rl.hidden=dl.hidden=!monthly;month.required=monthly;month.disabled=!monthly;dl.firstChild.textContent=repeat.value==='year'?'Jahr (Monat beliebig)':'Budgetmonat';pl.hidden=mode.value==='off';al.hidden=mode.value!=='own';amount.disabled=mode.value!=='own';};mode.onchange=period.onchange=repeat.onchange=sync;sync();
- const ok=el('button','Speichern');ok.type='submit';const controls=el('div',undefined,'pf-dialog-actions');controls.append(ok,action('Abbrechen',()=>d.close()));f.append(controls);d.append(f);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});
+ const ok=el('button','Speichern');ok.type='submit';const controls=el('div',undefined,'pf-dialog-actions');controls.append(action('Abbrechen',()=>d.close()),ok);f.append(controls);d.append(f);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});
  f.onsubmit=ev=>{ev.preventDefault();const cents=splitCents(amount.value);if(mode.value==='own'&&cents<=0)return pfAlert('Bitte einen positiven Budgetbetrag eingeben.');if(mode.value==='off')delete p.budget;else p.budget={mode:mode.value,period:period.value,...(period.value==='month'?{repeat:repeat.value,month:month.value}:{}),...(mode.value==='own'?{cents}:{})};save();d.close()};openDialog(d);
 }
 
@@ -914,7 +844,7 @@ const menuGlyphs={
   "Begrüßungsseite": "M3 11 12 3l9 8M6 10v11h12V10m-8 11v-6h4v6",
   "Information & Rechtliches": "M12 3v18M6 21h12M4 7h16M6 7l-4 7h8L6 7Zm12 0-4 7h8l-4-7Z"
 };
-function glyph(i,t){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',menuGlyphs[t]||paths[i]);svg.append(p);return svg}const quick=document.createElement('div');quick.className='moreQuick';const head=document.createElement('div');head.className='moreQuickHead';const heading=document.createElement('h3');heading.textContent='Schnellzugriff';const edit=document.createElement('button');edit.type='button';edit.textContent='Bearbeiten';head.append(heading,edit);const tiles=document.createElement('div');tiles.className='moreTiles';quick.append(head,tiles);menu.prepend(quick);const defaults=['Auswertungen','Datensicherung','Datenaustausch','Darstellung'];let fav=defaults.slice();const key=demoMode?RELEASE_PROFILE.favorites+'Demo':RELEASE_PROFILE.favorites;try{const v=JSON.parse(localStorage.getItem(key));if(Array.isArray(v))fav=[...new Set(v)].filter(t=>rows.has(t)).slice(0,4)}catch{}function groupIndex(t){return Math.max(0,groups.findIndex(g=>g[1].includes(t)))}function renderFav(){tiles.replaceChildren();fav.forEach(t=>{const b=document.createElement('button');b.type='button';b.append(glyph(groupIndex(t),t),document.createTextNode(t));b.onclick=()=>rows.get(t)?.click();tiles.append(b)});if(!fav.length){const p=document.createElement('small');p.textContent='Über Bearbeiten Favoriten auswählen.';tiles.append(p)}}edit.onclick=()=>{const d=document.createElement('dialog');d.className='moreFavDialog';const h=document.createElement('h2');h.textContent='Schnellzugriff bearbeiten';const p=document.createElement('p');p.textContent='Bis zu vier Funktionen auswählen.';d.append(h,p);let draft=fav.slice();const checks=[];for(const t of rows.keys()){const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=draft.includes(t);l.append(c,document.createTextNode(t));d.append(l);checks.push(c);c.onchange=()=>{draft=c.checked?[...draft,t]:draft.filter(x=>x!==t);checks.forEach(x=>x.disabled=!x.checked&&draft.length>=4)};}checks.forEach(x=>x.disabled=!x.checked&&draft.length>=4);const cancel=document.createElement('button'),save=document.createElement('button');cancel.type=save.type='button';cancel.textContent='Abbrechen';save.textContent='Speichern';cancel.onclick=()=>d.close();save.onclick=()=>{try{localStorage.setItem(key,JSON.stringify(draft));fav=draft;renderFav();d.close()}catch{p.textContent='Favoriten konnten nicht gespeichert werden.'}};d.append(cancel,save);d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);openDialog(d)};groups.forEach(([name,names],i)=>{const d=document.createElement('details');d.className='moreGroup';const summary=document.createElement('summary');summary.append(glyph(i),document.createTextNode(name));const count=document.createElement('small');count.className='moreGroupPreview';count.textContent=names.filter(t=>rows.has(t)).join(' · ');summary.append(count);d.append(summary);for(const t of names){const b=rows.get(t);if(!b)continue;const icon=b.querySelector('.moreIcon');if(icon)icon.replaceChildren(glyph(i,t));d.append(b)}menu.append(d)});renderFav();const moreHeading=home.querySelector('h2'),headingRow=document.createElement('header'),controls=document.createElement('div');headingRow.className='pf-screen-heading';headingRow.dataset.actions='';controls.className='moreGroupControls';controls.setAttribute('role','group');controls.setAttribute('aria-label','Untermenüs');moreHeading.before(headingRow);headingRow.append(moreHeading,controls);const groupDetails=[...menu.querySelectorAll('.moreGroup')];const buttons=[true,false].map(open=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',open?'Alle ausklappen':'Alle einklappen');b.title=b.getAttribute('aria-label');const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',open?'m6 5 6 6 6-6m-12 8 6 6 6-6':'m6 11 6-6 6 6m-12 8 6-6 6 6');svg.append(p);b.append(svg);b.onclick=()=>{groupDetails.forEach(d=>d.open=open);syncAll()};controls.append(b);return b});function syncAll(){buttons[0].setAttribute('aria-pressed',String(groupDetails.every(d=>d.open)));buttons[1].setAttribute('aria-pressed',String(groupDetails.every(d=>!d.open)))}groupDetails.forEach(d=>d.addEventListener('toggle',syncAll));syncAll();back.onclick=reset;document.querySelector('nav button[data-page="settings"]').addEventListener('click',()=>{saved=0;reset()});window.pfOpenBackup=()=>{showPage('settings');open($('backup').closest('.settings-card'))};window.pfOpenUpdate=()=>{showPage('settings');open($('checkUpdate').closest('.settings-card'))};reset();})();
+function glyph(i,t){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',menuGlyphs[t]||paths[i]);svg.append(p);return svg}const quick=document.createElement('div');quick.className='moreQuick';const head=document.createElement('div');head.className='moreQuickHead';const heading=document.createElement('h3');heading.textContent='Schnellzugriff';const edit=document.createElement('button');edit.type='button';edit.textContent='Bearbeiten';head.append(heading,edit);const tiles=document.createElement('div');tiles.className='moreTiles';quick.append(head,tiles);menu.prepend(quick);const defaults=['Auswertungen','Datensicherung','Datenaustausch','Darstellung'];let fav=defaults.slice();const key=demoMode?RELEASE_PROFILE.favorites+'Demo':RELEASE_PROFILE.favorites;try{const v=JSON.parse(localStorage.getItem(key));if(Array.isArray(v))fav=[...new Set(v)].filter(t=>rows.has(t)).slice(0,4)}catch{}function groupIndex(t){return Math.max(0,groups.findIndex(g=>g[1].includes(t)))}function renderFav(){tiles.replaceChildren();fav.forEach(t=>{const b=document.createElement('button');b.type='button';b.append(glyph(groupIndex(t),t),document.createTextNode(t));b.onclick=()=>rows.get(t)?.click();tiles.append(b)});if(!fav.length){const p=document.createElement('small');p.textContent='Über Bearbeiten Favoriten auswählen.';tiles.append(p)}}edit.onclick=()=>{const d=document.createElement('dialog');d.className='moreFavDialog';const h=document.createElement('h2');h.textContent='Schnellzugriff bearbeiten';const p=document.createElement('p');p.textContent='Bis zu vier Funktionen auswählen.';d.append(h,p);let draft=fav.slice();const checks=[];for(const t of rows.keys()){const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=draft.includes(t);l.append(c,document.createTextNode(t));d.append(l);checks.push(c);c.onchange=()=>{draft=c.checked?[...draft,t]:draft.filter(x=>x!==t);checks.forEach(x=>x.disabled=!x.checked&&draft.length>=4)};}checks.forEach(x=>x.disabled=!x.checked&&draft.length>=4);const cancel=document.createElement('button'),save=document.createElement('button');cancel.type=save.type='button';cancel.textContent='Abbrechen';cancel.className='pf-cancel';save.textContent='Speichern';cancel.onclick=()=>d.close();save.onclick=()=>{try{localStorage.setItem(key,JSON.stringify(draft));fav=draft;renderFav();d.close()}catch{p.textContent='Favoriten konnten nicht gespeichert werden.'}};const controls=el('div',undefined,'pf-dialog-actions');controls.append(cancel,save);d.append(controls);d.addEventListener('close',()=>d.remove(),{once:true});document.body.append(d);openDialog(d)};groups.forEach(([name,names],i)=>{const d=document.createElement('details');d.className='moreGroup';const summary=document.createElement('summary');summary.append(glyph(i),document.createTextNode(name));const count=document.createElement('small');count.className='moreGroupPreview';count.textContent=names.filter(t=>rows.has(t)).join(' · ');summary.append(count);d.append(summary);for(const t of names){const b=rows.get(t);if(!b)continue;const icon=b.querySelector('.moreIcon');if(icon)icon.replaceChildren(glyph(i,t));d.append(b)}menu.append(d)});renderFav();const moreHeading=home.querySelector('h2'),headingRow=document.createElement('header'),controls=document.createElement('div');headingRow.className='pf-screen-heading';headingRow.dataset.actions='';controls.className='moreGroupControls';controls.setAttribute('role','group');controls.setAttribute('aria-label','Untermenüs');moreHeading.before(headingRow);headingRow.append(moreHeading,controls);const groupDetails=[...menu.querySelectorAll('.moreGroup')];const buttons=[true,false].map(open=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',open?'Alle ausklappen':'Alle einklappen');b.title=b.getAttribute('aria-label');const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',open?'m6 5 6 6 6-6m-12 8 6 6 6-6':'m6 11 6-6 6 6m-12 8 6-6 6 6');svg.append(p);b.append(svg);b.onclick=()=>{groupDetails.forEach(d=>d.open=open);syncAll()};controls.append(b);return b});function syncAll(){buttons[0].setAttribute('aria-pressed',String(groupDetails.every(d=>d.open)));buttons[1].setAttribute('aria-pressed',String(groupDetails.every(d=>!d.open)))}groupDetails.forEach(d=>d.addEventListener('toggle',syncAll));syncAll();back.onclick=reset;document.querySelector('nav button[data-page="settings"]').addEventListener('click',()=>{saved=0;reset()});window.pfOpenBackup=()=>{showPage('settings');open($('backup').closest('.settings-card'))};window.pfOpenUpdate=()=>{showPage('settings');open($('checkUpdate').closest('.settings-card'))};reset();})();
 
 for(const element of document.querySelectorAll('[data-app-version]')){
  element.textContent=APP_RELEASE.version+(element.hasAttribute('data-channel-suffix')?RELEASE_PROFILE.suffix:'');

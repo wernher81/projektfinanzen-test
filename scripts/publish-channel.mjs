@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { execFileSync } from 'node:child_process';
 import { resolve, join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const [channel,testCheckout,liveCheckout,previous,rollback]=process.argv.slice(2);
@@ -9,6 +10,9 @@ assert(['test','live'].includes(channel)&&testCheckout&&liveCheckout&&/^[a-f0-9]
 const source=fileURLToPath(new URL('../',import.meta.url));
 const directory=resolve(channel==='test'?testCheckout:liveCheckout);
 const git=(...args)=>execFileSync('git',args,{cwd:directory,encoding:'utf8'}).trim();
+const channelProfiles=JSON.parse(readFileSync(join(source,'_profiles/channels.json'),'utf8'));
+assert(channelProfiles.test.version!=='0.8.12',
+ 'Veröffentlichung gesperrt: vollständiger und unabhängig geprüfter Übergang zur Nutzerfreigabe fehlt.');
 execFileSync(process.execPath,[join(source,'scripts/check-logo-evidence.mjs'),
  testCheckout,process.env.PF_RELEASE_EVIDENCE||''],{stdio:'inherit'});
 

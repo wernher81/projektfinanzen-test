@@ -190,32 +190,22 @@ function openStateDatabase(){
     storageStatus('Die lokale Datenbank ist in diesem Browser nicht verfügbar.');
     return;
   }
+  let migrationDenied=false;
   request.onupgradeneeded=event=>{
-    if(event.oldVersion===0){
-      firstDatabaseOpen=true;
-      request.result.createObjectStore('state');
+    if(event.oldVersion!==0){
+      // A missing service-worker registration does not prove a fresh database.
+      // Keep the original schema until the consent transition can authorize a migration.
+      migrationDenied=true;
+      request.transaction.abort();
       return;
     }
-    // Preserve the v1 data without normalizing or replacing the main key.
-    // If making this copy fails, the schema upgrade is rolled back.
-    const tx=request.transaction;
-    if(!request.result.objectStoreNames.contains('state')){tx.abort();return}
-    const store=tx.objectStore('state'),main=store.get('main');
-    main.onsuccess=()=>{
-      if(main.result===undefined)return;
-      try{
-        if(!validState(main.result))throw Error('Unbekannter Altbestand');
-        assertStateContext(main.result);
-        const snapshot=store.get('migration-v1-main');
-        snapshot.onsuccess=()=>{
-          try{if(snapshot.result===undefined)store.add(main.result,'migration-v1-main')}
-          catch{tx.abort()}
-        };
-      }catch{tx.abort()}
-    };
+    firstDatabaseOpen=true;
+    request.result.createObjectStore('state');
   };
   request.onblocked=()=>storageStatus('Die Datenbank-Aktualisierung wartet. Schließe andere geöffnete Fenster und Home-Bildschirm-Instanzen derselben App.');
-  request.onerror=()=>storageStatus('Die lokale Datenbank konnte nicht geöffnet oder aktualisiert werden. Öffne den ursprünglichen App-Zugang erneut und behalte vorhandene Sicherungen.');
+  request.onerror=()=>storageStatus(migrationDenied
+    ? 'Die erforderliche Datenbank-Aktualisierung wurde angehalten. Der bisherige Datenbestand bleibt erhalten. Öffne den ursprünglichen App-Zugang und behalte vorhandene Sicherungen.'
+    : 'Die lokale Datenbank konnte nicht geöffnet oder aktualisiert werden. Öffne den ursprünglichen App-Zugang erneut und behalte vorhandene Sicherungen.');
   request.onsuccess=async()=>{
     db=request.result;
     db.onversionchange=()=>{

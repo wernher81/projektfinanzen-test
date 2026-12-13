@@ -79,7 +79,7 @@ const baseline=process.env.PF_BASELINE==='1';
      const near=(a,b)=>Math.abs(a-b)<=1;
      assert(main.every(m=>near(m.logoTop,main[0].logoTop)&&near(m.titleTop,main[0].titleTop)),key+' Titel/Logo '+JSON.stringify(main));
      for(const m of main){
-      assert(near(m.logoGap,12),key+' '+m.id+' Logoabstand '+m.logoGap);
+      assert(near(m.logoGap,6),key+' '+m.id+' Logoabstand '+m.logoGap);
       assert(m.contentGap>=16,key+' '+m.id+' Inhaltsabstand '+m.contentGap);
       assert(m.ruleGap===null||m.ruleGap>=16,key+' '+m.id+' Trennlinienabstand '+m.ruleGap);
       assert(m.centerDeltas.every(delta=>delta<=1),key+' '+m.id+' Zentrierung '+m.centerDeltas);

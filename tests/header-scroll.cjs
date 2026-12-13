@@ -38,7 +38,7 @@ const url=process.env.TEST_URL||'http://127.0.0.1:3813/after/';
      const header=document.querySelector('.page:not([hidden]) .pf-screen-heading').getBoundingClientRect();
      return {logo:logo.top,gap:header.top-logo.bottom,standalone:navigator.standalone===true||matchMedia('(display-mode: standalone)').matches};
     });
-    assert(head.standalone);assert.equal(head.gap,12);
+    assert(head.standalone);assert.equal(head.gap,6);
     await page.screenshot({path:out+'/'+engine+'-'+width+'-'+id+'-oben.png'});
     if(id==='new'){
      const save=page.locator('#booking button[type=submit]');
