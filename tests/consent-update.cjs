@@ -353,7 +353,7 @@ async function newPage(suffix, fn) {
   assert.equal(archive.sha256,createHash('sha256').update(archive.payload).digest('hex'));
   assert.deepEqual(JSON.parse(archive.payload).data,data);
   await p.locator('#transitionStart').click();
-  await p.waitForFunction(()=>document.body.hasAttribute('data-storage-pending'));
+  await p.waitForFunction(()=>document.body?.hasAttribute('data-storage-pending'));
   const check=await p.evaluate(()=>new Promise((resolve,reject)=>{
    const open=indexedDB.open('ProjektFinanzen_TEST');
    open.onerror=()=>reject(open.error);

@@ -3,7 +3,8 @@
 const info = document.getElementById('transitionStatus');
 const launch = document.getElementById('transitionStart');
 const repair = document.getElementById('transitionRepair');
-let opening = false;
+let opening = false, statusInFlight = false, retryTimer;
+const retryButton = document.getElementById('transitionRetry');
 
 function request(type, timeout = 2500) {
  return new Promise((resolve, reject) => {
@@ -21,22 +22,37 @@ function request(type, timeout = 2500) {
  });
 }
 async function status() {
+ if (statusInFlight || opening) return;
+ statusInFlight = true;
+ clearTimeout(retryTimer);
  try {
   const {active} = await request('PF_ROUTER');
   info.textContent = 'Freigegebene App-Version: ' + active.version + '.';
   launch.hidden = false;
   repair.hidden = false;
+  retryButton.hidden = true;
   const pinned = new URL('./pf-app/'+active.id+'/index.html',location.href);
   pinned.search = location.search;
   launch.href = pinned.href;
-  if (!location.pathname.endsWith('/aktualisieren.html') && !opening) {
+  if (!location.pathname.endsWith('/aktualisieren.html')) {
    opening = true;
    location.replace(pinned.href);
   }
  } catch (error) {
-  info.textContent = error.message + ' Bitte bei bestehender Internetverbindung erneut öffnen.';
+  info.textContent = error.message + ' Bitte bei bestehender Internetverbindung erneut prüfen.';
+  retryButton.hidden = false;
+  launch.hidden = true;
+  repair.hidden = true;
+ } finally {
+  statusInFlight = false;
  }
 }
+const retryStatus = () => {
+ clearTimeout(retryTimer);
+ retryTimer = setTimeout(status,120);
+};
+retryButton.onclick = retryStatus;
+
 repair.onclick = async () => {
  repair.disabled = true;
  try {
@@ -93,9 +109,11 @@ document.getElementById('transitionExport').onclick = async event => {
  finally { button.disabled = false; }
 };
 if ('serviceWorker' in navigator) {
- navigator.serviceWorker.addEventListener('controllerchange', status);
+ navigator.serviceWorker.addEventListener('controllerchange', retryStatus);
+ navigator.serviceWorker.ready.then(retryStatus);
+ window.addEventListener('online',retryStatus);
  navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'}).then(async registration => {
   try { await registration.update(); } catch { /* The existing router can also run offline. */ }
-  await status();
+  retryStatus();
  }).catch(() => { info.textContent = 'Die App konnte derzeit nicht vorbereitet werden.'; });
 } else info.textContent = 'Diese Browseransicht unterstützt die lokale App-Infrastruktur nicht.';
