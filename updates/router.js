@@ -223,6 +223,17 @@ async function legacyCacheEvidence() {
  const release=await (await caches.open(config.legacyCache)).match(url('release.js'));
  return {exists:true,verified:Boolean(release?.ok&&await hash(await release.arrayBuffer())===config.legacyReleaseHash)};
 }
+function probeLegacyWorker(worker) {
+ if(!worker||worker.scriptURL!==url('sw.js').href)return Promise.resolve(false);
+ return new Promise(resolve=>{
+  const link=new MessageChannel();
+  const finish=verified=>{clearTimeout(timer);link.port1.close();resolve(verified);};
+  const timer=setTimeout(()=>finish(false),2500);
+  link.port1.onmessage=event=>finish(event.data?.version===config.legacyVersion&&event.data?.schema===2);
+  try {worker.postMessage({type:'UPDATE_INFO'},[link.port2]);}
+  catch {finish(false);}
+ });
+}
 async function updateJournal(check, next) {
  const before = await journal();
  if (!check(before)) throw Error('Der Aktualisierungsstand hat sich geändert. Bitte erneut prüfen.');
@@ -248,11 +259,14 @@ self.addEventListener('install', event => event.waitUntil(serial(async () => {
   }
   const previous=await bootstrapRecord();
   const evidence=await legacyCacheEvidence();
+  const previousWorker=self.registration.active;
+  const verifiedLegacyWorker=await probeLegacyWorker(previousWorker);
   const keys=[];
   try {
    await prepareBridge(keys);
-   await bootstrapRecord({previousWorker:!!self.registration.active||!!previous?.previousWorker,
-    legacyCache:evidence.exists||!!previous?.legacyCache});
+   await bootstrapRecord({previousWorker:!!previousWorker||!!previous?.previousWorker,
+    legacyCache:evidence.exists||!!previous?.legacyCache,
+    verifiedLegacyWorker:verifiedLegacyWorker?config.legacyVersion:previous?.verifiedLegacyWorker});
   } catch (error) {
    await removeTentativePrograms(keys).catch(()=>{});
    throw error;
@@ -285,7 +299,10 @@ async function initializePin(source, data) {
  if(!origin||typeof data.hasPreferences!=='boolean'||typeof data.previouslyManaged!=='boolean'||
     data.previouslyManaged||(await caches.keys()).includes(managedCache)||await programExists())throw Error(recoveryNeeded);
  const evidence=await legacyCacheEvidence();
- const legacy=evidence.verified;
+ // Only the router can record a response from the browser's preceding worker.
+ // This never authorizes installing any version other than the confirmed historical one.
+ const runningLegacy=origin.previousWorker&&origin.verifiedLegacyWorker===config.legacyVersion;
+ const legacy=evidence.verified||runningLegacy;
  if(!legacy&&(origin.previousWorker||origin.legacyCache||evidence.exists||data.hasPreferences||await hasFinanceDatabases())){
   throw Error(recoveryNeeded);
  }
@@ -293,7 +310,7 @@ async function initializePin(source, data) {
  try {
   await stage(release,keys);
   await complete(release);
-  if(legacy?!(await legacyCacheEvidence()).verified:await hasFinanceDatabases()||(await legacyCacheEvidence()).exists){
+  if(legacy?!runningLegacy&&!(await legacyCacheEvidence()).verified:await hasFinanceDatabases()||(await legacyCacheEvidence()).exists){
    throw Error(recoveryNeeded);
   }
   await caches.open(managedCache);
@@ -341,6 +358,7 @@ self.addEventListener('fetch', event => {
  const requestURL = new URL(event.request.url);
  if (requestURL.origin !== scope.origin || !requestURL.pathname.startsWith(scope.pathname) || event.request.method !== 'GET') return;
  const relative = requestURL.pathname.slice(scope.pathname.length);
+ if(config.publicNotices.includes(relative))return;
  if (event.request.mode === 'navigate' && (relative === '' || relative === 'index.html' || relative.startsWith('pf-app/'))) {
   event.respondWith(navigate(event, requestURL, relative).catch(() => recovery()));
   return;

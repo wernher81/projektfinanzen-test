@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import {strict as assert} from 'node:assert';
-import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, extname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {Script} from 'node:vm';
@@ -115,6 +115,9 @@ function build(folder, label, base = false) {
 
 const baseline = build(original,old[1],true);
 const candidates = ordered.map(label => build(candidate,label));
+const publicNotices=['COPYRIGHT.md',...readdirSync(resolve(candidate,'vendor'),{recursive:true})
+ .filter(path=>/(?:^|\/)[^/]*LICENSE(?:\.txt)?$/.test(path)).map(path=>'vendor/'+path)].sort();
+for(const name of publicNotices)put(name,read(candidate,name));
 const bridge=[];
 for (const name of ['bridge.html','bridge.js','bridge.css']) {
  const target = ({'bridge.html':'aktualisieren.html','bridge.js':'pf-transition.js','bridge.css':'pf-transition.css'})[name];
@@ -142,8 +145,8 @@ const archive=str(root,'updates/legacy-archive.js');
 const migration=str(root,'updates/legacy-migration.js');
 const validateSource="function assertStateContext(value){if(value?.dataContext!==undefined)throw Error('Unbekannter Datenkontext.');}\n"+
  "function validateLegacyFinances(v){"+validate;
-put('sw.js','self.PF_ROUTER='+JSON.stringify({channel,database:profile.database,baseline:baseline.id,firstRelease:candidates[0].id,
- bridge,legacyCacheFamily:profile.cacheFamily,legacyCache:profile.cache+old[1],legacyReleaseHash:digest(read(original,'release.js'))})+
+put('sw.js','self.PF_ROUTER='+JSON.stringify({channel,database:profile.database,baseline:baseline.id,firstRelease:candidates[0].id,legacyVersion:baseline.version,
+ bridge,publicNotices,legacyCacheFamily:profile.cacheFamily,legacyCache:profile.cache+old[1],legacyReleaseHash:digest(read(original,'release.js'))})+
  ';\n'+str(root,'updates/router.js')+'\n'+archive+'\n'+migration+'\n'+validateSource);
 
 put('pf-available.json',JSON.stringify({target:candidates[0].id}));
