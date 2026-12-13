@@ -142,9 +142,9 @@ async function newPage(suffix, fn) {
   await p.locator('#updateLater').click();
   await p.close();
   p=await ctx.newPage();
-  await set(scope,chosen(),{worker:'sw.js'});
   await p.goto(scopeURL(scope));
   await expectVersion(p,'0.8.11');
+  await set(scope,chosen(),{worker:'sw.js'});
   await p.evaluate(async()=> {
    const registration = await navigator.serviceWorker.getRegistration();
    const controller = navigator.serviceWorker.controller;
