@@ -2,6 +2,7 @@
 
 const internalIndexKey = 'internal-backups:index';
 const internalLabels = {
+  migration: 'Vor Schemawechsel',
   manual: 'Manuell', automatic: 'Automatisch', update: 'Vor Update',
   beforeRestore: 'Vor Wiederherstellung', beforeTableImport: 'Vor Tabellenimport',
   beforeExchange: 'Vor Datenaustausch'

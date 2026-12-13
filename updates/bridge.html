@@ -12,6 +12,14 @@
 <button type="button" id="transitionRetry" hidden>Erneut prüfen</button>
 <p><a href="./" id="transitionStart" hidden>ProjektFinanzen öffnen</a></p>
 <button type="button" id="transitionRepair" hidden>Freigegebene App-Fassung erneut laden</button>
+<section id="legacyMigration" hidden>
+<h2>Vorhandene Altdaten übernehmen</h2>
+<p>Die Datenbank benötigt einen Schemawechsel. Speichere zuerst eine vollständige externe Sicherung und wähle sie anschließend zur Prüfung erneut aus. Die bisherige Datenbank bleibt bis zur Zustimmung im alten Schema.</p>
+<button type="button" id="legacyExport">Vollständiges Altarchiv exportieren</button>
+<label>Gespeichertes Altarchiv prüfen <input type="file" id="legacyFile" accept=".json,application/json"></label>
+<p id="legacyStatus" role="status"></p>
+<button type="button" id="legacyMigrate" disabled>Geprüfte Altdaten übernehmen</button>
+</section>
 <details><summary>Datensicherung im Fehlerfall</summary><p>Exportiert den Hauptbestand einschließlich Belegen und gespeicherter App-Einstellungen. Der Datenbestand bleibt unverändert.</p>
 <button type="button" id="transitionExport">Lokale Sicherungsdatei exportieren</button><p id="transitionExportStatus" role="status"></p></details>
 </main>

@@ -66,3 +66,7 @@ Der Logo-Block nutzt den gemeinsamen zusätzlichen oberen Versatz von 18 CSS-Pix
 - [ ] Fehlenden Programmcache durch dieselbe Fassung ersetzt. Bei fehlendem Journal den Notfallexport und den getrennten sicheren Wiederanlauf geprüft.
 - [ ] Übergangspfad aus der bereits installierten iPhone-PWA erreicht und tatsächliche Speicherpartition geprüft.
 - [ ] Keine unbehobenen sicherheitsrelevanten Befunde. Unabhängige Prüfung und erneuter Quellcodeabgleich liegen vor.
+
+- [ ] Persistente Profile und Offline-Neustarts mit dem getrennten Programm-Object-Store nachgewiesen. Fehlendes optional-Icon verändert die Identität nicht. Fehlende notwendige Datei sperrt den Start.
+- [ ] Originaldatei zum gemeldeten XLSX-Fall lokal geprüft. Öffentlich dauerhaft ausschließlich synthetische Fixtures; Präfix-, Pfad-, Header-, Summen- und Bestätigungsregression grün.
+- [ ] Schema-1-Archiv einschließlich bisheriger binärer Sicherungspunkte und Einstellungen rückgelesen. Blockierter Upgrade-Aufruf verändert die Daten auch nach Schließen des konkurrierenden Fensters nicht.

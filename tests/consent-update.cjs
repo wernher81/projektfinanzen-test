@@ -265,7 +265,17 @@ async function newPage(suffix, fn) {
   await p.evaluate(async()=>{
    const base = location.pathname.split('/pf-app/')[0]+'/';
    const active = location.pathname.split('/pf-app/')[1].split('/')[0];
-   await caches.delete('pf-release:'+base+':'+active);
+   await new Promise((resolve,reject)=>{
+    const open=indexedDB.open('pf-release:'+base+':program');
+    open.onsuccess=()=>{
+     const connection=open.result;
+     const tx=connection.transaction('files','readwrite');
+     tx.objectStore('files').delete(active+'/index.html');
+     tx.oncomplete=()=>{connection.close();resolve();};
+     tx.onabort=()=>reject(tx.error);
+    };
+    open.onerror=()=>reject(open.error);
+   });
   });
   await p.goto(scopeURL(scope));
   await p.getByText('Die freigegebene App-Fassung ist in diesem Browser nicht vollständig verfügbar.').waitFor();
@@ -346,15 +356,15 @@ async function newPage(suffix, fn) {
   }),data);
   await set(scope,chosen());
   await p.goto(scopeURL(scope)+'aktualisieren.html');
-  await p.locator('#transitionStart').waitFor();
+  await p.locator('#legacyMigration').waitFor();
   await p.locator('summary').click();
   const next=p.waitForEvent('download');
   await p.locator('#transitionExport').click();
   const archive=JSON.parse(await fs.readFile(await (await next).path(),'utf8'));
   assert.equal(archive.sha256,createHash('sha256').update(archive.payload).digest('hex'));
   assert.deepEqual(JSON.parse(archive.payload).data,data);
-  await p.locator('#transitionStart').click();
-  await p.waitForFunction(()=>document.body?.hasAttribute('data-storage-pending'));
+  assert.equal(await p.locator('#transitionStart').isVisible(),false);
+  assert.equal(await p.locator('#legacyMigrate').isDisabled(),true);
   const check=await p.evaluate(()=>new Promise((resolve,reject)=>{
    const open=indexedDB.open('ProjektFinanzen_TEST');
    open.onerror=()=>reject(open.error);

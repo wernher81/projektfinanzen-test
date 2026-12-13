@@ -62,23 +62,80 @@ async function verifiedFile(response, file) {
  if (bytes.byteLength !== file[2] || await hash(bytes) !== file[1]) throw Error('Programmdatei beschädigt: ' + file[0]);
  return new Response(bytes, {headers:{'Content-Type':file[3], 'Cache-Control':'no-store', 'X-Content-Type-Options':'nosniff'}});
 }
-async function stage(release) {
- const cache = await caches.open(cacheName(release));
+const programDatabase = namespace+'program';
+const iconPart = name => /^ProjektFinanzen_(?:TEST|LIVE)_.*\.png$/.test(name);
+const programKey = (release,name) => release.id+'/'+name;
+async function programStore(work,mode='readonly') {
+ const db=await openDB(programDatabase,connection=>connection.createObjectStore('files'));
+ try {return await storeRequest(db,'files',work,mode)}
+ finally {db.close()}
+}
+async function loadProgram(key) {
+ return programStore(store=>{
+  const request=store.get(key);
+  return ()=>request.result;
+ });
+}
+async function saveProgram(key,bytes) {
+ return programStore(store=>{store.put(bytes,key);},'readwrite');
+}
+async function programExists() {
+ return programStore(store=>{
+  const request=store.count();
+  return ()=>request.result>0;
+ });
+}
+async function removeTentativePrograms(keys) {
+ await programStore(store=>{for(const key of keys)store.delete(key);},'readwrite');
+}
+async function storedFile(release,name) {
+ const bytes=await loadProgram(programKey(release,name));
+ // Read a verified older lab cache if a previous router kept this exact release there.
+ return bytes ? new Response(bytes) : caches.match(url(releasePath(release,name)),{cacheName:cacheName(release)});
+}
+async function stage(release,attempted) {
  for (const file of release.files) {
-  const local = url(releasePath(release, file[0]));
-  const remote = url('pf-artifacts/' + release.id + '/' + file[0] + '.pfdata');
-  await cache.put(local, await download(remote, response => verifiedFile(response, file)));
+  const name=file[0], key=programKey(release,name);
+  const remote=url('pf-artifacts/'+release.id+'/'+name+'.pfdata');
+  try {
+   const checked=await download(remote,response=>verifiedFile(response,file));
+   await saveProgram(key,await checked.arrayBuffer());
+   attempted?.push(key);
+  } catch (error) {
+   if (!iconPart(name)) throw error;
+  }
  }
 }
 async function complete(release) {
- const cache = await caches.open(cacheName(release));
- for (const file of release.files) await verifiedFile(await cache.match(url(releasePath(release, file[0]))), file);
+ for (const file of release.files) {
+  const response=await storedFile(release,file[0]);
+  if (!response&&iconPart(file[0])) continue;
+  try {await verifiedFile(response,file)}
+  catch(error) {
+   if (!iconPart(file[0])) throw error;
+  }
+ }
 }
-async function serve(release, name) {
- const file = release.files.find(entry => entry[0] === name);
- if (!file) return new Response(null, {status:404});
- const cached = await caches.open(cacheName(release));
- return verifiedFile(await cached.match(url(releasePath(release, name))), file);
+async function serve(release,name) {
+ const file=release?.files.find(entry=>entry[0]===name);
+ if (!file) return new Response(null,{status:404});
+ try {return await verifiedFile(await storedFile(release,name),file)}
+ catch(error) {
+  if (!iconPart(name)) throw error;
+  return new Response(null,{status:404});
+ }
+}
+
+async function prepareBridge(keys) {
+ for (const file of config.bridge) {
+  const key='bridge/'+file[0];
+  const checked=await download(url(file[0]),response=>verifiedFile(response,file));
+  const bytes=await checked.arrayBuffer();
+  await saveProgram(key,bytes);
+  keys.push(key);
+  const persisted=await loadProgram(key);
+  await verifiedFile(persisted?new Response(persisted):undefined,file);
+ }
 }
 
 function openDB(name, initialize = null) {
@@ -133,20 +190,17 @@ self.addEventListener('install', event => event.waitUntil(serial(async () => {
  const existing = await journal();
  if (!existing) {
   // Retained artifacts prove prior activity but cannot prove which release was approved.
-  if ((await caches.keys()).some(name => name.startsWith(namespace))) {
+  if ((await caches.keys()).some(name=>name.startsWith(namespace))||await programExists()) {
    throw Error('Freigabejournal fehlt. Die vorhandenen Programmstände bleiben unverändert.');
   }
-  const baseline = await getRelease(config.baseline);
-  const bridgeKey = namespace+'bridge';
+  const baseline=await getRelease(config.baseline), keys=[];
   try {
-   await stage(baseline);
+   await stage(baseline,keys);
    await complete(baseline);
-   const bridge = await caches.open(bridgeKey);
-   await bridge.addAll(['aktualisieren.html','pf-transition.js','pf-transition.css'].map(name =>
-    new Request(url(name), {cache:'reload'})));
-   await journal(current => current || {epoch:crypto.randomUUID(), active:baseline, baseline, lastGood:baseline, prepared:null, pending:null});
+   await prepareBridge(keys);
+   await journal(current=>current||{epoch:crypto.randomUUID(),active:baseline,baseline,lastGood:baseline,prepared:null,pending:null});
   } catch (error) {
-   await Promise.allSettled([caches.delete(cacheName(baseline)),caches.delete(bridgeKey)]);
+   await removeTentativePrograms(keys).catch(()=>{});
    throw error;
   }
  }
@@ -201,9 +255,15 @@ self.addEventListener('fetch', event => {
   event.respondWith(navigate(event, requestURL, relative).catch(() => recovery()));
   return;
  }
- if (['aktualisieren.html','pf-transition.js','pf-transition.css'].includes(relative)) {
-  event.respondWith(caches.open(namespace+'bridge').then(cache => cache.match(url(relative))).then(
-   cached => cached || fetch(event.request)));
+ const bridge=config.bridge.find(file=>file[0]===relative);
+ if (bridge) {
+  event.respondWith((async()=>{
+   const stored=await loadProgram('bridge/'+relative);
+   if (stored) {
+    try {return await verifiedFile(new Response(stored),bridge)} catch { /* Recheck server bytes. */ }
+   }
+   return download(url(relative),response=>verifiedFile(response,bridge));
+  })().catch(()=>new Response(null,{status:503})));
   return;
  }
  if (relative === 'manifest.json') {
@@ -218,7 +278,7 @@ self.addEventListener('fetch', event => {
    const state = await journal();
    const trial = state?.pending;
    const descriptor = [state?.active, state?.lastGood, state?.previous].find(release => release?.id === target) ||
-    (trial?.target.id === target && event.clientId === trial.trialClient ? trial.target : null);
+    (trial?.target?.id === target && event.clientId === trial.trialClient ? trial.target : null);
    return descriptor ? serve(descriptor, name) : new Response(null, {status:404});
   })().catch(() => new Response(null, {status:503})));
   return;
@@ -278,6 +338,25 @@ async function handle(source, data) {
   await stage(state.active);
   await complete(state.active);
   return {};
+ }
+ if (data.type === 'PF_MIGRATE' && new URL(source.url).pathname === url('aktualisieren.html').pathname) {
+  if (state.pending) throw Error('Ein anderer Wechsel wird vorbereitet.');
+  if (typeof data.archive!=='string') throw Error('Geprüfte externe Sicherung fehlt.');
+  await assertSingle(source);
+  const backup=await legacyUnpack(data.archive,dataDB);
+  const original=await legacyRead(dataDB);
+  if(original.schema!==1||JSON.stringify(original.rows)!==JSON.stringify(backup.rows))throw Error('Die externe Sicherung stimmt nicht mehr mit dem Altbestand überein.');
+  const token=crypto.randomUUID();
+  await updateJournal(x=>!x.pending&&x.active.id===state.active.id,x=>({...x,pending:{
+   phase:'migration',token,owner:source.id,expires:Date.now()+180_000}}));
+  try {
+   const prepared=await legacyPrepare(backup);
+   await legacyRehearse(backup);
+   await assertSingle(source);
+   return await legacyUpgrade(dataDB,backup,prepared);
+  } finally {
+   await updateJournal(x=>x.pending?.token===token,x=>({...x,pending:null})).catch(()=>{});
+  }
  }
  const build = sourceRelease(source);
  if (data.type === 'PF_FINISH') {

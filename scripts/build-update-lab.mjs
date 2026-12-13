@@ -89,7 +89,7 @@ function build(folder, label, base = false) {
  const installer = str(folder,'install.js').replaceAll("new URL('./',location.href)", "new URL('../../',location.href)");
  write('install.js',installer);
  // The offline button is an application preference, not part of router metadata.
- const internal = str(folder,'internal-backup.js').replace("'quick-guide-seen','welcome-seen'","'quick-guide-seen','welcome-seen','icon-confirmed'");
+ const internal = str(folder,'internal-backup.js').replace("const internalLabels = {","const internalLabels = {migration:'Vor Schemawechsel',").replace("'quick-guide-seen','welcome-seen'","'quick-guide-seen','welcome-seen','icon-confirmed'");
  write('internal-backup.js',internal);
  for (const helper of ['update-start.js','update-client.js']) write(helper,read(root,'updates/'+helper));
  if (!base && label !== requested[1]) write('release.js',str(folder,'release.js')
@@ -110,15 +110,19 @@ function build(folder, label, base = false) {
 
 const baseline = build(original,old[1],true);
 const candidates = ordered.map(label => build(candidate,label));
+const bridge=[];
 for (const name of ['bridge.html','bridge.js','bridge.css']) {
  const target = ({'bridge.html':'aktualisieren.html','bridge.js':'pf-transition.js','bridge.css':'pf-transition.css'})[name];
+ let bytes=read(root,'updates/'+name);
  if (name==='bridge.js') {
   const {database,settingsPrefix,theme,favorites,autoUpdate,messageKey,authorId,authorName,showMeta,legacyAutoUpdate} = profile;
   const preferences = [theme,favorites,autoUpdate,messageKey,authorId,authorName,showMeta,legacyAutoUpdate,
    ...['palette','font-size','sortDate','grouping','detailGrouping','show-budgets','install-guide-seen',
     'quick-guide-seen','welcome-seen','icon-confirmed','backup-settings'].map(key=>settingsPrefix+key)].filter(Boolean);
-  put(target,'const PF_BRIDGE='+JSON.stringify({database,preferences})+';\n'+str(root,'updates/'+name));
- } else put(target,read(root,'updates/'+name));
+  bytes=Buffer.from('const PF_BRIDGE='+JSON.stringify({database,preferences})+';\n'+str(root,'updates/legacy-archive.js')+'\n'+bytes.toString('utf8'));
+ }
+ put(target,bytes);
+ bridge.push([target,digest(bytes),bytes.length,type(target)]);
 }
 put('manifest.json',read(original,'manifest.json'));
 const oldManifest = JSON.parse(str(original,'manifest.json'));
@@ -126,7 +130,15 @@ const newManifest = JSON.parse(str(candidate,'manifest.json'));
 for (const icon of oldManifest.icons) put(icon.src.split('?')[0],read(original,icon.src.split('?')[0]));
 for (const icon of newManifest.icons) put(icon.src.split('?')[0],read(candidate,icon.src.split('?')[0]));
 put('index.html',str(root,'updates/bridge.html'));
-put('sw.js','self.PF_ROUTER='+JSON.stringify({channel, database:profile.database, baseline:baseline.id})+';\n'+str(root,'updates/router.js'));
+const validate=str(candidate,'backup.js').split('function backupValidate(v){')[1]?.split('async function backupPack')[0];
+assert(validate,'Validator für den Altbestand fehlt.');
+const archive=str(root,'updates/legacy-archive.js');
+const migration=str(root,'updates/legacy-migration.js');
+const validateSource="function assertStateContext(value){if(value?.dataContext!==undefined)throw Error('Unbekannter Datenkontext.');}\n"+
+ "function validateLegacyFinances(v){"+validate;
+put('sw.js','self.PF_ROUTER='+JSON.stringify({channel, database:profile.database, baseline:baseline.id,bridge,legacyVersion:baseline.version})+
+ ';\n'+str(root,'updates/router.js')+'\n'+archive+'\n'+migration+'\n'+validateSource);
+
 put('pf-available.json',JSON.stringify({target:candidates[0].id}));
 put('lab-versions.json',JSON.stringify({baseline,candidates},null,2));
 put('.nojekyll','');

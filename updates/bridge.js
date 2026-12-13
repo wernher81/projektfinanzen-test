@@ -6,7 +6,7 @@ const repair = document.getElementById('transitionRepair');
 let opening = false, statusInFlight = false, statusChanged = false, retryTimer, registration;
 const retryButton = document.getElementById('transitionRetry');
 
-function request(type, timeout = 2500) {
+function request(type, timeout = 2500, details = {}) {
  return new Promise((resolve, reject) => {
   const worker = registration?.active || navigator.serviceWorker?.controller;
   if (!worker) { reject(Error('Kein aktiver ProjektFinanzen-Dienst.')); return; }
@@ -18,7 +18,7 @@ function request(type, timeout = 2500) {
    if (event.data?.ok) resolve(event.data.value);
    else reject(Error(event.data?.error || 'Die App-Fassung ist derzeit nicht verfügbar.'));
   };
-  worker.postMessage({type}, [link.port2]);
+  worker.postMessage({type,...details}, [link.port2]);
  });
 }
 async function status() {
@@ -36,7 +36,7 @@ async function status() {
   const pinned = new URL('./pf-app/'+active.id+'/index.html',location.href);
   pinned.search = location.search;
   launch.href = pinned.href;
-  if (!location.pathname.endsWith('/aktualisieren.html')) {
+  if (!await showLegacyMigration() && !location.pathname.endsWith('/aktualisieren.html')) {
    opening = true;
    location.replace(pinned.href);
   }
@@ -110,6 +110,74 @@ document.getElementById('transitionExport').onclick = async event => {
   feedback.textContent = 'Sicherungsdatei zum Speichern angeboten. Prüfe, ob sie am gewählten Speicherort vorhanden ist.';
  } catch (error) { feedback.textContent = error.message; }
  finally { button.disabled = false; }
+};
+let verifiedLegacy=null;
+const legacyReport=document.getElementById('legacyStatus');
+const migrateButton=document.getElementById('legacyMigrate');
+const preferencesForArchive=()=>Object.fromEntries(PF_BRIDGE.preferences.flatMap(key=>{
+ const value=localStorage.getItem(key);
+ return value===null?[]:[[key,value]];
+}));
+async function showLegacyMigration() {
+ try {
+  const db=await legacyOpen(PF_BRIDGE.database);
+  const needed=db.version===1;
+  db.close();
+  document.getElementById('legacyMigration').hidden=!needed;
+  launch.hidden=needed;
+  return needed;
+ }catch {return false}
+}
+document.getElementById('legacyExport').onclick=async()=>{
+ verifiedLegacy=null;
+ migrateButton.disabled=true;
+ try {
+  const source=await legacyRead(PF_BRIDGE.database);
+  if(source.schema!==1)throw Error('Kein Schema-1-Altbestand vorhanden.');
+  const text=await legacyPack(PF_BRIDGE.database,source.rows,preferencesForArchive());
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+  link.download='ProjektFinanzen-Altarchiv.json';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),60_000);
+  legacyReport.textContent='Altarchiv zum Speichern angeboten. Wähle die tatsächlich gespeicherte Datei zur Prüfung erneut aus.';
+ }catch(error){legacyReport.textContent=error.message}
+};
+document.getElementById('legacyFile').onchange=async event=>{
+ verifiedLegacy=null;
+ migrateButton.disabled=true;
+ try {
+  const file=event.target.files[0];
+  if(!file)return;
+  const text=await file.text();
+  const archived=await legacyUnpack(text,PF_BRIDGE.database);
+  const current=await legacyRead(PF_BRIDGE.database);
+  if(current.schema!==1||JSON.stringify(current.rows)!==JSON.stringify(archived.rows)||
+     JSON.stringify(preferencesForArchive())!==JSON.stringify(archived.preferences))throw Error('Die externe Sicherung stimmt nicht mit Altbestand und Einstellungen überein.');
+  verifiedLegacy=text;
+  legacyReport.textContent='Altarchiv geprüft. Mit „Geprüfte Altdaten übernehmen“ stimmst du dem Schemawechsel ausdrücklich zu.';
+  migrateButton.disabled=false;
+ }catch(error){legacyReport.textContent=error.message}
+ finally {event.target.value=''}
+};
+migrateButton.onclick=async event=>{
+ if(!event.isTrusted||!verifiedLegacy)return;
+ const archive=verifiedLegacy;
+ verifiedLegacy=null;
+ migrateButton.disabled=true;
+ const file=document.getElementById('legacyFile'), exportButton=document.getElementById('legacyExport');
+ file.disabled=true;
+ exportButton.disabled=true;
+ try {
+  const data=await legacyUnpack(archive,PF_BRIDGE.database);
+  if(JSON.stringify(preferencesForArchive())!==JSON.stringify(data.preferences))throw Error('Die lokalen Einstellungen haben sich geändert. Bitte Altarchiv erneut erstellen.');
+  await request('PF_MIGRATE',180_000,{archive});
+  legacyReport.textContent='Die Übernahme wurde geprüft und abgeschlossen. Der interne Wiederherstellungspunkt ist vorhanden.';
+  launch.hidden=false;
+ }catch(error){legacyReport.textContent=error.message+' Die externe Sicherung bleibt zur Wiederholung verfügbar.'}
+ finally {file.disabled=false;exportButton.disabled=false}
 };
 if ('serviceWorker' in navigator) {
  navigator.serviceWorker.addEventListener('controllerchange', retryStatus);

@@ -23,6 +23,11 @@ function pfUpdateRequest(type, fields = {}, limit = 120_000) {
  });
 }
 
+const pfTransitionLink = document.createElement('a');
+pfTransitionLink.href = new URL('aktualisieren.html',pfUpdateScope);
+pfTransitionLink.textContent = 'Altdaten und Wiederherstellung öffnen';
+document.getElementById('storageRetry').after(pfTransitionLink);
+
 let pfBootValidated = false;
 
 async function pfProbeRelease() {
