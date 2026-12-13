@@ -195,12 +195,10 @@ async function newPage(suffix, fn) {
    const confirmation=await p.evaluate(()=>document.getElementById('checkStatus').textContent);
    assert.match(confirmation,/abgeschlossen/);
   }
-  if(engine==='Chromium'){
-   await ctx.setOffline(true);
-   await p.goto(scopeURL(scope));
-   await expectVersion(p,'0.8.14');
-   await compare(p,snapshot);
-  }
+  await set(scope,join(root,'unavailable-program-server'));
+  await p.goto(scopeURL(scope),{waitUntil:'domcontentloaded'});
+  await expectVersion(p,'0.8.14');
+  await compare(p,snapshot);
  }));
  await test('UP07 LIVE 0.8.5 auf gemeinsamen lokalen Build',()=>newPage('live',async(p,ctx,scope)=>{
   await enter(p,scope,'live');
@@ -235,14 +233,12 @@ async function newPage(suffix, fn) {
   await compare(p,snapshot);
   await set(scope,chosen());
   await check(p);
-  if(engine==='Chromium'){
-   await ctx.setOffline(true);
-   await p.goto(scopeURL(scope));
-   await expectVersion(p,'0.8.11');
-   await compare(p,snapshot);
-   await ctx.setOffline(false);
-   await check(p);
-  }
+  await set(scope,join(root,'unavailable-program-server'));
+  await p.goto(scopeURL(scope),{waitUntil:'domcontentloaded'});
+  await expectVersion(p,'0.8.11');
+  await compare(p,snapshot);
+  await set(scope,chosen());
+  await check(p);
  }));
  await test('UP11–UP12 Quotenfehler und beschädigte Sicherung',()=>newPage('backup',async(p,ctx,scope)=>{
   await enter(p,scope);
