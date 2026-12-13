@@ -23,7 +23,7 @@ const documents=[{
   rules:[
     {id:'garantie',kind:'warranty',start:date,end:'2027-03-05',reminder:30,done:false,notes:'Synthetische Garantie'},
     {id:'pfand',kind:'deposit',start:date,end:'2027-03-05',reminder:3,done:false,amount:200,
-     refunds:[{id:'erste-rueckgabe',amount:129,bookingId:'erstattung'}]}
+     refunds:[{id:'erste-rueckgabe',date,amount:129,bookingId:'erstattung'}]}
   ]
 }];
 const main={
