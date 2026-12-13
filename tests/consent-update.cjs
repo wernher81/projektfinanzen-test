@@ -434,7 +434,7 @@ async function newPage(suffix, fn) {
   await enter(p,scope,'test',false,{truncated});
   const snapshot=await read(p);
   await check(p,false);
-  await p.waitForFunction(()=>!$('checkStatus').hidden&&$('checkStatus').textContent.length>0);
+  await p.waitForFunction(()=>!$('checkStatus').hidden&&$('checkStatus').textContent.length>0,null,{timeout:35000});
   assert.equal(await p.locator('#applyUpdate').isVisible(),false);
   await expectVersion(p,'0.8.11');
   await compare(p,snapshot);

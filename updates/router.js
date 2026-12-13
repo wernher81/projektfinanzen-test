@@ -25,11 +25,24 @@ const core = release => ({version:release.version, channel:release.channel, sche
 const releasePath = (release, file = 'index.html') => 'pf-app/' + release.id + '/' + file;
 const cacheName = release => namespace + release.id;
 
+async function download(path, read) {
+ const controller = new AbortController();
+ const deadline = setTimeout(()=>controller.abort(),20_000);
+ try {
+  const response = await fetch(path,{cache:'no-store',credentials:'same-origin',redirect:'error',signal:controller.signal});
+  return await read(response);
+ } catch (error) {
+  if (controller.signal.aborted) throw Error('Der Download wurde unterbrochen. Bitte versuche es erneut.');
+  throw error;
+ } finally { clearTimeout(deadline); }
+}
+
 async function getRelease(target) {
  if (!id(target)) throw Error('Ungültige Programmfassung.');
- const response = await fetch(url('pf-artifacts/' + target + '/release.json'), {cache:'no-store', credentials:'same-origin', redirect:'error'});
- if (!response.ok) throw Error('Die Programmfassung ist derzeit nicht abrufbar.');
- const release = await response.json();
+ const release = await download(url('pf-artifacts/' + target + '/release.json'), response => {
+  if (!response.ok) throw Error('Die Programmfassung ist derzeit nicht abrufbar.');
+  return response.json();
+ });
  if (release.id !== target || !version(release.version) || release.channel !== config.channel ||
      release.schema !== 2 || !Array.isArray(release.files) || release.files.length < 3 || release.files.length > 200 ||
      !release.files.every(file => Array.isArray(file) && file.length === 4 && asset(file[0]) &&
@@ -54,8 +67,7 @@ async function stage(release) {
  for (const file of release.files) {
   const local = url(releasePath(release, file[0]));
   const remote = url('pf-artifacts/' + release.id + '/' + file[0] + '.pfdata');
-  const response = await fetch(remote, {cache:'no-store', credentials:'same-origin', redirect:'error'});
-  await cache.put(local, await verifiedFile(response, file));
+  await cache.put(local, await download(remote, response => verifiedFile(response, file)));
  }
 }
 async function complete(release) {
@@ -288,9 +300,10 @@ async function handle(source, data) {
  if (build !== state.active.id) throw Error('Diese App-Fassung ist nicht freigegeben.');
  if (data.type === 'PF_CHECK') {
   if (state.pending) throw Error('Aktualisierung läuft bereits.');
-  const response = await fetch(url('pf-available.json'), {cache:'no-store', credentials:'same-origin', redirect:'error'});
-  if (!response.ok) throw Error('Updatesuche derzeit nicht möglich.');
-  const {target} = await response.json();
+  const {target} = await download(url('pf-available.json'),response => {
+   if (!response.ok) throw Error('Updatesuche derzeit nicht möglich.');
+   return response.json();
+  });
   if (!target || target === state.active.id) return {available:null};
   const candidate = await getRelease(target);
   if (!newer(candidate.version, state.active.version)) return {available:null};
