@@ -384,6 +384,50 @@ async function newPage(suffix, fn) {
   const reasons=(await read(p)).points.map(point=>point.reason);
   assert(reasons.includes('update')&&reasons.includes('beforeRestore'));
  }));
+ await test('UP21 Journalverlust und Infrastrukturwechsel ohne stillen Rücksprung',()=>newPage('journal',async(p,ctx,scope)=>{
+  await enter(p,scope,'test',false);
+  await check(p);
+  await p.locator('#applyUpdate').click();
+  await expectVersion(p,'0.8.12');
+  const snapshot=await read(p);
+  await p.goto(base+'/observer');
+  await p.evaluate(path=>new Promise((resolve,reject)=>{
+   const request=indexedDB.deleteDatabase('pf-release:'+path+':journal');
+   request.onsuccess=resolve;
+   request.onerror=()=>reject(request.error);
+  }),new URL(scopeURL(scope)).pathname);
+  let response=await p.goto(scopeURL(scope));
+  assert.equal(response.status(),503);
+  await set(scope,chosen(),{worker:'sw.js'});
+  await p.evaluate(async()=>{
+   const registration=await navigator.serviceWorker.getRegistration();
+   await Promise.race([
+    new Promise((resolve,reject)=>{
+     registration.addEventListener('updatefound',()=>{
+      const worker=registration.installing;
+      const inspect=()=>{
+       if(worker.state==='redundant')resolve();
+       if(worker.state==='activated')reject(Error('Infrastruktur darf keine Standardfreigabe rekonstruieren.'));
+      };
+      worker.addEventListener('statechange',inspect);
+      inspect();
+     },{once:true});
+     registration.update().catch(reject);
+    }),
+    new Promise((_,reject)=>setTimeout(()=>reject(Error('Ergebnis des Infrastrukturwechsels fehlt.')),20_000))
+   ]);
+  });
+  await p.goto(scopeURL(scope)+'aktualisieren.html');
+  assert.equal(await p.locator('#transitionStart').isVisible(),false);
+  await p.locator('summary').click();
+  const next=p.waitForEvent('download');
+  await p.locator('#transitionExport').click();
+  const archive=JSON.parse(await fs.readFile(await (await next).path(),'utf8'));
+  assert.equal(archive.sha256,createHash('sha256').update(archive.payload).digest('hex'));
+  assert.deepEqual(JSON.parse(archive.payload).data,snapshot.state.data);
+  response=await p.goto(scopeURL(scope));
+  assert.equal(response.status(),503);
+ }));
  } finally { await browser.close(); }
  if(errors.length){console.error(errors.length,'Prüfgruppen fehlgeschlagen');process.exitCode=1;}
 })().catch(error=>{console.error(error);process.exitCode=1});
