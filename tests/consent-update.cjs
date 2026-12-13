@@ -12,6 +12,7 @@ const engine = process.env.PF_ENGINE || 'Chromium';
 const browserType = engine==='WebKit' ? webkit : chromium;
 const launch = engine==='WebKit' ? {executablePath:process.env.WEBKIT_WRAPPER} :
  {executablePath:process.env.CHROMIUM_EXECUTABLE || '/usr/bin/chromium', args:['--no-sandbox']};
+const readNotice = 'qa-bereits-gelesen';
 const errors = [];
 const runId = (process.env.PF_LAB_RUN || '').replace(/[^a-zA-Z0-9]/g,'');
 const testFilter = new RegExp(process.env.PF_TEST_FILTER || '.');
@@ -41,7 +42,7 @@ async function expectVersion(p, wanted) {
 }
 async function seed(p) {
  if (await p.locator('#welcomeStart').isVisible()) await p.locator('#welcomeStart').click();
- await p.evaluate(async fixture=>{
+ await p.evaluate(async ({fixture,readNotice})=>{
   backupSet({...backupSettings(),days:0,internalEnabled:false,internalProtection:false});
   const profile=RELEASE_PROFILE, pref=profile.settingsPrefix;
   for (const [k,v] of Object.entries({
@@ -49,23 +50,28 @@ async function seed(p) {
    [pref+'sortDate']:'desc',[pref+'grouping']:'none',[profile.favorites]:'[]',[profile.authorName]:'Synthetisches Profil',
    [profile.autoUpdate]:'off',[pref+'icon-confirmed']:'4'
   })) localStorage.setItem(k,v);
+  const notices=JSON.parse(localStorage.getItem(profile.messageKey)||'null')||{items:[],legacy:[],read:[]};
+  notices.read=[...new Set([...notices.read,readNotice])];
+  localStorage.setItem(profile.messageKey,JSON.stringify(notices));
   await replaceState(fixture,s);
   const marker = await runInternalBackup('manual');
   document.querySelectorAll('dialog[open]').forEach(dialog=>dialog.close());
- },data);
+ },{fixture:data,readNotice});
  await p.waitForFunction(()=>!internalBackupBusy);
 }
 async function read(p) {
  return p.evaluate(async ()=>{
   const preferences=snapshotPreferences();
+  const readNotices=JSON.parse(preferences[RELEASE_PROFILE.messageKey]||'null')?.read||[];
   delete preferences[RELEASE_PROFILE.messageKey];
-  return {state:await readState(),preferences,points:await readInternal(internalIndexKey)||[]};
+  return {state:await readState(),preferences,readNotices,points:await readInternal(internalIndexKey)||[]};
  });
 }
 async function compare(p, prev, count = 0) {
  const after = await read(p);
  assert.deepEqual(after.state,prev.state);
  assert.deepEqual(after.preferences,prev.preferences);
+ assert(prev.readNotices.every(id=>after.readNotices.includes(id)),'Vorhandener Lesestatus ging verloren.');
  assert.equal(after.points.length,prev.points.length+count);
  assert.deepEqual(after.points.slice(count),prev.points);
  if (count) {
@@ -77,7 +83,10 @@ async function compare(p, prev, count = 0) {
   });
   assert.equal(snapshot.reason,'update'); assert.equal(snapshot.verified,true);
   assert.deepEqual(snapshot.data,prev.state.data);
-  delete snapshot.settings[await p.evaluate(()=>RELEASE_PROFILE.messageKey)];
+  const noticeKey=await p.evaluate(()=>RELEASE_PROFILE.messageKey);
+  const savedReadNotices=JSON.parse(snapshot.settings[noticeKey]||'null')?.read||[];
+  assert(prev.readNotices.every(id=>savedReadNotices.includes(id)),'Lesestatus fehlt im Wiederherstellungspunkt.');
+  delete snapshot.settings[noticeKey];
   assert.deepEqual(snapshot.settings,prev.preferences);
  }
  return after;
@@ -132,6 +141,7 @@ async function newPage(suffix, fn) {
  await test('UP01–UP06 Bestand TEST, Später, neuer Infrastruktur-Worker und drei Versionswechsel',()=>newPage('chain',async(p,ctx,scope)=>{
   await enter(p,scope);
   const original=await read(p);
+  assert(original.readNotices.includes(readNotice),'Synthetischer Lesestatus fehlt im Ausgangsstand.');
   assert.equal(original.state.data.entries[0].receipts[0].data,marker);
   await check(p);
   assert.match(await p.locator('#availableVersion').textContent(),/0\.8\.12/);
