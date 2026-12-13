@@ -1,0 +1,327 @@
+'use strict';
+
+// The generated entry gives the router one immutable baseline and one channel.
+const config = self.PF_ROUTER;
+const scope = new URL(self.registration.scope);
+const url = path => new URL(path, scope);
+const namespace = 'pf-release:' + scope.pathname + ':';
+const dataDB = config.database;
+const missing = 'Die freigegebene App-Fassung ist in diesem Browser nicht vollständig verfügbar.';
+let queue = Promise.resolve();
+const serial = fn => {
+ const result = queue.then(fn);
+ queue = result.catch(() => {});
+ return result;
+};
+const hash = async bytes =>
+ Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), n => n.toString(16).padStart(2, '0')).join('');
+const textHash = text => hash(new TextEncoder().encode(text));
+const version = value => /^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(value || '');
+const id = value => /^[a-f0-9]{64}$/.test(value || '');
+const asset = value => typeof value === 'string' && value.split('/').every(part =>
+ /^[a-zA-Z0-9_.-]+$/.test(part) && part !== '.' && part !== '..');
+const newer = (a, b) => a.split('.').map((n, i) => Number(n) - Number(b.split('.')[i])).find(Boolean) > 0;
+const core = release => ({version:release.version, channel:release.channel, schema:release.schema, files:release.files});
+const releasePath = (release, file = 'index.html') => 'pf-app/' + release.id + '/' + file;
+const cacheName = release => namespace + release.id;
+
+async function getRelease(target) {
+ if (!id(target)) throw Error('Ungültige Programmfassung.');
+ const response = await fetch(url('pf-artifacts/' + target + '/release.json'), {cache:'no-store', credentials:'same-origin', redirect:'error'});
+ if (!response.ok) throw Error('Die Programmfassung ist derzeit nicht abrufbar.');
+ const release = await response.json();
+ if (release.id !== target || !version(release.version) || release.channel !== config.channel ||
+     release.schema !== 2 || !Array.isArray(release.files) || release.files.length < 3 || release.files.length > 200 ||
+     !release.files.every(file => Array.isArray(file) && file.length === 4 && asset(file[0]) &&
+       id(file[1]) && Number.isSafeInteger(file[2]) && file[2] > 0 && file[2] < 30_000_000 &&
+       ['text/html','text/css','text/javascript','application/json','application/manifest+json','image/png','image/svg+xml','application/octet-stream','application/wasm'].includes(file[3])) ||
+     new Set(release.files.map(file => file[0])).size !== release.files.length ||
+     !['index.html','update-client.js','update-start.js','release.js','state.js'].every(name => release.files.some(file => file[0] === name)) ||
+     typeof release.notes !== 'string' || release.notes.length > 800 || await textHash(JSON.stringify(core(release))) !== target) {
+  throw Error('Die Programmfassung konnte nicht eindeutig geprüft werden.');
+ }
+ return release;
+}
+
+async function verifiedFile(response, file) {
+ if (!response?.ok) throw Error('Programmdatei fehlt: ' + file[0]);
+ const bytes = await response.arrayBuffer();
+ if (bytes.byteLength !== file[2] || await hash(bytes) !== file[1]) throw Error('Programmdatei beschädigt: ' + file[0]);
+ return new Response(bytes, {headers:{'Content-Type':file[3], 'Cache-Control':'no-store', 'X-Content-Type-Options':'nosniff'}});
+}
+async function stage(release) {
+ const cache = await caches.open(cacheName(release));
+ for (const file of release.files) {
+  const local = url(releasePath(release, file[0]));
+  const remote = url('pf-artifacts/' + release.id + '/' + file[0] + '.pfdata');
+  const response = await fetch(remote, {cache:'no-store', credentials:'same-origin', redirect:'error'});
+  await cache.put(local, await verifiedFile(response, file));
+ }
+}
+async function complete(release) {
+ const cache = await caches.open(cacheName(release));
+ for (const file of release.files) await verifiedFile(await cache.match(url(releasePath(release, file[0]))), file);
+}
+async function serve(release, name) {
+ const file = release.files.find(entry => entry[0] === name);
+ if (!file) return new Response(null, {status:404});
+ const cached = await caches.open(cacheName(release));
+ return verifiedFile(await cached.match(url(releasePath(release, name))), file);
+}
+
+function openDB(name, initialize = null) {
+ return new Promise((resolve, reject) => {
+  const request = indexedDB.open(name);
+  request.onupgradeneeded = () => {
+   if (initialize) initialize(request.result);
+   else request.transaction.abort();
+  };
+  request.onsuccess = () => resolve(request.result);
+  request.onerror = () => reject(Error('Lokaler Speicher ist nicht verfügbar.'));
+  request.onblocked = () => reject(Error('Ein anderes App-Fenster verwendet den lokalen Speicher.'));
+ });
+}
+function storeRequest(db, store, work, mode = 'readonly') {
+ return new Promise((resolve, reject) => {
+  const tx = db.transaction(store, mode);
+  let collect;
+  try { collect = work(tx.objectStore(store)); }
+  catch (error) { tx.abort(); reject(error); }
+  tx.oncomplete = () => resolve(collect?.());
+  tx.onabort = () => reject(tx.error || Error('Lokaler Schreibvorgang abgebrochen.'));
+ });
+}
+async function journal(next) {
+ const db = await openDB(namespace + 'journal', current => current.createObjectStore('journal'));
+ try {
+  return await storeRequest(db, 'journal', store => {
+   const read = store.get('pin');
+   if (next) read.onsuccess = () => store.put(next(read.result), 'pin');
+   return () => read.result;
+  }, next ? 'readwrite' : 'readonly');
+ } finally { db.close(); }
+}
+async function updateJournal(check, next) {
+ const before = await journal();
+ if (!check(before)) throw Error('Der Aktualisierungsstand hat sich geändert. Bitte erneut prüfen.');
+ const epoch = crypto.randomUUID();
+ await journal(current => current?.epoch === before.epoch ? {...next(current), epoch} : current);
+ const after = await journal();
+ if (after?.epoch !== epoch) throw Error('Der Aktualisierungsstand hat sich geändert. Bitte erneut prüfen.');
+ return after;
+}
+function recovery(reason = missing, status = 503) {
+ return new Response('<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ProjektFinanzen</title><h1>ProjektFinanzen</h1><p>' + reason + '</p><p><a href="' + url('aktualisieren.html').pathname + '">Aktualisierung und Wiederherstellung öffnen</a></p>', {
+  status, headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}
+ });
+}
+const maintenance = () => recovery('Die Aktualisierung läuft in einem anderen Fenster. Bitte öffne ProjektFinanzen anschließend erneut.', 409);
+
+self.addEventListener('install', event => event.waitUntil(serial(async () => {
+ const existing = await journal();
+ if (!existing) {
+  const baseline = await getRelease(config.baseline);
+  await stage(baseline);
+  await complete(baseline);
+  const bridge = await caches.open(namespace+'bridge');
+  await bridge.addAll(['aktualisieren.html','pf-transition.js','pf-transition.css'].map(name =>
+   new Request(url(name), {cache:'reload'})));
+  await journal(current => current || {epoch:crypto.randomUUID(), active:baseline, baseline, lastGood:baseline, prepared:null, pending:null});
+ }
+ // This changes infrastructure only. It never advances the pinned app release.
+ await self.skipWaiting();
+})));
+self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
+
+async function currentPin() {
+ let state = await journal();
+ if (!state?.active) throw Error(missing);
+ const pending = state.pending;
+ if (pending && Date.now() > pending.expires) {
+  state = await updateJournal(current => current.pending?.token === pending.token, current => ({...current, pending:null}));
+ }
+ return state;
+}
+async function permittedTrial(pending, target, requestURL, event) {
+ return pending?.phase === 'boot' && pending.target.id === target &&
+  requestURL.searchParams.get('pf-update') === pending.token && Boolean(event.resultingClientId);
+}
+
+async function navigate(event, requestURL, relative) {
+ return serial(async () => {
+  const state = await currentPin();
+  const match = relative.match(/^pf-app\/([a-f0-9]{64})\/index\.html$/);
+  if (match && await permittedTrial(state.pending, match[1], requestURL, event)) {
+   if (state.pending.trialClient && state.pending.trialClient !== event.resultingClientId) return maintenance();
+   await complete(state.pending.target);
+   await updateJournal(x => x.pending?.token === state.pending.token, x =>
+    ({...x, pending:{...x.pending, trialClient:event.resultingClientId}}));
+   return serve(state.pending.target, 'index.html');
+  }
+  if (state.pending) {
+   const owner = await self.clients.get(state.pending.trialClient || state.pending.owner);
+   if (owner) return maintenance();
+   await updateJournal(x => x.pending?.token === state.pending.token, x => ({...x, pending:null}));
+  }
+  const link = url(releasePath(state.active));
+  for (const [key, val] of requestURL.searchParams) if (key !== 'pf-update') link.searchParams.append(key, val);
+  if (!match || match[1] !== state.active.id || requestURL.searchParams.has('pf-update')) return Response.redirect(link);
+  await complete(state.active);
+  return serve(state.active, 'index.html');
+ });
+}
+
+self.addEventListener('fetch', event => {
+ const requestURL = new URL(event.request.url);
+ if (requestURL.origin !== scope.origin || !requestURL.pathname.startsWith(scope.pathname) || event.request.method !== 'GET') return;
+ const relative = requestURL.pathname.slice(scope.pathname.length);
+ if (event.request.mode === 'navigate' && (relative === '' || relative === 'index.html' || relative.startsWith('pf-app/'))) {
+  event.respondWith(navigate(event, requestURL, relative).catch(() => recovery()));
+  return;
+ }
+ if (['aktualisieren.html','pf-transition.js','pf-transition.css'].includes(relative)) {
+  event.respondWith(caches.open(namespace+'bridge').then(cache => cache.match(url(relative))).then(
+   cached => cached || fetch(event.request)));
+  return;
+ }
+ if (relative === 'manifest.json') {
+  event.respondWith(journal().then(state => serve(state.active,'manifest.json')).catch(() => new Response(null,{status:503})));
+  return;
+ }
+ if (relative.startsWith('pf-app/')) {
+  event.respondWith((async () => {
+   const [, target, ...segments] = relative.split('/');
+   const name = segments.join('/');
+   if (!id(target) || !asset(name) || name === 'index.html') return new Response(null, {status:404});
+   const state = await journal();
+   const trial = state?.pending;
+   const descriptor = [state?.active, state?.lastGood, state?.previous].find(release => release?.id === target) ||
+    (trial?.target.id === target && event.clientId === trial.trialClient ? trial.target : null);
+   return descriptor ? serve(descriptor, name) : new Response(null, {status:404});
+  })().catch(() => new Response(null, {status:503})));
+  return;
+ }
+ // Already open legacy root clients still ask for resources such as PDF/OCR workers.
+ // Serve their baseline only. A candidate file is never a fallback for those requests.
+ if (asset(relative) && !relative.startsWith('pf-artifacts/') &&
+     relative !== 'sw.js' && relative !== 'pf-available.json' && relative !== 'lab-versions.json') {
+  event.respondWith((async () => {
+   const state = await journal();
+   const icon = state.active.files.find(item => item[0] === relative && relative.endsWith('.png'));
+   return serve(icon ? state.active : state.baseline, relative);
+  })().catch(() => new Response(null,{status:503})));
+ }
+});
+
+async function listWindows() {
+ const windows = await self.clients.matchAll({type:'window', includeUncontrolled:true});
+ return windows.filter(client => client.url.startsWith(scope.href));
+}
+function sourceRelease(source) {
+ return new URL(source.url).pathname.slice(scope.pathname.length).match(/^pf-app\/([a-f0-9]{64})\/index\.html$/)?.[1];
+}
+async function assertSingle(source) {
+ const windows = await listWindows();
+ if (windows.length !== 1 || windows[0].id !== source.id) throw Error('Bitte schließe die weiteren ProjektFinanzen-Fenster.');
+}
+async function readVerifiedBackup(proof) {
+ if (!proof || !/^internal-backups:[a-zA-Z0-9-]+$/.test(proof.backup || '') || !id(proof.preferences)) {
+  throw Error('Nachweis der Datensicherung fehlt.');
+ }
+ const db = await openDB(dataDB);
+ let result;
+ try {
+  if (db.version !== 2 || !db.objectStoreNames.contains('state')) throw Error('Eine gesondert abgesicherte Datenbankmigration ist erforderlich.');
+  result = await storeRequest(db, 'state', store => {
+   const requests = [proof.backup,'main','revision','internal-backups:index'].map(key => store.get(key));
+   return () => requests.map(request => request.result);
+  });
+ } finally { db.close(); }
+ const [backup, current, revision, index] = result;
+ if (!backup || backup.meta?.reason !== 'update' || backup.meta?.revision !== revision ||
+     !index?.some(meta => meta.id === proof.backup && meta.revision === revision) ||
+     backup.compression || typeof backup.payload !== 'string') throw Error('Der Wiederherstellungspunkt ist nicht lesbar oder nicht mehr aktuell.');
+ const envelope = JSON.parse(backup.payload);
+ if (envelope.format !== 'ProjektFinanzen-backup' || envelope.formatVersion !== 2 ||
+     await textHash(envelope.payload) !== envelope.sha256) throw Error('Die Datensicherung konnte nicht verifiziert werden.');
+ const restored = JSON.parse(envelope.payload);
+ if (JSON.stringify(restored.data) !== JSON.stringify(current ?? {version:1,projects:[],entries:[]}) ||
+     await textHash(JSON.stringify(restored.preferences)) !== proof.preferences) throw Error('Der gesicherte Datenbestand oder die Einstellungen haben sich geändert.');
+}
+const info = release => ({id:release.id, version:release.version, notes:release.notes});
+async function handle(source, data) {
+ const state = await currentPin();
+ if (data.type === 'PF_ROUTER') return {scope:scope.href, active:info(state.active)};
+ if (data.type === 'PF_REPAIR' && new URL(source.url).pathname === url('aktualisieren.html').pathname) {
+  await stage(state.active);
+  await complete(state.active);
+  return {};
+ }
+ const build = sourceRelease(source);
+ if (data.type === 'PF_FINISH') {
+  const pending = state.pending;
+  if (pending?.phase !== 'boot' || pending.target.id !== build || pending.trialClient !== source.id ||
+      pending.token !== data.token || data.preferences !== pending.proof.preferences) throw Error('Freigabe für diese App-Fassung fehlt.');
+  await assertSingle(source);
+  await readVerifiedBackup(pending.proof);
+  await complete(pending.target);
+  await updateJournal(x => x.pending?.token === pending.token && x.active.id === state.active.id, x =>
+    ({...x, previous:x.active, active:pending.target, lastGood:pending.target, prepared:null, pending:null,
+      lastApproval:{source:x.active.id, target:pending.target.id, agreedAt:pending.agreedAt, completedAt:Date.now(), backup:pending.proof.backup}}));
+  return {installed:pending.target.version};
+ }
+ if (data.type === 'PF_CANCEL' && state.pending?.token === data.token &&
+     (state.pending.owner === source.id || state.pending.trialClient === source.id)) {
+  await updateJournal(x => x.pending?.token === data.token, x => ({...x, pending:null}));
+  return {};
+ }
+ if (build !== state.active.id) throw Error('Diese App-Fassung ist nicht freigegeben.');
+ if (data.type === 'PF_CHECK') {
+  if (state.pending) throw Error('Aktualisierung läuft bereits.');
+  const response = await fetch(url('pf-available.json'), {cache:'no-store', credentials:'same-origin', redirect:'error'});
+  if (!response.ok) throw Error('Updatesuche derzeit nicht möglich.');
+  const {target} = await response.json();
+  if (!target || target === state.active.id) return {available:null};
+  const candidate = await getRelease(target);
+  if (!newer(candidate.version, state.active.version)) return {available:null};
+  if (state.prepared?.id !== candidate.id) {
+   await stage(candidate);
+   await complete(candidate);
+   await updateJournal(x => !x.pending && x.active.id === state.active.id, x => ({...x, prepared:candidate}));
+  } else {
+   try { await complete(candidate); }
+   catch { await stage(candidate); await complete(candidate); }
+  }
+  return {available:info(candidate)};
+ }
+ if (data.type === 'PF_AGREE') {
+  if (state.pending || !state.prepared || data.id !== state.prepared.id) throw Error('Die geprüfte Zielversion ist nicht mehr verfügbar.');
+  if (new URL(source.url).searchParams.has('demo')) throw Error('Updates bitte aus der persönlichen App starten.');
+  await assertSingle(source);
+  await complete(state.prepared);
+  const token = crypto.randomUUID();
+  await updateJournal(x => !x.pending && x.prepared?.id === data.id && x.active.id === state.active.id, x =>
+   ({...x, pending:{phase:'backup', token, owner:source.id, target:x.prepared, agreedAt:Date.now(), expires:Date.now()+180_000}}));
+  return {token};
+ }
+ if (state.pending?.owner !== source.id || state.pending.token !== data.token) throw Error('Die Zustimmung zur Aktualisierung ist nicht mehr gültig.');
+ if (data.type === 'PF_BACKUP' && state.pending.phase === 'backup') {
+  await assertSingle(source);
+  await readVerifiedBackup(data.proof);
+  await complete(state.pending.target);
+  await updateJournal(x => x.pending?.token === data.token && x.active.id === state.active.id, x =>
+   ({...x, pending:{...x.pending, phase:'boot', proof:data.proof}}));
+  const next = url(releasePath(state.pending.target));
+  next.searchParams.set('pf-update', data.token);
+  return {url:next.href};
+ }
+ throw Error('Unbekannter Aktualisierungsschritt.');
+}
+
+self.addEventListener('message', event => {
+ const {source, data} = event;
+ const port = event.ports[0];
+ if (!port || !source?.url?.startsWith(scope.href) || typeof data?.type !== 'string' || !data.type.startsWith('PF_')) return;
+ event.waitUntil(serial(() => handle(source, data)).then(value => port.postMessage({ok:true, value}),
+  error => port.postMessage({ok:false, error:error.message})));
+});

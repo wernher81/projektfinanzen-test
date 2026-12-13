@@ -20,7 +20,7 @@ for channel, directory in [("test", test), ("live", live)]:
     for icon in manifest["icons"]:
         src = icon["src"]
         url = urlsplit(src)
-        assert not url.netloc and url.query == "ci=2", src
+        assert not url.netloc and url.query == "ci=3", src
         with Image.open(directory / url.path) as source:
             raster = source.convert("RGB")
             assert raster.size == tuple(map(int, icon["sizes"].split("x"))), src

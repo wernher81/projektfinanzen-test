@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ProjektFinanzen · Aktualisierung</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="stylesheet" href="./pf-transition.css">
+<main>
+<h1>ProjektFinanzen</h1>
+<p>Bereite die Aktualisierung im bisherigen App-Kontext vor. Die Vorbereitung verändert deine Finanzdaten nicht.</p>
+<p id="transitionStatus" role="status">Die bisherige App-Fassung wird vorbereitet …</p>
+<p><a href="./" id="transitionStart" hidden>ProjektFinanzen öffnen</a></p>
+<button type="button" id="transitionRepair" hidden>Freigegebene App-Fassung erneut laden</button>
+<details><summary>Datensicherung im Fehlerfall</summary><p>Exportiert den Hauptbestand einschließlich Belegen und gespeicherter App-Einstellungen. Der Datenbestand bleibt unverändert.</p>
+<button type="button" id="transitionExport">Lokale Sicherungsdatei exportieren</button><p id="transitionExportStatus" role="status"></p></details>
+</main>
+<script src="./pf-transition.js"></script>
+</html>

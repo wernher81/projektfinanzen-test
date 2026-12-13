@@ -1,0 +1,5 @@
+:root { color-scheme: light dark; font: 1rem/1.5 system-ui; }
+body { margin: 0; padding: 1.5rem; }
+main { margin-inline: auto; max-width: 35rem; }
+a, button { font: inherit; }
+button { min-height: 44px; }

@@ -1,0 +1,364 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const {createHash} = require('node:crypto');
+const os = require('node:os');
+const {join} = require('node:path');
+const {chromium,webkit} = require('playwright');
+
+const root = process.env.PF_LAB_ROOT || '/workspace/pf-0812-fort';
+const run = join(root,'run');
+const base = process.env.PF_LAB_URL || 'http://127.0.0.1:3862';
+const engine = process.env.PF_ENGINE || 'Chromium';
+const browserType = engine==='WebKit' ? webkit : chromium;
+const launch = engine==='WebKit' ? {executablePath:process.env.WEBKIT_WRAPPER} :
+ {executablePath:process.env.CHROMIUM_EXECUTABLE || '/usr/bin/chromium', args:['--no-sandbox']};
+const errors = [];
+const testFilter = new RegExp(process.env.PF_TEST_FILTER || '.');
+const marker = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR9sAAAAASUVORK5CYII=';
+const data = {version:1, projects:[{id:'p',name:'Synthetische Werkstatt',budget:{cents:10000,mode:'own',period:'total'}},
+ {id:'child',name:'Synthetischer Innenausbau',parent:'p'}], entries:[{id:'e',project:'child',date:'2025-03-05',desc:'Montage',
+ cat:'Material',kind:'Ausgabe',cents:1879,company:'Beispielfirma',receipts:[{name:'Probe.png',data:marker}]}],
+ categories:[{name:'Material'}], companies:['Beispielfirma']};
+let browser;
+async function test(id, fn) {
+ if (!testFilter.test(id)) return;
+ try { await fn(); console.log('PASS',id,engine); }
+ catch(error) { errors.push(id); console.error('FAIL',id,engine,error); }
+}
+async function set(scope, root, overrides = {}) {
+ const file = join(run,scope+'.json');
+ await fs.writeFile(file+'.tmp',JSON.stringify({root,...overrides}));
+ await fs.rename(file+'.tmp',file);
+}
+const scopeURL = scope => base+'/'+scope+'/';
+const chosen = (scenario = 'test') => join(root,process.env['PF_'+scenario.toUpperCase()+'_BUILD'] || scenario+'-v4');
+const legacy = scenario => join(root,'old-'+scenario);
+
+async function expectVersion(p, wanted) {
+ await p.waitForFunction(wanted=>typeof s!=='undefined' && s && APP_RELEASE.version===wanted &&
+  Boolean(navigator.serviceWorker.controller),wanted,{timeout:45_000});
+}
+async function seed(p) {
+ if (await p.locator('#welcomeStart').isVisible()) await p.locator('#welcomeStart').click();
+ await p.evaluate(async fixture=>{
+  backupSet({...backupSettings(),days:0,internalEnabled:false,internalProtection:false});
+  const profile=RELEASE_PROFILE, pref=profile.settingsPrefix;
+  for (const [k,v] of Object.entries({
+   [profile.theme]:'dark',[pref+'palette']:'prism',[pref+'font-size']:'xl',[pref+'show-budgets']:'false',
+   [pref+'sortDate']:'desc',[pref+'grouping']:'none',[profile.favorites]:'[]',[profile.authorName]:'Synthetisches Profil',
+   [profile.autoUpdate]:'off',[pref+'icon-confirmed']:'4'
+  })) localStorage.setItem(k,v);
+  await replaceState(fixture,s);
+  const marker = await runInternalBackup('manual');
+  document.querySelectorAll('dialog[open]').forEach(dialog=>dialog.close());
+ },data);
+ await p.waitForFunction(()=>!internalBackupBusy);
+}
+async function read(p) {
+ return p.evaluate(async ()=>{
+  const preferences=snapshotPreferences();
+  delete preferences[RELEASE_PROFILE.messageKey];
+  return {state:await readState(),preferences,points:await readInternal(internalIndexKey)||[]};
+ });
+}
+async function compare(p, prev, count = 0) {
+ const after = await read(p);
+ assert.deepEqual(after.state,prev.state);
+ assert.deepEqual(after.preferences,prev.preferences);
+ assert.equal(after.points.length,prev.points.length+count);
+ assert.deepEqual(after.points.slice(count),prev.points);
+ if (count) {
+  const snapshot = await p.evaluate(async ()=>{
+   const row = (await readInternal(internalIndexKey))[0];
+   const stored = await readInternal(row.id);
+   const external = await backupRead(stored.payload);
+   return {reason:row.reason, data:external.v, verified:external.verified, settings:external.preferences};
+  });
+  assert.equal(snapshot.reason,'update'); assert.equal(snapshot.verified,true);
+  assert.deepEqual(snapshot.data,prev.state.data);
+  delete snapshot.settings[await p.evaluate(()=>RELEASE_PROFILE.messageKey)];
+  assert.deepEqual(snapshot.settings,prev.preferences);
+ }
+ return after;
+}
+async function enter(p, scope, scenario = 'test', withOldWorker = true, overrides = {}) {
+ const old = scenario==='test'?'0.8.11':'0.8.5';
+ const start = scopeURL(scope);
+ if (withOldWorker) {
+  await set(scope,legacy(scenario));
+  await p.goto(start);
+  await expectVersion(p,old);
+  await seed(p);
+ }
+ await set(scope,chosen(scenario),overrides);
+ await p.goto(start+'aktualisieren.html');
+ await p.locator('#transitionStart').click({timeout:45_000});
+ await expectVersion(p,old);
+ if (!withOldWorker) await seed(p);
+}
+async function ui(p) { await p.evaluate(()=>pfOpenUpdate()); }
+async function check(p, display = true) {
+ await ui(p);
+ const button=p.locator('#checkUpdate');
+ await button.click();
+ if (display) await p.locator('#applyUpdate').waitFor({timeout:45_000});
+}
+async function newPage(suffix, fn) {
+ const ctx = await browser.newContext({acceptDownloads:true});
+ const scope = engine.toLowerCase()+suffix;
+ try {
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(10_000);
+  await fn(page,ctx,scope);
+ } finally { await ctx.close(); }
+}
+
+(async()=>{
+ browser=await browserType.launch(launch);
+ try {
+ const releases = JSON.parse(await fs.readFile(join(chosen(),'lab-versions.json')));
+ const [first,second,third] = releases.candidates;
+ await test('UP01–UP06 Bestand TEST, Später, neuer Infrastruktur-Worker und drei Versionswechsel',()=>newPage('chain',async(p,ctx,scope)=>{
+  await enter(p,scope);
+  const original=await read(p);
+  assert.equal(original.state.data.entries[0].receipts[0].data,marker);
+  await check(p);
+  assert.match(await p.locator('#availableVersion').textContent(),/0\.8\.12/);
+  const attempted = scopeURL(scope)+'pf-app/'+first.id+'/index.html';
+  await p.goto(attempted);
+  await expectVersion(p,'0.8.11');
+  await check(p);
+  await p.locator('#updateLater').click();
+  await p.close();
+  p=await ctx.newPage();
+  await set(scope,chosen(),{worker:'sw.js'});
+  await p.goto(scopeURL(scope));
+  await expectVersion(p,'0.8.11');
+  await p.evaluate(async()=>{ await (await navigator.serviceWorker.getRegistration()).update(); });
+  await p.reload();
+  await expectVersion(p,'0.8.11');
+  await compare(p,original);
+  let snapshot=original;
+  for (const [i,target] of releases.candidates.entries()) {
+   await set(scope,chosen(),{target:target.id});
+   await check(p);
+   if (i===1) await set(scope,chosen(),{target:third.id});
+   await p.locator('#applyUpdate').click();
+   await expectVersion(p,target.version);
+   snapshot=await compare(p,snapshot,1);
+   const confirmation=await p.evaluate(()=>document.getElementById('checkStatus').textContent);
+   assert.match(confirmation,/abgeschlossen/);
+  }
+  if(engine==='Chromium'){
+   await ctx.setOffline(true);
+   await p.goto(scopeURL(scope));
+   await expectVersion(p,'0.8.14');
+   await compare(p,snapshot);
+  }
+ }));
+ await test('UP07 LIVE 0.8.5 auf gemeinsamen lokalen Build',()=>newPage('live',async(p,ctx,scope)=>{
+  await enter(p,scope,'live');
+  const snapshot=await read(p);
+  assert.equal(await p.evaluate(()=>db.name),'ProjektFinanzen');
+  await check(p);
+  await p.locator('#applyUpdate').click();
+  await expectVersion(p,'0.8.12');
+  await compare(p,snapshot,1);
+  const manifest=await p.locator('link[rel=manifest]').getAttribute('href');
+  assert.equal(new URL(manifest,p.url()).href,scopeURL(scope)+'manifest.json');
+ }));
+ await test('UP08–UP10 Download fehlt, verändert und offline; Bestand bleibt gepinnt',()=>newPage('download',async(p,ctx,scope)=>{
+  const stopped='pf-artifacts/'+first.id+'/state.js.pfdata';
+  await enter(p,scope,'test',false,{missing:stopped});
+  const snapshot=await read(p);
+  await check(p,false);
+  await p.waitForFunction(()=>/datei fehlt/.test($('checkStatus').textContent));
+  await set(scope,chosen(),{broken:stopped});
+  await check(p,false);
+  await p.waitForFunction(()=>/datei beschädigt/.test($('checkStatus').textContent));
+  await expectVersion(p,'0.8.11');
+  await compare(p,snapshot);
+  await set(scope,chosen());
+  await check(p);
+  if(engine==='Chromium'){
+   await ctx.setOffline(true);
+   await p.goto(scopeURL(scope));
+   await expectVersion(p,'0.8.11');
+   await compare(p,snapshot);
+   await ctx.setOffline(false);
+   await check(p);
+  }
+ }));
+ await test('UP11–UP12 Quotenfehler und beschädigte Sicherung',()=>newPage('backup',async(p,ctx,scope)=>{
+  await enter(p,scope,'test',false);
+  const snapshot=await read(p);
+  for (const fault of ['quota','damage']) {
+   await check(p);
+   await p.evaluate(fault=>{
+    const add=IDBObjectStore.prototype.add;
+    IDBObjectStore.prototype.add=function(value,key){
+     IDBObjectStore.prototype.add=add;
+     if (value?.meta?.reason==='update') {
+      if (fault==='quota') throw new DOMException('QA quota','QuotaExceededError');
+      value.payload+=' QA';
+     }
+     return add.call(this,value,key);
+    };
+   },fault);
+   await p.locator('#applyUpdate').click();
+   await p.waitForFunction(()=>/aus Sicherheitsgründen nicht durchgeführt/.test($('checkStatus').textContent));
+   await expectVersion(p,'0.8.11');
+   const actual = await read(p);
+   assert.deepEqual(actual.state,snapshot.state);
+   assert.deepEqual(actual.preferences,snapshot.preferences);
+   assert.deepEqual(actual.points,snapshot.points);
+  }
+ }));
+ await test('UP13–UP14 Mehrere Tabs und ungespeicherter Entwurf',()=>newPage('parallel',async(p,ctx,scope)=>{
+  await enter(p,scope,'test',false);
+  const snapshot=await read(p);
+  const other=await ctx.newPage();
+  await other.goto(scopeURL(scope));
+  await expectVersion(other,'0.8.11');
+  await check(p);
+  await p.locator('#applyUpdate').click();
+  await p.waitForFunction(()=>/weiteren ProjektFinanzen-Fenster/.test($('checkStatus').textContent));
+  await compare(p,snapshot);
+  await other.close();
+  await p.evaluate(()=>showPage('new'));
+  await p.locator('#desc').fill('Entwurf schützen');
+  await check(p);
+  await p.locator('#applyUpdate').click();
+  await p.waitForFunction(()=>/offene Eingaben/.test($('checkStatus').textContent));
+  assert.equal(await p.locator('#desc').inputValue(),'Entwurf schützen');
+  await compare(p,snapshot);
+ }));
+ await test('UP15 Freigegebener Cache fehlt, Reparatur lädt nur denselben Stand',()=>newPage('cache',async(p,ctx,scope)=>{
+  await enter(p,scope,'test',false);
+  await check(p);
+  await p.evaluate(async()=>{
+   const base = location.pathname.split('/pf-app/')[0]+'/';
+   const active = location.pathname.split('/pf-app/')[1].split('/')[0];
+   await caches.delete('pf-release:'+base+':'+active);
+  });
+  await p.goto(scopeURL(scope));
+  await p.getByText('Die freigegebene App-Fassung ist in diesem Browser nicht vollständig verfügbar.').waitFor();
+  await p.getByRole('link',{name:/Aktualisierung und Wiederherstellung öffnen/}).click();
+  await p.locator('#transitionRepair').click({timeout:45_000});
+  await p.waitForFunction(()=>document.querySelector('#transitionStatus').textContent.includes('wieder verfügbar'));
+  await p.locator('#transitionStart').click();
+  await expectVersion(p,'0.8.11');
+ }));
+ await test('UP16 Zustimmung abgebrochen, nach Browserneustart Altversion',async()=>{
+  const dir=await fs.mkdtemp(join(os.tmpdir(),'pf-consent-'));
+  const scope=engine.toLowerCase()+'restart';
+  const context=()=>browserType.launchPersistentContext(dir,launch);
+  let ctx=await context();
+  try {
+   let p=ctx.pages()[0]||await ctx.newPage();
+   await enter(p,scope,'test',false);
+   const snapshot=await read(p);
+   await check(p);
+   await p.evaluate(id=>{
+    // Keep the genuine click and recorded consent; let the browser close before the write.
+    pfCreateUpdateBackup=async()=>{ window.qaConsentReached=true; return new Promise(()=>{}); };
+   },first.id);
+   await p.locator('#applyUpdate').click({noWaitAfter:true});
+   await p.waitForFunction(()=>window.qaConsentReached);
+   await ctx.close();
+   ctx=await context();
+   p=ctx.pages()[0]||await ctx.newPage();
+   await p.goto(scopeURL(scope));
+   await expectVersion(p,'0.8.11');
+   await compare(p,snapshot);
+  } finally { await ctx.close(); }
+ });
+ await test('UP17 Abbruch während der Aktivierung',()=>newPage('interrupted',async(p,ctx,scope)=>{
+  await ctx.addInitScript(()=>{
+   if (!new URL(location.href).searchParams.has('pf-update')) return;
+   const open=IDBFactory.prototype.open;
+   IDBFactory.prototype.open=function(name,...args){
+    const req=open.call(this,name,...args);
+    if(name==='ProjektFinanzen_TEST'){ window.qaTrialPaused=true; return {}; }
+    return req;
+   };
+  });
+  await enter(p,scope,'test',false);
+  const snapshot=await read(p);
+  await check(p);
+  await p.locator('#applyUpdate').click();
+  await p.waitForFunction(()=>window.qaTrialPaused);
+  await p.close();
+  p=await ctx.newPage();
+  await p.goto(scopeURL(scope));
+  await expectVersion(p,'0.8.11');
+  await compare(p,snapshot,1);
+ }));
+ if (process.env.PF_BAD_BUILD) await test('UP18 Fehlerhafte Zielanwendung bleibt nach Probe gesperrt',()=>newPage('badboot',async(p,ctx,scope)=>{
+  const bad = join(root,process.env.PF_BAD_BUILD);
+  await enter(p,scope,'test',false);
+  const snapshot=await read(p);
+  await set(scope,bad);
+  await check(p);
+  await p.getByRole('button',{name:'Jetzt aktualisieren'}).click();
+  await p.waitForFunction(()=>document.querySelector('#storageStatusText')?.textContent.includes('Die App wurde nicht aktiviert.'));
+  await p.locator('#storageRetry').click();
+  await expectVersion(p,'0.8.11');
+  await compare(p,snapshot,1);
+ }));
+ await test('UP19 Schema 1 bleibt unverändert und ist als externe Datensicherung lesbar',()=>newPage('schemaone',async(p,ctx,scope)=>{
+  await p.goto(base+'/observer');
+  await p.evaluate(data=>new Promise((resolve,reject)=>{
+   const open=indexedDB.open('ProjektFinanzen_TEST',1);
+   open.onupgradeneeded=()=>open.result.createObjectStore('state');
+   open.onsuccess=()=>{
+    const db=open.result, tx=db.transaction('state','readwrite');
+    tx.objectStore('state').add(data,'main');
+    tx.oncomplete=()=>{db.close();resolve();};
+    tx.onabort=()=>reject(tx.error);
+   };
+  }),data);
+  await set(scope,chosen());
+  await p.goto(scopeURL(scope)+'aktualisieren.html');
+  await p.locator('#transitionStart').waitFor();
+  await p.locator('summary').click();
+  const next=p.waitForEvent('download');
+  await p.locator('#transitionExport').click();
+  const archive=JSON.parse(await fs.readFile(await (await next).path(),'utf8'));
+  assert.equal(archive.sha256,createHash('sha256').update(archive.payload).digest('hex'));
+  assert.deepEqual(JSON.parse(archive.payload).data,data);
+  await p.locator('#transitionStart').click();
+  await p.waitForFunction(()=>document.body.hasAttribute('data-storage-pending'));
+  const check=await p.evaluate(()=>new Promise((resolve,reject)=>{
+   const open=indexedDB.open('ProjektFinanzen_TEST');
+   open.onerror=()=>reject(open.error);
+   open.onsuccess=()=>{
+    const db=open.result, tx=db.transaction('state'), store=tx.objectStore('state');
+    const main=store.get('main'), keys=store.getAllKeys();
+    tx.oncomplete=()=>{resolve({version:db.version,main:main.result,keys:keys.result});db.close();};
+   };
+  }));
+  assert.deepEqual(check,{version:1,main:data,keys:['main']});
+ }));
+ await test('UP20 Wiederherstellung des Update-Punkts einschließlich Beleg',()=>newPage('restore',async(p,ctx,scope)=>{
+  await enter(p,scope,'test',false);
+  const snapshot=await read(p);
+  await check(p);
+  await p.locator('#applyUpdate').click();
+  await expectVersion(p,'0.8.12');
+  await compare(p,snapshot,1);
+  await p.evaluate(async()=>{
+   await replaceState({...s,entries:[]},s);
+   const id=(await readInternal(internalIndexKey)).find(row=>row.reason==='update').id;
+   void restoreInternalBackup(id);
+  });
+  const dialog=p.locator('dialog[open]').last();
+  await dialog.getByRole('button',{name:'Daten ersetzen'}).click();
+  await p.waitForFunction(()=>s?.entries[0]?.id==='e');
+  assert.deepEqual((await read(p)).state.data,snapshot.state.data);
+  const reasons=(await read(p)).points.map(point=>point.reason);
+  assert(reasons.includes('update')&&reasons.includes('beforeRestore'));
+ }));
+ } finally { await browser.close(); }
+ if(errors.length){console.error(errors.length,'Prüfgruppen fehlgeschlagen');process.exitCode=1;}
+})().catch(error=>{console.error(error);process.exitCode=1});
