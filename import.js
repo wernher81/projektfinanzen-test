@@ -268,14 +268,16 @@ function previewImport() {
  for (let i=sheet.headerIndex+1;i<sheet.rows.length;i++) {
   const row=sheet.rows[i], line=rowNumber(sheet,i);
   const dateValue=get(row,'date'), amountValue=get(row,'amount'), desc=get(row,'desc')||commonDesc;
-  const labels=[dateValue,get(row,'desc'),String(row.find(value=>String(value).trim())||'')].map(importHeader);
+  const rawLabels=[dateValue,get(row,'desc'),String(row.find(value=>String(value).trim())||'').trim()];
+  const labels=rawLabels.map(importHeader);
   const section=labels.some(value=>/^(?:gesamt(?:summe|betrag)?|summe|insgesamt|total|subtotal|zwischensumme)(?: |$)/.test(value));
   const namedTotal=get(row,'desc').trim()&&/^(?:gesamtsumme|summe|insgesamt|total|subtotal|zwischensumme)$/.test(importHeader(get(row,'desc')));
   const note=labels.some(value=>/^(?:hinweis(?:e)?|anmerkung(?:en)?|stand|erstellt am)(?: |$)/.test(value));
+  const markedNote=rawLabels.some(value=>/^(?:hinweise?|anmerkung(?:en)?|erstellt am)(?:\s*:|$)/i.test(value));
   const repeated=importExcel&&importHeader(dateValue)===importHeader(sheet.rows[sheet.headerIndex]?.[Number(map.date)])&&
    importHeader(amountValue)===importHeader(sheet.rows[sheet.headerIndex]?.[Number(map.amount)]);
   if (exclusions.some(([from,to])=>line>=from&&line<=to)||importExcel&&
-      (repeated||namedTotal||section&&!/^\d/.test(dateValue)||note&&!amountValue||!dateValue&&!amountValue)) {skipped++;continue}
+      (repeated||namedTotal||section&&!/^\d/.test(dateValue)||markedNote||note&&!amountValue||!dateValue&&!amountValue)) {skipped++;continue}
   const before=next.projects.length;
   try {
    const date=importDate(dateValue,importExcel,sheet.date1904,sheet.numeric?.[i].has(Number(map.date)));
