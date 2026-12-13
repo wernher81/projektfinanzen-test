@@ -70,3 +70,4 @@ Der Logo-Block nutzt den gemeinsamen zusätzlichen oberen Versatz von 18 CSS-Pix
 - [ ] Persistente Profile und Offline-Neustarts mit dem getrennten Programm-Object-Store nachgewiesen. Fehlendes optional-Icon verändert die Identität nicht. Fehlende notwendige Datei sperrt den Start.
 - [ ] Originaldatei zum gemeldeten XLSX-Fall lokal geprüft. Öffentlich dauerhaft ausschließlich synthetische Fixtures; Präfix-, Pfad-, Header-, Summen- und Bestätigungsregression grün.
 - [ ] Schema-1-Archiv einschließlich bisheriger binärer Sicherungspunkte und Einstellungen rückgelesen. Blockierter Upgrade-Aufruf verändert die Daten auch nach Schließen des konkurrierenden Fensters nicht.
+- [ ] Kanonisches statisches Bereitstellungsartefakt am vorhandenen App-Pfad geprüft. Beim Start einer Altinstallation bleibt die alte Laufzeit bis zur Zustimmung bestehen. Bei nachgewiesener Neuinstallation startet die veröffentlichte Fassung direkt.
