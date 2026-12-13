@@ -429,6 +429,63 @@ async function newPage(suffix, fn) {
   response=await p.goto(scopeURL(scope));
   assert.equal(response.status(),503);
  }));
+ await test('UP22 Verbindungsabbruch während einer Programmdatei',()=>newPage('transport',async(p,ctx,scope)=>{
+  const truncated='pf-artifacts/'+first.id+'/vendor/tesseract/worker.min.js.pfdata';
+  await enter(p,scope,'test',false,{truncated});
+  const snapshot=await read(p);
+  await check(p,false);
+  await p.waitForFunction(()=>!$('checkStatus').hidden&&$('checkStatus').textContent.length>0);
+  assert.equal(await p.locator('#applyUpdate').isVisible(),false);
+  await expectVersion(p,'0.8.11');
+  await compare(p,snapshot);
+  await set(scope,chosen());
+  await check(p);
+  assert.equal(await p.locator('#applyUpdate').isVisible(),true);
+  await compare(p,snapshot);
+ }));
+ await test('UP23 Änderung nach Sicherung verhindert überholte Freigabe',()=>newPage('revision',async(p,ctx,scope)=>{
+  await enter(p,scope,'test',false);
+  const witness=await ctx.newPage();
+  await witness.goto(base+'/observer');
+  await check(p);
+  await p.evaluate(()=>{
+   const prepare=pfCreateUpdateBackup;
+   pfCreateUpdateBackup=async()=>{
+    const proof=await prepare();
+    window.qaSaved=proof.backup;
+    await new Promise(resolve=>{window.qaResume=resolve;});
+    return proof;
+   };
+  });
+  await p.locator('#applyUpdate').click();
+  await p.waitForFunction(()=>Boolean(window.qaSaved));
+  await witness.evaluate(()=>new Promise((resolve,reject)=>{
+   const open=indexedDB.open('ProjektFinanzen_TEST');
+   open.onerror=()=>reject(open.error);
+   open.onsuccess=()=>{
+    const db=open.result, tx=db.transaction('state','readwrite'), store=tx.objectStore('state');
+    const req=store.get('main');
+    req.onsuccess=()=>{
+     const state=req.result;
+     state.entries[0].desc='Parallel bestätigte Buchung';
+     store.put(state,'main');
+     store.put('qa-parallel-revision','revision');
+    };
+    tx.oncomplete=()=>{db.close();resolve();};
+    tx.onabort=()=>reject(tx.error);
+   };
+  }));
+  await p.evaluate(()=>window.qaResume());
+  await p.waitForFunction(()=>/nicht mehr aktuell|haben sich geändert/.test($('checkStatus').textContent));
+  assert.doesNotMatch(await p.locator('#checkStatus').textContent(),/deine Daten bleiben erhalten/i);
+  await witness.close();
+  await p.goto(scopeURL(scope));
+  await expectVersion(p,'0.8.11');
+  const current=await read(p);
+  assert.equal(current.state.revision,'qa-parallel-revision');
+  assert.equal(current.state.data.entries[0].desc,'Parallel bestätigte Buchung');
+  assert.equal(current.state.data.entries[0].receipts[0].data,marker);
+ }));
  } finally { await browser.close(); }
  if(errors.length){console.error(errors.length,'Prüfgruppen fehlgeschlagen');process.exitCode=1;}
 })().catch(error=>{console.error(error);process.exitCode=1});

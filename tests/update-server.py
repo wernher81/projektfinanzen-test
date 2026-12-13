@@ -44,6 +44,10 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_header("Cache-Control","no-store")
             self.send_header("Content-Length",str(len(content)))
             self.end_headers()
+            if asset == settings.get("truncated"):
+                self.wfile.write(content[:max(1, len(content)//2)])
+                self.close_connection = True
+                return
             self.wfile.write(content)
         except (OSError,ValueError,KeyError):
             self.send_error(404)
