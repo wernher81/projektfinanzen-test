@@ -77,3 +77,9 @@ Die Darstellung wird vor dem Seitenaufbau aus vorhandenen gültigen Einstellunge
 Der Logo-Block nutzt den gemeinsamen zusätzlichen oberen Versatz von 18 CSS-Pixeln. Sein Platzbedarf im Fluss bleibt gleich. Gegen 0.8.11 werden Kopf, Titel, Aktionen und Folgeinhalt auf unveränderte Rechtecke geprüft.
 
 Vergleichbare Formular- und Bestätigungsdialoge verwenden die Schaltflächenkomponenten des CI-Handbuchs. TEST nutzt den Kurznamen „PF TEST“ und das Icon mit gelbem Band. Beide Varianten verwenden den Rahmen in #92f51a und behalten ihre PWA-Identitäten.
+
+### Update-Infrastruktur unabhängig vom App-Stand
+
+Die ausdrücklich freigegebene App-Fassung bleibt bei Worker-Wechsel und App-Neustart gepinnt. Version, Kanal und Fingerabdruck werden mit der Freigabe gespeichert. Programmdateien aus unterschiedlichen Paketen dürfen nicht gemischt werden. Der Wechsel setzt eine geprüfte vollständige interne Sicherung und einen erfolgreichen geschützten Anwendungsstart voraus. Fenster, Entwürfe und laufende Änderungen sind vor der Freigabe zu koordinieren. Eine Migration, deren Umkehrbarkeit nicht nachgewiesen ist, setzt vorher eine vollständige überprüfte externe Sicherung voraus. Das Labor prüft den Übergang von bestehenden APP-Installationen und zwei aufeinanderfolgende Folgeversionen. Seine Nachfolgeversionen sind rein lokal.
+
+Bei fehlendem Programmcache wird ausschließlich der freigegebene Fingerabdruck repariert. Bei fehlender eindeutiger Zustandsinformation bleiben Nutzerdaten unverändert und die App bietet einen sicheren Wiederherstellungszugang. Weder App- noch Browserdaten müssen für den Übergang gelöscht werden.

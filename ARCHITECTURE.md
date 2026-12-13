@@ -1,18 +1,65 @@
-# Updates mit ausdrücklicher Zustimmung
+# ProjektFinanzen · Aktualisierungsarchitektur
 
-## Befund am Stand 0.8.11
+Der stabile Startpfad, PWA-ID, Manifest-Scope und Name der Finanzdatenbank bleiben je Kanal erhalten. Die neue Architektur wird im Labor mit synthetischen Daten geprüft. Der bisherige Veröffentlichungsbefehl sperrt 0.8.12. Die überarbeitete Infrastruktur ist noch kein Veröffentlichungsartefakt.
 
-Die automatische Suche rief bei passender Versions- und Schemaantwort auch die Aktivierung auf. War die Oberfläche frei und der Bestand leer oder extern bestätigt gesichert, konnte sie ohne Klick den wartenden Worker zum vorzeitigen Aktivieren auffordern. Der Worker löschte bei seiner Aktivierung die älteren Cache-Bestände des Kanals. Wenn das letzte Fenster geschlossen wurde, konnte der Browser einen installierten wartenden Worker auch ohne diese Aufforderung aktivieren. Dann griffen weder der Entwurfsschutz der Anwendung noch ihre interne Sicherung. Der zweite Weg ist mit Chromium und WebKit reproduziert. Welcher Weg auf dem physischen iPhone ausgelöst wurde, bleibt ohne Gerätedaten offen.
+## Warum der bisherige Worker automatisch wechseln konnte
 
-Der lokale 0.8.12-Entwurf prüft nur auf eine neue Version. Der Entwurfs-Worker lehnt bei aktiver Altregistrierung seine Installation ab. Es gibt dann keinen wartenden Worker, der beim Schließen der App-Fenster nachrücken kann. Die alte Cache-Bereinigung findet in diesem Entwurf nicht statt. Auch ohne aktive Altregistrierung bricht der Entwurf eine automatisch angestoßene Migration vorhandener IndexedDB-Bestände vor dem ersten Arbeitsschritt ab. Die Erstinstallation bleibt möglich. Die reguläre Aktivierung der Zielversion mit vorhandenem Bestand benötigt weiterhin den vollständigen Übergangsweg. Der veröffentlichbare Übergang mit Zustimmung und bestätigter Sicherung fehlt. Der Veröffentlichungsbefehl sperrt diesen Stand.
+0.8.11 TEST und 0.8.5 LIVE banden die verwendete App-Fassung an den aktiven Service Worker. Ein installierter wartender Worker kann nach Schließen aller alten Fenster automatisch aktiviert werden. In den früheren unabhängigen Proben genügte der Browser-Lebenszyklus zum Wechsel, auch wenn die automatische Updatesuche ausgeschaltet war. Der alte Worker-Mechanismus entfernte den früheren Cache bei Aktivierung. [Ursache am früheren Stand](docs/RELEASE-CHECKLIST.md)
 
-## Übergangsarchitektur zur Freigabe
+## Dateivertrag und Kanäle
 
-1. Während der Übergangsphase die bisherige App am bekannten Startpfad ausliefern. Den vollständigen alten Build und den Kandidaten in unveränderlichen, getrennten Versionspfaden veröffentlichungsfähig vorhalten. Das Dokument jeder Version muss seine statischen Programmdateien, Bibliotheken und Startkonfiguration aus der eigenen Version laden. Keinen unbekannten Netzwerk-Fallback für fehlende Programmdateien einer freigegebenen Version zulassen.
-2. Bestehende 0.8.11-Clients benötigen einen separaten, bewusst geöffneten Aktualisierungseinstieg am selben Ursprung und im selben App-Kontext. Ihr alter Programmcode kennt keinen abgesicherten Freigabeweg. Ein Update der Infrastruktur allein darf keine neue Anwendungsfassung starten. Bei nicht eindeutig identifizierbarem vorhandenem Bestand in den geschützten Wiederherstellungszustand wechseln.
-3. Das Ziel nach Version, Kanal und Build-Fingerprint anzeigen. Der Klick „Jetzt aktualisieren“ gilt nur für dieses Ziel. „Später“ lässt Freigabe, App-Code und Daten unverändert. Download, Inventar- und Hashprüfung können vor dem Klick laufen.
-4. Eine exklusive Aktualisierungsphase verhindert neue App-Clients und kollidierende Schreibvorgänge am Übergang. Offene Entwürfe und Dialoge halten den Wechsel an. Den vollständigen internen Wiederherstellungspunkt vom stabilen Stand schreiben und nach dem Commit erneut lesen. Integrität, Belege und Datenrevision prüfen. Bei ungenügendem Platz, anderem Zielstand, verändertem Datenbestand oder Abbruch bleibt die bisherige Freigabe bestehen.
-5. Die Infrastruktur routet Navigationen zur dauerhaft zuletzt freigegebenen und vollständig lokal geprüften App-Version. Die Freigabe atomar mit dem erfolgreichen Wechsel verknüpfen. Kein Cache einer noch nutzbaren freigegebenen Version wird beim Worker-Lebenszyklus pauschal gelöscht. Unterbrochene Übergänge, Downloadfehler, Offline-Neustarts und parallele Fenster gesondert absichern.
-6. Bei einer tatsächlich notwendigen Schemaänderung Schutzpunkt und Migration kontrolliert durchführen und die neue Version erst nach erfolgreicher Integritätskontrolle regulär ausliefern. Rückkehr zum alten Programm nur bei kompatibler Datenbank. Keine automatische Rücksicherung eines alten Datenstandes über spätere Buchungen oder Belege.
+`scripts/build-update-lab.mjs` verpackt den bekannten Altstand und die Zielversion aus dem gemeinsamen Quellbuild. Er erzeugt getrennte, unveränderlich adressierte Pakete und eine eigene Updatesuche. 0.8.13 und 0.8.14 sind nur lokale Testartefakte. Die Basis fasst den bisherigen Funktionsstand mit einem neuen Update-Adapter zusammen. Der ursprüngliche automatische Update-Handler entfällt in dieser Basiskopie. Für einen noch offenen alten Tab liefert der Router lazy geladene Altressourcen aus der bekannten Basis.
 
-Der Übergang ist erst freigabefähig, wenn der Einstieg aus der vorhandenen PWA, die Regeln bei fehlenden Cache-Dateien, die Initialisierung ohne Worker, die Wiederherstellung und alle Negativfälle gemeinsam geprüft sind. Bei Bereinigung oder Verlust der Browserdaten kann eine PWA weder Caches noch Einstellungen sicher erhalten. Das physische iPhone und das Verhalten bereits installierter iOS-Icons müssen getrennt von Browseremulation und Neuinstallation abgenommen werden.
+Das Dateiinventar enthält Kanal, Laufzeitversion, unterstütztes Datenbankschema, Größen, Medientypen und SHA-256-Prüfsummen. Eine weitere SHA-256-Prüfsumme adressiert das Inventar. Der Worker lädt jedes Programmasset und prüft seine Bytes vor dem Ablegen sowie vor dem Wechsel erneut. Eine fehlende oder beschädigte Datei bleibt ein Fehler. Programmdateien verschiedener Fingerabdrücke werden auch bei fehlendem Cache niemals gemischt. Der tatsächliche App-Einstieg liegt ausschließlich im virtuellen, vom Worker gelieferten Versionspfad. `.pfdata`-Pakete auf dem normalen Server sind Daten und werden nicht als App-Seite ausgeliefert. Die Manifeste behalten ihre Root-Adresse.
+
+## Dauerhafte Zustände
+
+| Zustand | Ablage und Bedeutung |
+| --- | --- |
+| Freigegeben und installiert | `active` im Journal des App-Scopes. Reguläre Navigationen verwenden diesen Fingerabdruck. |
+| Verfügbar | Von der Updatesuche gemeldete Zielversion. Wechsel des Angebots beeinflusst eine erteilte Zustimmung nicht. |
+| Vollständig vorbereitet | `prepared` referenziert das geprüfte Inventar und seinen eigenen Cache. |
+| Zugestimmt | `pending` hält Ziel, Quellfenster, Zustimmung, Ablaufzeit und Vorgangskennung. Ein Programmstart erfordert zusätzlich den geprüften Sicherungsbeleg. |
+| Startprobe | Ein einzelner Ziel-Client darf das geprüfte Paket für einen schreibgeschützten Start öffnen. |
+| Erfolgreich installiert | Nach erfolgreicher Probe wird der aktive Fingerabdruck zusammen mit dem Zustimmungs- und Sicherungsnachweis im Journal bestätigt. |
+| Letzte funktionsfähige Fassung | Der erfolgreiche Stand bleibt gepinnt. Die vorherige Programmfassung bleibt getrennt verfügbar. Ihre bloße Existenz löst keinen Daten-Rollback aus. |
+
+Das Journal hat eine eigene IndexedDB pro App-Scope. Es enthält Versionen und IDs der Wiederherstellungspunkte. Nutzerdaten und Belege verbleiben in der bisherigen Finanzdatenbank. PWA und Browser können unterschiedlich partitioniert sein. Eine Zustimmung und lokale Daten gelten für den tatsächlich geöffneten App-Kontext.
+
+## Ablauf
+
+```mermaid
+flowchart TD
+    Start[App öffnen] --> Pin[Gepinnten Programmstand ausliefern]
+    Pin --> Detect[Neue Fassung suchen]
+    Detect --> Stage[Eigenes Paket laden und alle SHA-256-Werte prüfen]
+    Stage --> Consent{Jetzt aktualisieren?}
+    Consent -->|Später| Pin
+    Consent -->|Ausdrückliche Zustimmung| Fence[Weitere Fenster, Entwürfe und Schreibwarteschlange prüfen]
+    Fence --> Backup[Vollständige Sicherung schreiben und erneut lesen]
+    Backup --> Verify[Belege, Einstellungen und Hauptbestand samt Revision prüfen]
+    Verify --> Probe[Neue Anwendung geschützt und schreibgeschützt starten]
+    Probe --> Commit[Geprüften Zielbuild dauerhaft freigeben]
+    Fence -->|Abbruch| Pin
+    Backup -->|Fehler| Pin
+    Probe -->|Fehler| Pin
+    Pin -->|Cache fehlt| Recovery[Dieselbe Fassung erneut laden oder Sicherung exportieren]
+```
+
+Entwürfe halten den Vorgang an. Schreibvorgänge des auslösenden Fensters laufen zuerst ab. Während des Versuchs können keine weiteren geführten App-Fenster starten. Der Worker kontrolliert die Zahl der geöffneten App-Fenster mehrfach. Sicherungsdaten sind nur gültig, wenn sie im Sicherungsindex stehen, erneut gelesen werden können und mit dem aktuellen Hauptbestand einschließlich Revision übereinstimmen. Vollständige aktuelle Einstellungen werden als Teil des bestehenden Backupformats gespeichert. Vorhandene Wiederherstellungspunkte werden beim Update nicht entfernt.
+
+Die Startprobe prüft die vorhandene Datenbank und führt das Rendering durch, während die Oberfläche und die App-Schreibwarteschlange gesperrt sind. Erst danach wird der freigegebene Fingerabdruck umgestellt. Die Probe wertet keine ungeprüfte Schema-Migration als Erfolg. Bei Abbruch bleibt die bisherige Fassung aktiv. Ein verwaister Vorgang wird beim Öffnen abgeräumt. Die App startet ohne automatische Wiederherstellung von Finanzdaten.
+
+## Bestehende Installationen und Notfallzugang
+
+Der lokale Pfad `aktualisieren.html` ist ein eigener Einstieg innerhalb des bisherigen App-Scopes. Er muss aus der tatsächlich installierten PWA denselben lokalen Datenspeicher erreichen. Die Brücke installiert bei Bedarf die Router-Infrastruktur. Bevor die Zielversion bewilligt wurde, ist der gepinnte Stand weiterhin die alte Anwendung. Beim Wechsel der Infrastruktur bleiben alte Cache-Einträge erhalten. Ein bereits geöffneter Altclient soll sein Fenster schließen, bevor die Aktualisierung fortgesetzt wird.
+
+Ist der gepinnte Programmcache unvollständig, kann die Brücke dieselbe bekannte Programmfassung anhand ihres Inventars neu laden und prüfen. Fehlt das Journal selbst, ist eine automatische Versionsauswahl bewusst gesperrt. Die Notfallfunktion exportiert den Hauptbestand einschließlich Belegen und bekannten App-Einstellungen in das bestehende JSON-Format. Sie lässt die Datenbank unverändert. Sie enthält kein Archiv aller vorhandenen historischen Wiederherstellungspunkte. Der Nutzer muss die Datei tatsächlich speichern. Die App behauptet eine erfolgreiche externe Sicherung erst nach überprüfbarem Nachweis.
+
+## Migration, Rollback und Freigabe
+
+Der getestete Ablauf führt Schema 2 nach Schema 2 fort. Ein vorhandener Schema-1-Stand bleibt unverändert. Eine aktivierbare Schema-1-Übernahme fehlt. Für diesen Altstand ist ein separater Ablauf nötig, der den Bestand schreibgeschützt liest, eine vollständige externe Datei erzeugt, die erneut ausgewählte Datei und den Rücksicherungsweg prüft und vor dem ersten Datenbankschreibzugriff die Zustimmung zum konkreten Migrationsziel speichert. Danach muss die Migration transaktional und mit einer unabhängigen Integritätsprüfung durchgeführt werden. Der Schreibschutz bleibt bis zur erfolgreichen Prüfung bestehen.
+
+Der Rücksprung zur vorherigen Programmfassung ist nur bei erwiesener Schemakompatibilität und ausdrücklicher Entscheidung zulässig. Keine ältere Sicherung automatisch in den Finanzbestand zurückschreiben. Dadurch bleiben nach einem Update erfasste Buchungen und Belege erhalten. Eine automatische Neuzuordnung bei verlorenem Journal wäre unbegründet. Der sichere Wiederanlauf muss in diesem Fall getrennt vom Notfallexport entwickelt und getestet werden.
+
+Der Browser kann gespeicherte Dateien, Journal oder IndexedDB bereinigen. Lokale Technik kann diesen Verlust nicht ausschließen. Browser-Neustart, Cache-Verlust, installierte iPhone-PWA und unterbrochene Migration benötigen getrennte Nachweise. Eine bestandene Emulation ersetzt weder die iPhone-Abnahme noch die Freigabe einer Veröffentlichung.

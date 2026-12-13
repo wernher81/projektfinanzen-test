@@ -55,3 +55,14 @@ Der Logo-Block nutzt den gemeinsamen zusätzlichen oberen Versatz von 18 CSS-Pix
 - [ ] Alte Programmdateien bleiben verfügbar. Mischstand und Datenbankmigration ohne Zustimmung werden verhindert.
 - [ ] Acht referenzierte PNGs, SVGs, Verweise und Versionierung geprüft. Manifest-ID, Start-URL und Scope stimmen mit dem bisherigen Stand überein.
 - [ ] Neuinstallation und bereits installiertes Homescreen-Icon am physischen iPhone getrennt abgenommen.
+
+## Fortschreibung der Update-Prüfung
+
+- [ ] Versionsgebundener Zustimmungsnachweis, eigener Cache und weiterhin erreichbarer Altstand bei angehaltenem Wechsel geprüft.
+- [ ] Übergang 0.8.11 auf 0.8.12 und zwei simulierte Nachfolgeversionen mit echten Schnittstellen und identischem synthetischem Bestand geprüft.
+- [ ] Lokaler LIVE-Übergang aus 0.8.5 mit erhaltener eigener Datenbank und PWA-Identität geprüft.
+- [ ] Fehlerhafter Start, unterbrochene Aktivierung, parallele Fenster, Quotenfehler, beschädigte Sicherung und Journalverlust separat geprüft.
+- [ ] Schema-1-Übernahme erst nach verifizierter vollständiger externer Sicherung. Unterbrechung und Rollback mit neu erfassten Belegen nachgewiesen.
+- [ ] Fehlenden Programmcache durch dieselbe Fassung ersetzt. Bei fehlendem Journal den Notfallexport und den getrennten sicheren Wiederanlauf geprüft.
+- [ ] Übergangspfad aus der bereits installierten iPhone-PWA erreicht und tatsächliche Speicherpartition geprüft.
+- [ ] Keine unbehobenen sicherheitsrelevanten Befunde. Unabhängige Prüfung und erneuter Quellcodeabgleich liegen vor.

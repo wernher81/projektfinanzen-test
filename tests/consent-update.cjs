@@ -109,7 +109,17 @@ async function newPage(suffix, fn) {
  try {
   const page = await ctx.newPage();
   page.setDefaultTimeout(10_000);
-  await fn(page,ctx,scope);
+  try { await fn(page,ctx,scope); }
+  catch (error) {
+   const current=ctx.pages().at(-1);
+   console.error(scope,{url:current?.url(),details:await current?.evaluate(()=>({
+    status:document.querySelector('#checkStatus,#transitionStatus')?.textContent,
+    storage:document.querySelector('#storageStatusText')?.textContent,
+    body:document.body.innerText.slice(0,320)
+   })).catch(()=>null)});
+   if (current) await current.screenshot({path:join(root,'qa',scope+'-failed.png'),timeout:5000}).catch(()=>{});
+   throw error;
+  }
  } finally { await ctx.close(); }
 }
 
@@ -134,8 +144,23 @@ async function newPage(suffix, fn) {
   await set(scope,chosen(),{worker:'sw.js'});
   await p.goto(scopeURL(scope));
   await expectVersion(p,'0.8.11');
-  await p.evaluate(async()=>{ await (await navigator.serviceWorker.getRegistration()).update(); });
-  await p.reload();
+  await p.evaluate(async()=> {
+   const registration = await navigator.serviceWorker.getRegistration();
+   const controller = navigator.serviceWorker.controller;
+   const control = new Promise((resolve,reject) => {
+    const timer = setTimeout(()=>reject(Error('Infrastrukturwechsel ohne beobachteten Controllerwechsel.')),15_000);
+    const changed = () => {
+     if (!navigator.serviceWorker.controller || navigator.serviceWorker.controller===controller) return;
+     clearTimeout(timer);
+     navigator.serviceWorker.removeEventListener('controllerchange',changed);
+     resolve();
+    };
+    navigator.serviceWorker.addEventListener('controllerchange',changed);
+   });
+   await registration.update();
+   await control;
+  });
+  await p.goto(scopeURL(scope));
   await expectVersion(p,'0.8.11');
   await compare(p,original);
   let snapshot=original;

@@ -143,6 +143,8 @@ async function pfCreateUpdateBackup() {
  async function check(manual = false) {
   if (checking || applying || !navigator.onLine || (!manual && !auto.checked)) return;
   checking = true;
+  accept.disabled = true;
+  if (manual) status.textContent = '';
   try {
    const {available} = await pfUpdateRequest('PF_CHECK');
    candidate = available && (manual || available.id !== deferred) ? available : null;
@@ -150,11 +152,11 @@ async function pfCreateUpdateBackup() {
    $('lastUpdateCheck').textContent = 'Zuletzt geprüft: ' + new Date().toLocaleString('de-AT');
    const note = $('moreUpdateNote');
    if (note) note.textContent = available ? 'Version ' + available.version + ' verfügbar' : '';
-   if (manual) status.textContent = available ? '' : 'Keine weitere Version gefunden.';
+   if (manual && !available) status.textContent = 'Keine weitere Version gefunden.';
    paint();
   } catch (error) {
    if (manual) status.textContent = error.message;
-  } finally { checking = false; }
+  } finally { checking = false; accept.disabled = applying; }
  }
  function resume() {
   pfWritesFrozen = false;
@@ -166,7 +168,7 @@ async function pfCreateUpdateBackup() {
   if (!event.isTrusted || !candidate || applying || demoMode) return;
   if (blocked()) { status.textContent = 'Bitte speichere oder verwirf zuerst offene Eingaben.'; return; }
   const target = candidate;
-  let token, pendingBackup = false;
+  let token, baseline;
   applying = true;
   accept.disabled = true;
   document.body.inert = true;
@@ -175,14 +177,18 @@ async function pfCreateUpdateBackup() {
    if (blocked() || pendingWrites) throw Error('Bitte warte, bis laufende Vorgänge abgeschlossen sind.');
    pfWritesFrozen = true;
    ({token} = await pfUpdateRequest('PF_AGREE', {id:target.id}));
-   pendingBackup = true;
+   baseline = await readState();
    const proof = await pfCreateUpdateBackup();
    if (proof.preferences !== await backupHash(JSON.stringify(snapshotPreferences()))) throw Error('Die Einstellungen wurden während der Sicherung geändert.');
    const result = await pfUpdateRequest('PF_BACKUP', {token, proof});
    location.replace(result.url);
   } catch (error) {
    const cancelled = !token || await pfUpdateRequest('PF_CANCEL', {token}).then(() => true, () => false);
-   status.textContent = pendingBackup && cancelled
+   const retained = baseline && cancelled && await Promise.all([
+    readState(), pfUpdateRequest('PF_ROUTER', {}, 4000)
+   ]).then(([actual, {active}]) => active.version === APP_RELEASE.version && active.id === location.pathname.split('/').at(-2) &&
+    actual.revision === baseline.revision && JSON.stringify(actual.data) === JSON.stringify(baseline.data), () => false);
+   status.textContent = retained
     ? 'Die Aktualisierung wurde aus Sicherheitsgründen nicht durchgeführt. Deine bisherige App-Version und deine Daten bleiben erhalten.'
     : error.message;
    resume();

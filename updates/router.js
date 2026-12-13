@@ -120,13 +120,23 @@ const maintenance = () => recovery('Die Aktualisierung läuft in einem anderen F
 self.addEventListener('install', event => event.waitUntil(serial(async () => {
  const existing = await journal();
  if (!existing) {
+  // Retained artifacts prove prior activity but cannot prove which release was approved.
+  if ((await caches.keys()).some(name => name.startsWith(namespace))) {
+   throw Error('Freigabejournal fehlt. Die vorhandenen Programmstände bleiben unverändert.');
+  }
   const baseline = await getRelease(config.baseline);
-  await stage(baseline);
-  await complete(baseline);
-  const bridge = await caches.open(namespace+'bridge');
-  await bridge.addAll(['aktualisieren.html','pf-transition.js','pf-transition.css'].map(name =>
-   new Request(url(name), {cache:'reload'})));
-  await journal(current => current || {epoch:crypto.randomUUID(), active:baseline, baseline, lastGood:baseline, prepared:null, pending:null});
+  const bridgeKey = namespace+'bridge';
+  try {
+   await stage(baseline);
+   await complete(baseline);
+   const bridge = await caches.open(bridgeKey);
+   await bridge.addAll(['aktualisieren.html','pf-transition.js','pf-transition.css'].map(name =>
+    new Request(url(name), {cache:'reload'})));
+   await journal(current => current || {epoch:crypto.randomUUID(), active:baseline, baseline, lastGood:baseline, prepared:null, pending:null});
+  } catch (error) {
+   await Promise.allSettled([caches.delete(cacheName(baseline)),caches.delete(bridgeKey)]);
+   throw error;
+  }
  }
  // This changes infrastructure only. It never advances the pinned app release.
  await self.skipWaiting();
@@ -262,9 +272,9 @@ async function handle(source, data) {
   const pending = state.pending;
   if (pending?.phase !== 'boot' || pending.target.id !== build || pending.trialClient !== source.id ||
       pending.token !== data.token || data.preferences !== pending.proof.preferences) throw Error('Freigabe für diese App-Fassung fehlt.');
+  await complete(pending.target);
   await assertSingle(source);
   await readVerifiedBackup(pending.proof);
-  await complete(pending.target);
   await updateJournal(x => x.pending?.token === pending.token && x.active.id === state.active.id, x =>
     ({...x, previous:x.active, active:pending.target, lastGood:pending.target, prepared:null, pending:null,
       lastApproval:{source:x.active.id, target:pending.target.id, agreedAt:pending.agreedAt, completedAt:Date.now(), backup:pending.proof.backup}}));
@@ -306,9 +316,9 @@ async function handle(source, data) {
  }
  if (state.pending?.owner !== source.id || state.pending.token !== data.token) throw Error('Die Zustimmung zur Aktualisierung ist nicht mehr gültig.');
  if (data.type === 'PF_BACKUP' && state.pending.phase === 'backup') {
+  await complete(state.pending.target);
   await assertSingle(source);
   await readVerifiedBackup(data.proof);
-  await complete(state.pending.target);
   await updateJournal(x => x.pending?.token === data.token && x.active.id === state.active.id, x =>
    ({...x, pending:{...x.pending, phase:'boot', proof:data.proof}}));
   const next = url(releasePath(state.pending.target));

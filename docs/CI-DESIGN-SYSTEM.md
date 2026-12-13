@@ -40,3 +40,7 @@ Hell, Dunkel und System verwenden dieselben Layoutregeln. Profile schmaler und b
 Die Hauptregister nutzen `.pf-screen-heading`. Eine gemeinsame Mindesthöhe der Titelzeile hält Titel und Aktionen mittig, auch wenn „Projekt anlegen“ zweizeilig steht. Der diagonale Hintergrund liegt auf der Seitenfläche unterhalb der Lesezone und blendet zum einheitlichen Hintergrund aus. Das Logo bleibt ein SVG. Aktive Überschriften scrollen mit; die Safe Area bleibt undurchsichtig. Der Demohinweis steht vor dem Logo im normalen Seitenfluss. Die Klarheit auf der installierten iOS-PWA wird am Gerät abgenommen.
 
 Der Logo-Block nutzt den gemeinsamen zusätzlichen oberen Versatz von 18 CSS-Pixeln. Sein Platzbedarf im Fluss bleibt gleich. Gegen 0.8.11 werden Kopf, Titel, Aktionen und Folgeinhalt auf unveränderte Rechtecke geprüft.
+
+### Verbindliche Icon-Quelle
+
+`icons/ProjektFinanzen-CI.svg` enthält die zwei freigegebenen nativen 512-Pixel-Master. Eine Szene ist für TEST mit gelbem Band bestimmt, die andere für LIVE. `scripts/render-icons.py` leitet die 180-, 192-, 512- und Maskable-Pixelvarianten ab. Der feste Neonwert bleibt `#92f51a`. Die vorhandenen Rahmen, Balken und Größen der Maskable-Fläche stammen aus den freigegebenen Mastern. Die 180- und 192-Pixel-Dateien werden einheitlich interpoliert. Die geänderten Ressourcen werden mit `ci=3` adressiert. Der Vektor der Wortmarke und ihre Geometrie werden dadurch nicht berührt.

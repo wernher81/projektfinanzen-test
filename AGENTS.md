@@ -23,3 +23,7 @@
 
 20. Updatesuche und App-Aktivierung trennen. Nur die ausdrücklich freigegebene Zielversion nach vollständiger, erneut geprüfter interner Sicherung aktivieren. Lebenszyklus ohne Clients, Parallelbetrieb, Versionstausch und Sicherungsfehler gehören zur Freigabeprüfung. Siehe ARCHITECTURE.md.
 21. Gleichartige Eingabedialoge verwenden die gemeinsame Aktionsgruppe. Abbrechen und Später links neutral und ohne Rahmen, Hauptaktion rechts transparent mit Akzentrahmen, destruktive Aktion korallenrot.
+
+22. Service-Worker-Lebenszyklus und Freigabe des App-Inhalts unabhängig behandeln. Versionspakete mit fehlerhaften oder fehlenden Dateien sperren. Im Fehlerfall ausschließlich den bereits freigegebenen Fingerabdruck reparieren.
+23. Den einmaligen Übergang und zwei weitere Versionswechsel mit synthetischen Buchungen, Belegen und Einstellungen getrennt nachweisen. Eine nicht reversibel belegte Migration setzt vorab eine verifizierte externe Sicherung voraus.
+24. Historische App-Identität, Datenspeicher und CI-Master je Kanal beibehalten. Das Update-Labor und seine Folgeversionen dürfen ausschließlich lokal betrieben werden.
