@@ -141,8 +141,15 @@ async function showLegacyMigration() {
   db.close();
   document.getElementById('legacyMigration').hidden=!needed;
   launch.hidden=needed||!hasPinnedRelease;
+  if(needed&&verifiedLegacy)paintVerifiedArchive();
   return needed;
  }catch {return false}
+}
+function paintVerifiedArchive(){
+ legacyReport.textContent=hasPinnedRelease
+  ? 'Altarchiv geprüft. Mit „Geprüfte Altdaten übernehmen“ stimmst du dem Schemawechsel ausdrücklich zu.'
+  : 'Altarchiv geprüft. Für die Übernahme fehlt eine eindeutig freigegebene App-Fassung.';
+ migrateButton.disabled=!hasPinnedRelease;
 }
 document.getElementById('legacyExport').onclick=async()=>{
  verifiedLegacy=null;
@@ -173,10 +180,7 @@ document.getElementById('legacyFile').onchange=async event=>{
   if(current.schema!==1||JSON.stringify(current.rows)!==JSON.stringify(archived.rows)||
      JSON.stringify(preferencesForArchive())!==JSON.stringify(archived.preferences))throw Error('Die externe Sicherung stimmt nicht mit Altbestand und Einstellungen überein.');
   verifiedLegacy=text;
-  legacyReport.textContent=hasPinnedRelease
-   ? 'Altarchiv geprüft. Mit „Geprüfte Altdaten übernehmen“ stimmst du dem Schemawechsel ausdrücklich zu.'
-   : 'Altarchiv geprüft. Für die Übernahme fehlt eine eindeutig freigegebene App-Fassung.';
-  migrateButton.disabled=!hasPinnedRelease;
+  paintVerifiedArchive();
  }catch(error){legacyReport.textContent=error.message}
  finally {event.target.value=''}
 };

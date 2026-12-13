@@ -57,6 +57,7 @@ async function snapshot(page) {
   await configure(build);
   await p.goto(url+'aktualisieren.html');
   await p.locator('#legacyMigration').waitFor({timeout:60_000});
+  await p.locator('#transitionStatus').getByText(/Freigegebene App-Version: 0\.8\.11/).waitFor({timeout:60_000});
   assert.equal(await p.locator('#legacyMigrate').isDisabled(),true);
   const next=p.waitForEvent('download');
   await p.locator('#legacyExport').click();
@@ -98,6 +99,7 @@ async function snapshot(page) {
 
   await p.reload();
   await p.locator('#legacyMigration').waitFor({timeout:60_000});
+  await p.locator('#transitionStatus').getByText(/Freigegebene App-Version: 0\.8\.11/).waitFor({timeout:60_000});
   assert.equal(await p.locator('#legacyMigrate').isDisabled(),true);
   await pick();
   await p.locator('#legacyMigrate').click();

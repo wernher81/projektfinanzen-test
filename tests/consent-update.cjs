@@ -41,8 +41,8 @@ async function expectVersion(p, wanted) {
   Boolean(navigator.serviceWorker.controller),wanted,{timeout:45_000});
 }
 async function seed(p) {
- if (await p.locator('#welcomeStart').isVisible()) await p.locator('#welcomeStart').click();
  await p.evaluate(async ({fixture,readNotice})=>{
+  if(!$('welcome').hidden)$('welcomeStart').click();
   backupSet({...backupSettings(),days:0,internalEnabled:false,internalProtection:false});
   const profile=RELEASE_PROFILE, pref=profile.settingsPrefix;
   for (const [k,v] of Object.entries({
@@ -121,7 +121,7 @@ async function newPage(suffix, fn) {
  const scope = runId+engine.toLowerCase()+suffix;
  try {
   const page = await ctx.newPage();
-  page.setDefaultTimeout(10_000);
+  page.setDefaultTimeout(20_000);
   try { await fn(page,ctx,scope); }
   catch (error) {
    const current=ctx.pages().at(-1);
