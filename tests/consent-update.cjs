@@ -13,6 +13,7 @@ const browserType = engine==='WebKit' ? webkit : chromium;
 const launch = engine==='WebKit' ? {executablePath:process.env.WEBKIT_WRAPPER} :
  {executablePath:process.env.CHROMIUM_EXECUTABLE || '/usr/bin/chromium', args:['--no-sandbox']};
 const errors = [];
+const runId = (process.env.PF_LAB_RUN || '').replace(/[^a-zA-Z0-9]/g,'');
 const testFilter = new RegExp(process.env.PF_TEST_FILTER || '.');
 const marker = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR9sAAAAASUVORK5CYII=';
 const data = {version:1, projects:[{id:'p',name:'Synthetische Werkstatt',budget:{cents:10000,mode:'own',period:'total'}},
@@ -105,7 +106,7 @@ async function check(p, display = true) {
 }
 async function newPage(suffix, fn) {
  const ctx = await browser.newContext({acceptDownloads:true});
- const scope = engine.toLowerCase()+suffix;
+ const scope = runId+engine.toLowerCase()+suffix;
  try {
   const page = await ctx.newPage();
   page.setDefaultTimeout(10_000);
@@ -276,7 +277,7 @@ async function newPage(suffix, fn) {
  }));
  await test('UP16 Zustimmung abgebrochen, nach Browserneustart Altversion',async()=>{
   const dir=await fs.mkdtemp(join(os.tmpdir(),'pf-consent-'));
-  const scope=engine.toLowerCase()+'restart';
+  const scope=runId+engine.toLowerCase()+'restart';
   const context=()=>browserType.launchPersistentContext(dir,launch);
   let ctx=await context();
   try {

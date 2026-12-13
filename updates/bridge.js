@@ -3,12 +3,12 @@
 const info = document.getElementById('transitionStatus');
 const launch = document.getElementById('transitionStart');
 const repair = document.getElementById('transitionRepair');
-let opening = false, statusInFlight = false, retryTimer;
+let opening = false, statusInFlight = false, statusChanged = false, retryTimer, registration;
 const retryButton = document.getElementById('transitionRetry');
 
 function request(type, timeout = 2500) {
  return new Promise((resolve, reject) => {
-  const worker = navigator.serviceWorker?.controller;
+  const worker = registration?.active || navigator.serviceWorker?.controller;
   if (!worker) { reject(Error('Kein aktiver ProjektFinanzen-Dienst.')); return; }
   const link = new MessageChannel();
   const timer = setTimeout(() => { link.port1.close(); reject(Error('Der bisherige Dienst antwortet noch.')); }, timeout);
@@ -22,8 +22,10 @@ function request(type, timeout = 2500) {
  });
 }
 async function status() {
- if (statusInFlight || opening) return;
+ if (opening) return;
+ if (statusInFlight) { statusChanged = true; return; }
  statusInFlight = true;
+ statusChanged = false;
  clearTimeout(retryTimer);
  try {
   const {active} = await request('PF_ROUTER');
@@ -45,6 +47,7 @@ async function status() {
   repair.hidden = true;
  } finally {
   statusInFlight = false;
+  if (statusChanged) retryStatus();
  }
 }
 const retryStatus = () => {
@@ -112,8 +115,14 @@ if ('serviceWorker' in navigator) {
  navigator.serviceWorker.addEventListener('controllerchange', retryStatus);
  navigator.serviceWorker.ready.then(retryStatus);
  window.addEventListener('online',retryStatus);
- navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'}).then(async registration => {
-  try { await registration.update(); } catch { /* The existing router can also run offline. */ }
+ const watch = worker => worker?.addEventListener('statechange',retryStatus);
+ navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'}).then(async found => {
+  registration = found;
+  watch(found.installing || found.waiting || found.active);
+  found.addEventListener('updatefound',()=>watch(found.installing));
+  if (!found.installing) {
+   try { await found.update(); } catch { /* The existing router can also run offline. */ }
+  }
   retryStatus();
  }).catch(() => { info.textContent = 'Die App konnte derzeit nicht vorbereitet werden.'; });
 } else info.textContent = 'Diese Browseransicht unterstützt die lokale App-Infrastruktur nicht.';
