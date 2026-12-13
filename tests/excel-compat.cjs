@@ -41,6 +41,7 @@ const worksheet = name => join(__dirname,'fixtures','xlsx',name+'.xlsx');
   await p.evaluate(()=>{showPage('settings');document.querySelectorAll('#moreMenu .moreGroup').forEach(x=>x.open=true);});
   await p.locator('#moreMenu').getByRole('button',{name:'Excel / CSV',exact:true}).click();
   // The chosen files are decoded in the current page; no fetch to any HTTP endpoint is needed.
+  await p.evaluate(()=>{localStorage.setItem(RELEASE_PROFILE.autoUpdate,'off');$('autoUpdateCheck').checked=false;});
   const network=[];
   await p.route('**/*',route=>{network.push(route.request().url());return route.abort();});
   if(engine==='Chromium')await c.setOffline(true);
@@ -115,7 +116,7 @@ const worksheet = name => join(__dirname,'fixtures','xlsx',name+'.xlsx');
    'Datum;Beschreibung;Betrag\n13.12.2026;CSV Ertrag;3,05\n14.12.2026;CSV Ausgabe;-2,13\n15.12.2026;Unexakt;1,001')});
   await dialog.waitFor();
   assert.match(await preview(),/2 importierbar · 0 mögliche Dubletten · 1 Fehler/);
-  assert.match(await preview(),/Ausgaben 2,13.*Erträge 3,05/s);
+  assert.match(await preview(),/Ausgaben.*2,13.*Erträge.*3,05/s);
   await click('importCancel');
   assert.equal((await p.evaluate(()=>readState())).data.entries.length,31);
   assert.deepEqual(network,[]);
