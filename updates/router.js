@@ -352,6 +352,7 @@ async function handle(source, data) {
   try {
    const prepared=await legacyPrepare(backup);
    await legacyRehearse(backup);
+   await complete(state.active);
    await assertSingle(source);
    return await legacyUpgrade(dataDB,backup,prepared);
   } finally {

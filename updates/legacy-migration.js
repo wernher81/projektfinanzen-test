@@ -31,11 +31,15 @@ function legacyUpgrade(database,backup,prepared) {
  return new Promise((resolve,reject)=>{
   const request=indexedDB.open(database,2);
   let cancelled=false, approved=false, failure;
-  request.onblocked=()=>{
+  const blocked=()=>{
    cancelled=true;
+   clearTimeout(deadline);
    reject(Error('Eine andere App-Instanz hält den Altbestand geöffnet. Schliesse sie und versuche es erneut.'));
   };
+  const deadline=setTimeout(blocked,15000);
+  request.onblocked=blocked;
   request.onupgradeneeded=event=>{
+   clearTimeout(deadline);
    const tx=request.transaction;
    if(cancelled||event.oldVersion!==1){tx.abort();return}
    const store=tx.objectStore('state'), current=legacyCollect(store);
@@ -67,10 +71,11 @@ function legacyUpgrade(database,backup,prepared) {
    };
   };
   request.onsuccess=()=>{
+   clearTimeout(deadline);
    request.result.close();
    if(!approved)reject(Error('Der Datenbankstand hat sich geändert. Bitte öffne die App erneut.'));
    else resolve({backup:prepared.id});
   };
-  request.onerror=()=>reject(failure||request.error||Error('Die Übernahme wurde abgebrochen. Der Altbestand ist unverändert.'));
+  request.onerror=()=>{clearTimeout(deadline);reject(failure||request.error||Error('Die Übernahme wurde abgebrochen. Der Altbestand ist unverändert.'));};
  });
 }

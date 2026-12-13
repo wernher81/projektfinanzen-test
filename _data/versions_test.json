@@ -8,7 +8,7 @@
       "date": "2026-12-13",
       "type": "Update",
       "title": "Version 0.8.12 – Schaltflächen, App-Symbol und Aktualisierung",
-      "text": "Eingabedialoge verwenden einheitliche Aktionen. Das Logo sitzt sechs CSS-Pixel tiefer. Das TEST-Icon wird als PF TEST angeboten. ProjektFinanzen bereitet neue App-Dateien getrennt vor. Eine neue Fassung startet erst nach deiner ausdrücklichen Zustimmung und einer geprüften internen Sicherung."
+      "text": "Eingabedialoge verwenden einheitliche Aktionen. Das Logo sitzt sechs CSS-Pixel tiefer. Das TEST-Icon wird als PF TEST angeboten. ProjektFinanzen bereitet neue App-Dateien getrennt vor. Eine neue Fassung startet erst nach deiner ausdrücklichen Zustimmung und einer geprüften internen Sicherung. Excel-Importe unterstützen weitere XLSX-Strukturen und flexible Zuordnungen. Altdaten lassen sich nach einer vollständigen externen Sicherung kontrolliert übernehmen."
     },
     {
       "id": "test-0.8.11",
