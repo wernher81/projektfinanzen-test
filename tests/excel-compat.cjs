@@ -17,14 +17,9 @@ const worksheet = name => join(__dirname,'fixtures','xlsx',name+'.xlsx');
  try{
   const c=await b.newContext({acceptDownloads:true});
   const p=await c.newPage();
-  await p.goto(url+'aktualisieren.html');
-  await p.locator('#transitionStart').click({timeout:60_000});
-  await p.waitForFunction(()=>typeof s!=='undefined'&&s);
+  await p.goto(url);
+  await p.waitForFunction(()=>typeof s!=='undefined'&&s&&APP_RELEASE.version==='0.8.12',{},{timeout:60_000});
   if(await p.locator('#welcomeStart').isVisible())await p.locator('#welcomeStart').click();
-  await p.evaluate(()=>pfOpenUpdate());
-  await p.locator('#checkUpdate').click();
-  await p.locator('#applyUpdate').click({timeout:60_000});
-  await p.waitForFunction(()=>typeof s!=='undefined'&&s&&APP_RELEASE.version==='0.8.12');
   await p.evaluate(async()=>{
    await replaceState({version:1,projects:[{id:'p',name:'Synthetische Fahrt'}],entries:[]},s);
    backupSet({...backupSettings(),days:0});

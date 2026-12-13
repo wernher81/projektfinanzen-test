@@ -62,6 +62,9 @@ async function seed(p) {
 async function read(p) {
  return p.evaluate(async ()=>{
   const preferences=snapshotPreferences();
+  const iconKey=RELEASE_PROFILE.settingsPrefix+'icon-confirmed';
+  const iconValue=localStorage.getItem(iconKey);
+  if(iconValue!==null)preferences[iconKey]=iconValue;
   const readNotices=JSON.parse(preferences[RELEASE_PROFILE.messageKey]||'null')?.read||[];
   delete preferences[RELEASE_PROFILE.messageKey];
   return {state:await readState(),preferences,readNotices,points:await readInternal(internalIndexKey)||[]};
@@ -91,20 +94,20 @@ async function compare(p, prev, count = 0) {
  }
  return after;
 }
-async function enter(p, scope, scenario = 'test', withOldWorker = true, overrides = {}) {
+async function enter(p, scope, scenario = 'test', overrides = {}) {
  const old = scenario==='test'?'0.8.11':'0.8.5';
  const start = scopeURL(scope);
- if (withOldWorker) {
-  await set(scope,legacy(scenario));
-  await p.goto(start);
-  await expectVersion(p,old);
-  await seed(p);
- }
+ await set(scope,legacy(scenario));
+ await p.goto(start);
+ await expectVersion(p,old);
+ await seed(p);
+ const original=await read(p);
+ assert(original.state.data?.entries.some(entry=>entry.id==='e'),'Ausgangsbestand im Altprogramm fehlt.');
  await set(scope,chosen(scenario),overrides);
  await p.goto(start+'aktualisieren.html');
  await p.locator('#transitionStart').click({timeout:45_000});
  await expectVersion(p,old);
- if (!withOldWorker) await seed(p);
+ await compare(p,original);
 }
 async function ui(p) { await p.evaluate(()=>pfOpenUpdate()); }
 async function check(p, display = true) {
@@ -205,7 +208,7 @@ async function newPage(suffix, fn) {
  }));
  await test('UP08–UP10 Download fehlt, verändert und offline; Bestand bleibt gepinnt',()=>newPage('download',async(p,ctx,scope)=>{
   const stopped='pf-artifacts/'+first.id+'/state.js.pfdata';
-  await enter(p,scope,'test',false,{missing:stopped});
+  await enter(p,scope,'test',{missing:stopped});
   const snapshot=await read(p);
   await check(p,false);
   await p.waitForFunction(()=>/datei fehlt/.test($('checkStatus').textContent));
@@ -226,7 +229,7 @@ async function newPage(suffix, fn) {
   }
  }));
  await test('UP11–UP12 Quotenfehler und beschädigte Sicherung',()=>newPage('backup',async(p,ctx,scope)=>{
-  await enter(p,scope,'test',false);
+  await enter(p,scope);
   const snapshot=await read(p);
   for (const fault of ['quota','damage']) {
    await check(p);
@@ -251,7 +254,7 @@ async function newPage(suffix, fn) {
   }
  }));
  await test('UP13–UP14 Mehrere Tabs und ungespeicherter Entwurf',()=>newPage('parallel',async(p,ctx,scope)=>{
-  await enter(p,scope,'test',false);
+  await enter(p,scope);
   const snapshot=await read(p);
   const other=await ctx.newPage();
   await other.goto(scopeURL(scope));
@@ -270,7 +273,7 @@ async function newPage(suffix, fn) {
   await compare(p,snapshot);
  }));
  await test('UP15 Freigegebener Cache fehlt, Reparatur lädt nur denselben Stand',()=>newPage('cache',async(p,ctx,scope)=>{
-  await enter(p,scope,'test',false);
+  await enter(p,scope);
   await check(p);
   await p.evaluate(async()=>{
    const base = location.pathname.split('/pf-app/')[0]+'/';
@@ -302,7 +305,7 @@ async function newPage(suffix, fn) {
   let ctx=await context();
   try {
    let p=ctx.pages()[0]||await ctx.newPage();
-   await enter(p,scope,'test',false);
+   await enter(p,scope);
    const snapshot=await read(p);
    await check(p);
    await p.evaluate(id=>{
@@ -329,7 +332,7 @@ async function newPage(suffix, fn) {
     return req;
    };
   });
-  await enter(p,scope,'test',false);
+  await enter(p,scope);
   const snapshot=await read(p);
   await check(p);
   await p.locator('#applyUpdate').click();
@@ -342,7 +345,7 @@ async function newPage(suffix, fn) {
  }));
  if (process.env.PF_BAD_BUILD) await test('UP18 Fehlerhafte Zielanwendung bleibt nach Probe gesperrt',()=>newPage('badboot',async(p,ctx,scope)=>{
   const bad = join(root,process.env.PF_BAD_BUILD);
-  await enter(p,scope,'test',false);
+  await enter(p,scope);
   const snapshot=await read(p);
   await set(scope,bad);
   await check(p);
@@ -387,7 +390,7 @@ async function newPage(suffix, fn) {
   assert.deepEqual(check,{version:1,main:data,keys:['main']});
  }));
  await test('UP20 Wiederherstellung des Update-Punkts einschließlich Beleg',()=>newPage('restore',async(p,ctx,scope)=>{
-  await enter(p,scope,'test',false);
+  await enter(p,scope);
   const snapshot=await read(p);
   await check(p);
   await p.locator('#applyUpdate').click();
@@ -406,7 +409,7 @@ async function newPage(suffix, fn) {
   assert(reasons.includes('update')&&reasons.includes('beforeRestore'));
  }));
  await test('UP21 Journalverlust und Infrastrukturwechsel ohne stillen Rücksprung',()=>newPage('journal',async(p,ctx,scope)=>{
-  await enter(p,scope,'test',false);
+  await enter(p,scope);
   await check(p);
   await p.locator('#applyUpdate').click();
   await expectVersion(p,'0.8.12');
@@ -451,7 +454,7 @@ async function newPage(suffix, fn) {
  }));
  await test('UP22 Verbindungsabbruch während einer Programmdatei',()=>newPage('transport',async(p,ctx,scope)=>{
   const truncated='pf-artifacts/'+first.id+'/vendor/tesseract/worker.min.js.pfdata';
-  await enter(p,scope,'test',false,{truncated});
+  await enter(p,scope,'test',{truncated});
   const snapshot=await read(p);
   await check(p,false);
   await p.waitForFunction(()=>!$('checkStatus').hidden&&$('checkStatus').textContent.length>0,null,{timeout:35000});
@@ -464,7 +467,7 @@ async function newPage(suffix, fn) {
   await compare(p,snapshot);
  }));
  await test('UP23 Änderung nach Sicherung verhindert überholte Freigabe',()=>newPage('revision',async(p,ctx,scope)=>{
-  await enter(p,scope,'test',false);
+  await enter(p,scope);
   const witness=await ctx.newPage();
   await witness.goto(base+'/observer');
   await check(p);

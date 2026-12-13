@@ -5,6 +5,7 @@ const launch = document.getElementById('transitionStart');
 const repair = document.getElementById('transitionRepair');
 let opening = false, statusInFlight = false, statusChanged = false, retryTimer, registration;
 const retryButton = document.getElementById('transitionRetry');
+let hasPinnedRelease = false;
 
 function request(type, timeout = 2500, details = {}) {
  return new Promise((resolve, reject) => {
@@ -16,7 +17,7 @@ function request(type, timeout = 2500, details = {}) {
    clearTimeout(timer);
    link.port1.close();
    if (event.data?.ok) resolve(event.data.value);
-   else reject(Error(event.data?.error || 'Die App-Fassung ist derzeit nicht verfügbar.'));
+   else reject(Object.assign(Error(event.data?.error || 'Die App-Fassung ist derzeit nicht verfügbar.'),{routerReplied:true}));
   };
   worker.postMessage({type,...details}, [link.port2]);
  });
@@ -28,7 +29,20 @@ async function status() {
  statusChanged = false;
  clearTimeout(retryTimer);
  try {
-  const {active} = await request('PF_ROUTER');
+  let state;
+  try {state=await request('PF_ROUTER');}
+  catch(error) {
+   // A previous worker may still control this document while the router starts.
+   // It cannot handle PF_BOOTSTRAP and would leave the UI waiting for its full timeout.
+   if(!error.routerReplied)throw error;
+   const previouslyManaged=localStorage.getItem(PF_BRIDGE.managedKey)!==null;
+   const hasPreferences=Object.keys(localStorage).some(key=>key.startsWith(PF_BRIDGE.settingsPrefix)||
+    PF_BRIDGE.preferences.includes(key)||key.startsWith(PF_BRIDGE.database+':'));
+   state=await request('PF_BOOTSTRAP',120_000,{hasPreferences,previouslyManaged});
+  }
+  const {active}=state;
+  localStorage.setItem(PF_BRIDGE.managedKey,'1');
+  hasPinnedRelease=true;
   info.textContent = 'Freigegebene App-Version: ' + active.version + '.';
   launch.hidden = false;
   repair.hidden = false;
@@ -41,10 +55,12 @@ async function status() {
    location.replace(pinned.href);
   }
  } catch (error) {
+  hasPinnedRelease=false;
   info.textContent = error.message + ' Bitte bei bestehender Internetverbindung erneut prüfen.';
   retryButton.hidden = false;
   launch.hidden = true;
   repair.hidden = true;
+  await showLegacyMigration();
  } finally {
   statusInFlight = false;
   if (statusChanged) retryStatus();
@@ -124,7 +140,7 @@ async function showLegacyMigration() {
   const needed=db.version===1;
   db.close();
   document.getElementById('legacyMigration').hidden=!needed;
-  launch.hidden=needed;
+  launch.hidden=needed||!hasPinnedRelease;
   return needed;
  }catch {return false}
 }
@@ -157,8 +173,10 @@ document.getElementById('legacyFile').onchange=async event=>{
   if(current.schema!==1||JSON.stringify(current.rows)!==JSON.stringify(archived.rows)||
      JSON.stringify(preferencesForArchive())!==JSON.stringify(archived.preferences))throw Error('Die externe Sicherung stimmt nicht mit Altbestand und Einstellungen überein.');
   verifiedLegacy=text;
-  legacyReport.textContent='Altarchiv geprüft. Mit „Geprüfte Altdaten übernehmen“ stimmst du dem Schemawechsel ausdrücklich zu.';
-  migrateButton.disabled=false;
+  legacyReport.textContent=hasPinnedRelease
+   ? 'Altarchiv geprüft. Mit „Geprüfte Altdaten übernehmen“ stimmst du dem Schemawechsel ausdrücklich zu.'
+   : 'Altarchiv geprüft. Für die Übernahme fehlt eine eindeutig freigegebene App-Fassung.';
+  migrateButton.disabled=!hasPinnedRelease;
  }catch(error){legacyReport.textContent=error.message}
  finally {event.target.value=''}
 };

@@ -71,3 +71,4 @@ Der Logo-Block nutzt den gemeinsamen zusätzlichen oberen Versatz von 18 CSS-Pix
 - [ ] Originaldatei zum gemeldeten XLSX-Fall lokal geprüft. Öffentlich dauerhaft ausschließlich synthetische Fixtures; Präfix-, Pfad-, Header-, Summen- und Bestätigungsregression grün.
 - [ ] Schema-1-Archiv einschließlich bisheriger binärer Sicherungspunkte und Einstellungen rückgelesen. Blockierter Upgrade-Aufruf verändert die Daten auch nach Schließen des konkurrierenden Fensters nicht.
 - [ ] Kanonisches statisches Bereitstellungsartefakt am vorhandenen App-Pfad geprüft. Beim Start einer Altinstallation bleibt die alte Laufzeit bis zur Zustimmung bestehen. Bei nachgewiesener Neuinstallation startet die veröffentlichte Fassung direkt.
+- [ ] Erststart bei hellem und dunklem System, persönlicher und Demo-Datenbank ohne Freigabe, Einstellungen ohne Datenbank, beschädigtem Journal und fehlenden Serverdateien geprüft.

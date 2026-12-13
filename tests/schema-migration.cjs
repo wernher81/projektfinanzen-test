@@ -29,17 +29,32 @@ async function snapshot(page) {
  }));
 }
 (async()=>{
- await fs.writeFile(join(root,'run',scope+'.json'),JSON.stringify({root:join(root,build)}));
+ const configure=directory=>fs.writeFile(join(root,'run',scope+'.json'),JSON.stringify({root:join(root,directory)}));
+ await configure('old-test');
  const b=await (engine==='WebKit'?webkit:chromium).launch(engine==='WebKit'?
   {executablePath:process.env.WEBKIT_WRAPPER}:{executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
  try{
   const c=await b.newContext({acceptDownloads:true});
   const p=await c.newPage();
   await p.goto(base+'/observer');
+  await p.evaluate(async url=>{
+   const registration=await navigator.serviceWorker.register(url+'sw.js');
+   await new Promise((resolve,reject)=>{
+    if(registration.active?.state==='activated')return resolve();
+    const worker=registration.installing||registration.waiting||registration.active;
+    const check=()=>{
+     if(worker.state==='activated')resolve();
+     if(worker.state==='redundant')reject(Error('Alt-Worker wurde nicht installiert.'));
+    };
+    worker.addEventListener('statechange',check);
+    check();
+   });
+  },url);
   await seedSchemaOne(p);
   const old=await snapshot(p);
   assert.equal(old.version,1);
   assert.deepEqual(old.entries.main,main);
+  await configure(build);
   await p.goto(url+'aktualisieren.html');
   await p.locator('#legacyMigration').waitFor({timeout:60_000});
   assert.equal(await p.locator('#legacyMigrate').isDisabled(),true);

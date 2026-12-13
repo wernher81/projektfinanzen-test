@@ -5,9 +5,13 @@ import {dirname, extname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {Script} from 'node:vm';
 
-const [channel, original, candidate, destination, ...followups] = process.argv.slice(2);
+const [channel, original, candidate, destination, ...options] = process.argv.slice(2);
+const deployment=options[0]==='--deployment';
+const followups=deployment?options.slice(1):options;
 assert(['test','live'].includes(channel) && original && candidate && destination,
- 'Aufruf: node scripts/build-update-lab.mjs test|live /bisheriger-build /quellbuild /neues-labor [0.8.13 0.8.14]');
+ 'Aufruf: node scripts/build-update-lab.mjs test|live /bisheriger-build /quellbuild /neues-ziel [--deployment | 0.8.13 0.8.14]');
+assert(!deployment||(channel==='test'&&followups.length===0),
+ 'Das TEST-Bereitstellungsartefakt darf keine simulierten Folgeversionen enthalten.');
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dir = resolve(destination);
 assert(!existsSync(dir), 'Das Laborziel muss neu sein.');
@@ -33,6 +37,7 @@ assert(old && requested && old[2]===channel && requested[2]===channel,'Kanal sti
 assert.equal(old[1], channel==='test'?'0.8.11':'0.8.5','Der lokale Übergang verwendet den bekannten Altstand.');
 const profile = JSON.parse(str(candidate,'release.js').match(/const RELEASE_PROFILE = Object\.freeze\((\{.*\})\);/)[1]);
 const targetVersion = '0.8.12';
+assert(!deployment||requested[1]===targetVersion,'Der TEST-Quellbuild und die Bereitstellungsversion müssen übereinstimmen.');
 const ordered = [targetVersion,...followups];
 assert(ordered.every((value,i)=>value === '0.8.'+(12+i)), 'Nur aufeinanderfolgende simulierte Laborversionen verwenden.');
 
@@ -119,7 +124,8 @@ for (const name of ['bridge.html','bridge.js','bridge.css']) {
   const preferences = [theme,favorites,autoUpdate,messageKey,authorId,authorName,showMeta,legacyAutoUpdate,
    ...['palette','font-size','sortDate','grouping','detailGrouping','show-budgets','install-guide-seen',
     'quick-guide-seen','welcome-seen','icon-confirmed','backup-settings'].map(key=>settingsPrefix+key)].filter(Boolean);
-  bytes=Buffer.from('const PF_BRIDGE='+JSON.stringify({database,preferences})+';\n'+str(root,'updates/legacy-archive.js')+'\n'+bytes.toString('utf8'));
+  const managedKey=database+':managed-releases';
+  bytes=Buffer.from('const PF_BRIDGE='+JSON.stringify({database,preferences,managedKey,settingsPrefix})+';\n'+str(root,'updates/legacy-archive.js')+'\n'+bytes.toString('utf8'));
  }
  put(target,bytes);
  bridge.push([target,digest(bytes),bytes.length,type(target)]);
@@ -136,10 +142,11 @@ const archive=str(root,'updates/legacy-archive.js');
 const migration=str(root,'updates/legacy-migration.js');
 const validateSource="function assertStateContext(value){if(value?.dataContext!==undefined)throw Error('Unbekannter Datenkontext.');}\n"+
  "function validateLegacyFinances(v){"+validate;
-put('sw.js','self.PF_ROUTER='+JSON.stringify({channel, database:profile.database, baseline:baseline.id,bridge,legacyVersion:baseline.version})+
+put('sw.js','self.PF_ROUTER='+JSON.stringify({channel,database:profile.database,baseline:baseline.id,firstRelease:candidates[0].id,
+ bridge,legacyCacheFamily:profile.cacheFamily,legacyCache:profile.cache+old[1],legacyReleaseHash:digest(read(original,'release.js'))})+
  ';\n'+str(root,'updates/router.js')+'\n'+archive+'\n'+migration+'\n'+validateSource);
 
 put('pf-available.json',JSON.stringify({target:candidates[0].id}));
-put('lab-versions.json',JSON.stringify({baseline,candidates},null,2));
+if(!deployment)put('lab-versions.json',JSON.stringify({baseline,candidates},null,2));
 put('.nojekyll','');
 console.log(channel,baseline.version,'→',ordered.join(' → '));

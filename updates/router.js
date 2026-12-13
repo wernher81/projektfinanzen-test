@@ -6,6 +6,8 @@ const scope = new URL(self.registration.scope);
 const url = path => new URL(path, scope);
 const namespace = 'pf-release:' + scope.pathname + ':';
 const dataDB = config.database;
+const managedCache = namespace+'managed';
+const recoveryNeeded = 'Die bisherige App-Freigabe ist nicht eindeutig. Vorhandene Daten bleiben unverändert. Nutze die Datensicherung im Fehlerfall.';
 const missing = 'Die freigegebene App-Fassung ist in diesem Browser nicht vollständig verfügbar.';
 let queue = Promise.resolve();
 const serial = fn => {
@@ -43,7 +45,11 @@ async function getRelease(target) {
   if (!response.ok) throw Error('Die Programmfassung ist derzeit nicht abrufbar.');
   return response.json();
  });
- if (release.id !== target || !version(release.version) || release.channel !== config.channel ||
+ if (!await validRelease(release,target)) throw Error('Die Programmfassung konnte nicht eindeutig geprüft werden.');
+ return release;
+}
+async function validRelease(release,target) {
+ if (!release || !id(target) || release.id !== target || !version(release.version) || release.channel !== config.channel ||
      release.schema !== 2 || !Array.isArray(release.files) || release.files.length < 3 || release.files.length > 200 ||
      !release.files.every(file => Array.isArray(file) && file.length === 4 && asset(file[0]) &&
        id(file[1]) && Number.isSafeInteger(file[2]) && file[2] > 0 && file[2] < 30_000_000 &&
@@ -51,9 +57,9 @@ async function getRelease(target) {
      new Set(release.files.map(file => file[0])).size !== release.files.length ||
      !['index.html','update-client.js','update-start.js','release.js','state.js'].every(name => release.files.some(file => file[0] === name)) ||
      typeof release.notes !== 'string' || release.notes.length > 800 || await textHash(JSON.stringify(core(release))) !== target) {
-  throw Error('Die Programmfassung konnte nicht eindeutig geprüft werden.');
+  return false;
  }
- return release;
+ return true;
 }
 
 async function verifiedFile(response, file) {
@@ -81,8 +87,8 @@ async function saveProgram(key,bytes) {
 }
 async function programExists() {
  return programStore(store=>{
-  const request=store.count();
-  return ()=>request.result>0;
+  const request=store.getAllKeys();
+  return ()=>request.result.some(key=>typeof key==='string'&&id(key.split('/')[0]));
  });
 }
 async function removeTentativePrograms(keys) {
@@ -137,6 +143,14 @@ async function prepareBridge(keys) {
   await verifiedFile(persisted?new Response(persisted):undefined,file);
  }
 }
+async function serveBridge(file) {
+ const stored=await loadProgram('bridge/'+file[0]);
+ if(stored){
+  try {return await verifiedFile(new Response(stored),file);}
+  catch { /* Recheck server bytes. */ }
+ }
+ return download(url(file[0]),response=>verifiedFile(response,file));
+}
 
 function openDB(name, initialize = null) {
  return new Promise((resolve, reject) => {
@@ -170,6 +184,45 @@ async function journal(next) {
   }, next ? 'readwrite' : 'readonly');
  } finally { db.close(); }
 }
+async function bootstrapRecord(value) {
+ const db=await openDB(namespace+'journal',current=>current.createObjectStore('journal'));
+ try {
+  return await storeRequest(db,'journal',store=>{
+   if(value){store.put(value,'bootstrap');return;}
+   const request=store.get('bootstrap');
+   return ()=>request.result;
+  },value?'readwrite':'readonly');
+ } finally {db.close()}
+}
+function databaseExists(name) {
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open(name);
+  let absent=false, expired=false;
+  const timer=setTimeout(()=>{expired=true;reject(Error(recoveryNeeded));},4000);
+  request.onupgradeneeded=event=>{
+   absent=event.oldVersion===0;
+   request.transaction.abort();
+  };
+  request.onsuccess=()=>{
+   request.result.close();
+   clearTimeout(timer);
+   if(!expired)resolve(true);
+  };
+  request.onerror=()=>{
+   clearTimeout(timer);
+   if(!expired){if(absent&&request.error?.name==='AbortError')resolve(false);else reject(Error(recoveryNeeded));}
+  };
+ });
+}
+async function hasFinanceDatabases() {
+ return await databaseExists(dataDB)||await databaseExists(dataDB+'_DEMO');
+}
+async function legacyCacheEvidence() {
+ const names=(await caches.keys()).filter(name=>name.startsWith(config.legacyCacheFamily));
+ if(!names.includes(config.legacyCache))return {exists:names.length>0,verified:false};
+ const release=await (await caches.open(config.legacyCache)).match(url('release.js'));
+ return {exists:true,verified:Boolean(release?.ok&&await hash(await release.arrayBuffer())===config.legacyReleaseHash)};
+}
 async function updateJournal(check, next) {
  const before = await journal();
  if (!check(before)) throw Error('Der Aktualisierungsstand hat sich geändert. Bitte erneut prüfen.');
@@ -193,12 +246,13 @@ self.addEventListener('install', event => event.waitUntil(serial(async () => {
   if ((await caches.keys()).some(name=>name.startsWith(namespace))||await programExists()) {
    throw Error('Freigabejournal fehlt. Die vorhandenen Programmstände bleiben unverändert.');
   }
-  const baseline=await getRelease(config.baseline), keys=[];
+  const previous=await bootstrapRecord();
+  const evidence=await legacyCacheEvidence();
+  const keys=[];
   try {
-   await stage(baseline,keys);
-   await complete(baseline);
    await prepareBridge(keys);
-   await journal(current=>current||{epoch:crypto.randomUUID(),active:baseline,baseline,lastGood:baseline,prepared:null,pending:null});
+   await bootstrapRecord({previousWorker:!!self.registration.active||!!previous?.previousWorker,
+    legacyCache:evidence.exists||!!previous?.legacyCache});
   } catch (error) {
    await removeTentativePrograms(keys).catch(()=>{});
    throw error;
@@ -212,11 +266,44 @@ self.addEventListener('activate', event => event.waitUntil(self.clients.claim())
 async function currentPin() {
  let state = await journal();
  if (!state?.active) throw Error(missing);
+ if(typeof state.epoch!=='string'||state.active.id!==state.lastGood?.id||
+    !await validRelease(state.active,state.active.id)||!await validRelease(state.baseline,state.baseline?.id)){
+  throw Error(recoveryNeeded);
+ }
  const pending = state.pending;
  if (pending && Date.now() > pending.expires) {
   state = await updateJournal(current => current.pending?.token === pending.token, current => ({...current, pending:null}));
  }
  return state;
+}
+async function initializePin(source, data) {
+ const path=new URL(source.url).pathname;
+ if(!['','index.html','aktualisieren.html'].some(name=>url(name).pathname===path))throw Error(recoveryNeeded);
+ const previous=await journal();
+ if(previous){return info((await currentPin()).active);}
+ const origin=await bootstrapRecord();
+ if(!origin||typeof data.hasPreferences!=='boolean'||typeof data.previouslyManaged!=='boolean'||
+    data.previouslyManaged||(await caches.keys()).includes(managedCache)||await programExists())throw Error(recoveryNeeded);
+ const evidence=await legacyCacheEvidence();
+ const legacy=evidence.verified;
+ if(!legacy&&(origin.previousWorker||origin.legacyCache||evidence.exists||data.hasPreferences||await hasFinanceDatabases())){
+  throw Error(recoveryNeeded);
+ }
+ const release=await getRelease(legacy?config.baseline:config.firstRelease), keys=[];
+ try {
+  await stage(release,keys);
+  await complete(release);
+  if(legacy?!(await legacyCacheEvidence()).verified:await hasFinanceDatabases()||(await legacyCacheEvidence()).exists){
+   throw Error(recoveryNeeded);
+  }
+  await caches.open(managedCache);
+  await journal(current=>current||{epoch:crypto.randomUUID(),active:release,baseline:release,
+   lastGood:release,prepared:null,pending:null});
+ } catch(error) {
+  await removeTentativePrograms(keys).catch(()=>{});
+  throw error;
+ }
+ return info(release);
 }
 async function permittedTrial(pending, target, requestURL, event) {
  return pending?.phase === 'boot' && pending.target.id === target &&
@@ -225,6 +312,9 @@ async function permittedTrial(pending, target, requestURL, event) {
 
 async function navigate(event, requestURL, relative) {
  return serial(async () => {
+  if((relative===''||relative==='index.html')&&!(await journal())&&await bootstrapRecord()&&!(await programExists())){
+   return serveBridge(config.bridge.find(file=>file[0]==='aktualisieren.html'));
+  }
   const state = await currentPin();
   const match = relative.match(/^pf-app\/([a-f0-9]{64})\/index\.html$/);
   if (match && await permittedTrial(state.pending, match[1], requestURL, event)) {
@@ -257,13 +347,7 @@ self.addEventListener('fetch', event => {
  }
  const bridge=config.bridge.find(file=>file[0]===relative);
  if (bridge) {
-  event.respondWith((async()=>{
-   const stored=await loadProgram('bridge/'+relative);
-   if (stored) {
-    try {return await verifiedFile(new Response(stored),bridge)} catch { /* Recheck server bytes. */ }
-   }
-   return download(url(relative),response=>verifiedFile(response,bridge));
-  })().catch(()=>new Response(null,{status:503})));
+  event.respondWith(serveBridge(bridge).catch(()=>new Response(null,{status:503})));
   return;
  }
  if (relative === 'manifest.json') {
@@ -332,6 +416,7 @@ async function readVerifiedBackup(proof) {
 }
 const info = release => ({id:release.id, version:release.version, notes:release.notes});
 async function handle(source, data) {
+ if(data.type==='PF_BOOTSTRAP')return {scope:scope.href,active:await initializePin(source,data)};
  const state = await currentPin();
  if (data.type === 'PF_ROUTER') return {scope:scope.href, active:info(state.active)};
  if (data.type === 'PF_REPAIR' && new URL(source.url).pathname === url('aktualisieren.html').pathname) {
