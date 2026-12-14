@@ -14,7 +14,7 @@ const engine=process.env.PF_ENGINE||'Chromium',url=process.env.TEST_URL||'http:/
  for(const name of (process.env.PF_PROFILES||Object.keys(profiles).join(',')).split(',')){
   const context=await browser.newContext({...(profiles[name]||devices[name]),ignoreHTTPSErrors:true});
   try{
-   const page=await context.newPage();await page.goto(url);await page.waitForFunction(()=>s&&navigator.serviceWorker.controller);
+   const page=await context.newPage();await page.goto(url);await page.waitForFunction(needSw=>s&&(!needSw||navigator.serviceWorker.controller),process.env.PF_NO_SW!=='1');
    if(await page.locator('#welcomeStart').isVisible())await page.locator('#welcomeStart').click();
    const viewport=(profiles[name]||devices[name]).viewport;
    for(const direction of (process.env.PF_DIRECTIONS||'portrait,landscape').split(',')){

@@ -1,3 +1,14 @@
+# Prüfstufen (ab 0.8.13)
+
+| Stufe | Wann | Aufruf | Inhalt |
+| --- | --- | --- | --- |
+| 1 | bei jedem Push (GitHub Action) | `npm test` | Syntax, `verify-release`, PFIMP-01, R01–R07, G01–G07, SF01–SF03, RND01–RND04 in Chromium |
+| 2 | vor jedem Release | `npm run test:stufe2` | Stufe 1 plus VIS-01 kompakt (320×568, 390×844, Desktop, hochkant; alle 8 Paletten × 2 Modi × 3 Schriftgrößen) |
+| 3 | bei Layout-/Kopfänderungen, Update-Änderungen, Hauptversionen | die Einzelskripte unten | volle VIS-01-Matrix (`node tests/layout.cjs`), GEO-01/02, LOGO-01, ACT-01, WebKit, Update-Labor (UP01–UP25), XLSX/MIG/START im Labor |
+| iPhone | vor jeder Veröffentlichung | `docs/IPHONE-PRAXISTEST.md` | kurze Abnahme am Gerät, auch mit großem (≈25 MB), synthetisch erzeugtem Bestand |
+
+Stufe 1 und 2 brauchen nur Node, Playwright und einen Chromium (`CHROMIUM_EXECUTABLE` oder `npx playwright install chromium`). Sie laufen auf einem eingebauten statischen Server ohne Labor. `PF_NO_SW=1` schaltet in `layout.cjs` die Service-Worker-Voraussetzung ab. Die Pixel- und Geometrieprüfungen (CI-01, GEO-01/02, LOGO-01, ACT-01, volle VIS-01-Matrix) sind nicht gelöscht, sondern Stufe 3 und werden nur ausgeführt, wenn Kopf, Logo, Abstände oder Aktionsleisten geändert werden. `test.cjs` (T11–T22) scheitert in einer schlichten Umgebung auch auf 0.8.12 und ist noch nicht Teil von Stufe 1.
+
 # Regressionen und visuelle Prüfung
 
 Mit Node und Playwright 1.57 ausführen. Chromium und WebKit über Playwright installieren. Mit `CHROMIUM_EXECUTABLE` oder `WEBKIT_WRAPPER` kann die Testumgebung eine bereits installierte Browserdatei verwenden. `TEST_URL` muss auf einen statischen lokalen Prüfserver zeigen. Für den statischen Server vorher `node scripts/verify-release.mjs <staging-pfad>` ausführen, um die beiden Nachrichtenkataloge zu erzeugen. Skripte und Dateien in ein separates Prüfverzeichnis kopieren, damit Rohdaten und Haltebilder die Quellkopie nicht verändern.

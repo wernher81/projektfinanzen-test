@@ -4,6 +4,7 @@
   "description": "ProjektFinanzen - lokale PWA. Nur Entwicklungswerkzeuge, keine Laufzeitabhängigkeiten.",
   "scripts": {
     "test": "node scripts/ci-test.mjs",
+    "test:stufe2": "node scripts/ci-test.mjs --stufe2",
     "verify": "node scripts/verify-release.mjs"
   },
   "devDependencies": {

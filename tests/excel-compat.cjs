@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const {join} = require('node:path');
 const fs = require('node:fs/promises');
 const {chromium,webkit} = require('playwright');
+const PF_VERSION=process.env.PF_VERSION||require('node:fs').readFileSync(require('node:path').join(__dirname,'..','release.js'),'utf8').match(/version:'([\d.]+)'/)[1];
 const root = process.env.PF_LAB_ROOT || '/workspace/pf-0812-abschluss';
 const base = process.env.PF_LAB_URL || 'http://127.0.0.1:3868';
 const engine = process.env.PF_ENGINE || 'Chromium';
@@ -18,7 +19,7 @@ const worksheet = name => join(__dirname,'fixtures','xlsx',name+'.xlsx');
   const c=await b.newContext({acceptDownloads:true});
   const p=await c.newPage();
   await p.goto(url);
-  await p.waitForFunction(()=>typeof s!=='undefined'&&s&&APP_RELEASE.version==='0.8.12',{},{timeout:60_000});
+  await p.waitForFunction(v=>typeof s!=='undefined'&&s&&APP_RELEASE.version===v,PF_VERSION,{timeout:60_000});
   if(await p.locator('#welcomeStart').isVisible())await p.locator('#welcomeStart').click();
   await p.evaluate(async()=>{
    await replaceState({version:1,projects:[{id:'p',name:'Synthetische Fahrt'}],entries:[]},s);

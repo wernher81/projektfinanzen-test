@@ -1,5 +1,7 @@
 // Stufe 1 der Prüfung: schnell, ohne Update-Labor, ausschließlich synthetische Daten.
-// Aufruf: npm test   (optional CHROMIUM_EXECUTABLE, PF_CI_ONLY=<Teil des Namens>)
+// Aufruf: npm test            Stufe 1 (bei jedem Push)
+//         npm run test:stufe2 Stufe 1 + kompakte Layoutprüfung (vor einem Release)
+// Optional: CHROMIUM_EXECUTABLE, PF_CI_ONLY=<Teil des Namens>
 import { createServer } from 'node:http';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
@@ -32,6 +34,12 @@ const steps = [
   ['SF01-SF03 Schreibfehler', process.execPath, ['tests/schreibfehler.cjs'], { TEST_URL: url, NODE_OPTIONS: harness }],
   ['RND01-RND04 Darstellung bei Änderungen', process.execPath, ['tests/render-regression.cjs'], { TEST_URL: url, NODE_OPTIONS: harness }],
 ];
+if (process.argv.includes('--stufe2')) {
+  // Kompakte Layoutprüfung VIS-01: 3 Größen, nur hochkant, alle 8 Paletten x 2 Modi x 3 Schriftgrößen.
+  // Die volle Matrix (6 Größen x 2 Ausrichtungen) bleibt für Layoutänderungen: node tests/layout.cjs
+  steps.push(['VIS-01 Layout kompakt (Stufe 2)', process.execPath, ['tests/layout.cjs'],
+    { TEST_URL: url, PF_NO_SW: '1', PF_PROFILES: '320×568,390×844,Desktop', PF_DIRECTIONS: 'portrait' }]);
+}
 
 let failed = 0;
 const only = process.env.PF_CI_ONLY;
@@ -53,5 +61,5 @@ for (const [name, command, args, env] of steps) {
   if (status !== 0) { failed++; console.log('FEHLER in: ' + name + ' (Exit ' + status + ')'); }
 }
 server.close();
-console.log(failed ? '\nPrüfung FEHLGESCHLAGEN: ' + failed + ' Schritt(e)' : '\nStufe 1 bestanden');
+console.log(failed ? '\nPrüfung FEHLGESCHLAGEN: ' + failed + ' Schritt(e)' : '\nPrüfung bestanden');
 process.exit(failed ? 1 : 0);

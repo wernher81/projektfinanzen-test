@@ -1,7 +1,8 @@
 const assert=require('node:assert/strict');
 const {chromium,webkit,devices}=require('playwright');
+const PF_VERSION=process.env.PF_VERSION||require('node:fs').readFileSync(require('node:path').join(__dirname,'..','release.js'),'utf8').match(/version:'([\d.]+)'/)[1];
 const engine=process.env.PF_ENGINE||'Chromium',url=process.env.TEST_URL||'http://127.0.0.1:3813/after/';
-const expected=process.env.PF_VERSION||'0.8.12',channel=process.env.PF_CHANNEL||'test';
+const expected=PF_VERSION,channel=process.env.PF_CHANNEL||'test';
 (async()=>{
  const browser=engine==='WebKit'?await webkit.launch({executablePath:process.env.WEBKIT_WRAPPER}):await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||'/usr/bin/chromium',args:['--no-sandbox','--ignore-certificate-errors']});
  try{

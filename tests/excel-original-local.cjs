@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const { basename, join, relative, resolve } = require('node:path');
 const { chromium, webkit } = require('playwright');
+const PF_VERSION=process.env.PF_VERSION||require('node:fs').readFileSync(require('node:path').join(__dirname,'..','release.js'),'utf8').match(/version:'([\d.]+)'/)[1];
 
 (async () => {
   const file = process.env.PF_ORIGINAL_XLSX;
@@ -34,7 +35,7 @@ const { chromium, webkit } = require('playwright');
     const context=await browser.newContext({acceptDownloads:false});
     const page=await context.newPage();
     await page.goto(url);
-    await page.waitForFunction(()=>typeof s!=='undefined'&&s&&APP_RELEASE.version==='0.8.12');
+    await page.waitForFunction(v=>typeof s!=='undefined'&&s&&APP_RELEASE.version===v,PF_VERSION);
     if(await page.locator('#welcomeStart').isVisible())await page.locator('#welcomeStart').click();
     await page.evaluate(()=>{
       localStorage.setItem(RELEASE_PROFILE.autoUpdate,'off');
