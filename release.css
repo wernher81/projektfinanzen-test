@@ -1344,3 +1344,22 @@ body > #demoBanner:not([hidden]) {
   line-height: 1.35;
 }
 .demo-note[hidden] { display: none }
+
+/* 0.8.18: Formular-Dialoge (Beleg bearbeiten u. a.): gleichmäßige Abstände, kompakter, Aktionen bleiben sichtbar */
+dialog.pf-form-dialog form {
+  --pf-form-gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--pf-form-gap);
+}
+dialog.pf-form-dialog form > * { grid-column: 1 / -1; margin-block: 0 !important; min-width: 0; }
+dialog.pf-form-dialog form > label.pf-half { grid-column: auto; }
+dialog.pf-form-dialog form > label:not(:has(> *)) { margin-block-end: calc(var(--pf-space-xs) - var(--pf-form-gap)) !important; }
+dialog.pf-form-dialog form > .pf-dialog-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding-block: var(--pf-space-xs) 0;
+  background: var(--surface);
+}
+dialog.pf-form-dialog h2 { margin-block-end: var(--pf-space-sm); }

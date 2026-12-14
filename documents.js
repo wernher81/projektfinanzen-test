@@ -172,6 +172,7 @@ function editDocument(existing={}) {
     booking=formSelect(form,'Mit Buchung verknüpfen',[['','Keine'],...s.entries.map(entry=>[entry.id,entry.date+' · '+entry.desc])],existing.bookingId||'');
     type=formSelect(form,'Belegart',['Rechnung','Kassenbon','Vertrag','Sonstiges'].map(x=>[x,x]),existing.type||'Rechnung');
     status=formSelect(form,'Status',['Offen','Erledigt'].map(x=>[x,x]),existing.status||'Offen');
+    type.closest('label')?.classList.add('pf-half');status.closest('label')?.classList.add('pf-half');
     booking.onchange=()=>{
       const entry=s.entries.find(record=>record.id===booking.value);
       if(!entry)return;

@@ -33,6 +33,7 @@ const steps = [
   ['PFRCP-02 Büroklammer verknüpfte Belege', process.execPath, ['tests/buchung-beleg-klammer.cjs'], { PF_STATIC_URL: url + 'index.html' }],
   ['PFRCP-03 Belege nicht doppelt', process.execPath, ['tests/beleg-duplikate.cjs'], { PF_STATIC_URL: url + 'index.html' }],
   ['PFDEMO-01 Demo-Datensatz', process.execPath, ['tests/demo-datensatz.cjs'], { PF_STATIC_URL: url + 'index.html' }],
+  ['PFDLG-01 Dialog Beleg bearbeiten', process.execPath, ['tests/dialog-layout.cjs'], { PF_STATIC_URL: url + 'index.html' }],
   ['R01-R07 Regression', process.execPath, ['tests/regression.cjs'], { TEST_URL: url, NODE_OPTIONS: harness }],
   ['G01-G07 Grenzwerte', process.execPath, ['tests/grenzwerte.cjs'], { TEST_URL: url, NODE_OPTIONS: harness }],
   ['SF01-SF03 Schreibfehler', process.execPath, ['tests/schreibfehler.cjs'], { TEST_URL: url, NODE_OPTIONS: harness }],
