@@ -377,12 +377,15 @@ $('importConfirm').onclick=async()=>{
  importBusy=true;
  $('importConfirm').disabled=true;
  try {
-  if (!await pfConfirm(plan.added.length+' Buchungen übernehmen? '+plan.errors.length+' fehlerhafte Zeilen werden ausgelassen.')) return;
+  const covered=await backupCurrent();
+  if (!await pfConfirm(plan.added.length+' Buchungen übernehmen? '+plan.errors.length+' fehlerhafte Zeilen werden ausgelassen.'+(covered?' Die bestätigte externe Sicherung entspricht dem aktuellen Bestand; keine weitere Sicherheitskopie nötig.':''))) return;
   backupValidate(plan.next);
-  const safety=await backupPack(old);
-  await backupRead(safety);
-  download(backupFilename('Vor-Tabellenimport'),safety,'application/json');
-  if (!await pfConfirm('Sicherheitskopie in Dateien/iCloud speichern. Danach Import bestätigen.')) return;
+  if (!covered) {
+   const safety=await backupPack(old);
+   await backupRead(safety);
+   download(backupFilename('Vor-Tabellenimport'),safety,'application/json');
+   if (!await pfConfirm('Sicherheitskopie in Dateien/iCloud speichern. Danach Import bestätigen.')) return;
+  }
   if (JSON.stringify(s)!==JSON.stringify(old)) throw Error('Daten inzwischen geändert. Bitte Import erneut starten.');
   await replaceState(plan.next,old,'beforeTableImport');
   $('importDialog').close();
