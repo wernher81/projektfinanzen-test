@@ -73,6 +73,9 @@ async function pfOpenPinnedState(start) {
    history.replaceState(null, '', locationWithoutToken);
    document.addEventListener('pf-state-ready', () => {
     $('checkStatus').textContent = 'Aktualisierung auf ' + APP_RELEASE.version + ' abgeschlossen.';
+    // Erst nach erfolgreichem Start der neuen Fassung: interne Sicherungen auf die eingestellte Anzahl begrenzen.
+    // Die Update-Sicherung ist die neueste und bleibt erhalten; entfernt werden nur die ältesten über dem Limit.
+    if (typeof trimInternalBackups === 'function') trimInternalBackups().catch(() => {});
    }, {once:true});
   } catch (error) {
    await pfUpdateRequest('PF_CANCEL', {token:pfUpdateToken}, 4000).catch(() => {});

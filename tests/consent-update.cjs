@@ -204,6 +204,27 @@ async function newPage(suffix, fn) {
   await expectVersion(p,V.next2);
   await compare(p,snapshot);
  }));
+ await test('UP26 Interne Sicherungen werden nach dem Update auf das Limit begrenzt, die Update-Sicherung bleibt',()=>newPage('trim',async(p,ctx,scope)=>{
+  await enter(p,scope,'test');
+  await p.evaluate(async()=>{
+   backupSet({...backupSettings(),internalEnabled:true,internalLimit:10});
+   for(let i=0;i<5;i++)await runInternalBackup('manual');
+   backupSet({...backupSettings(),internalLimit:5});
+  });
+  const before=await p.evaluate(()=>readInternal(internalIndexKey));
+  assert(before.length>=6,'Ausgangslage: mehr Sicherungen als das Limit, ist '+before.length);
+  const oldest=before.at(-1).id;
+  await check(p);
+  await p.locator('#applyUpdate').click();
+  await expectVersion(p,V.target);
+  await p.waitForFunction(async()=>(await readInternal(internalIndexKey)).length<=5,null,{timeout:20_000});
+  const after=await p.evaluate(()=>readInternal(internalIndexKey));
+  assert.equal(after.length,5);
+  assert.equal(after[0].reason,'update','Die Update-Sicherung ist die neueste und bleibt erhalten.');
+  assert(!after.some(row=>row.id===oldest),'Die älteste Sicherung wurde entfernt.');
+  const stored=await p.evaluate(id=>readInternal(id).then(x=>Boolean(x)),after[0].id);
+  assert.equal(stored,true);
+ }));
  await test('UP07 LIVE 0.8.5 auf gemeinsamen lokalen Build',()=>newPage('live',async(p,ctx,scope)=>{
   await enter(p,scope,'live');
   const snapshot=await read(p);
