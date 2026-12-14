@@ -48,7 +48,7 @@ const verifyCount=n=>check(async()=>assert.equal((await state()).entries.length,
   await contains(el('receiptstatus'),/1 Beleg/);
   await click('splitToggle');
   await p.locator('.split-amount').nth(0).fill('4,25');await p.locator('.split-amount').nth(1).fill('10,00');
-  const tomorrow=new Date(Date.now()+86400000).toISOString().slice(0,10);
+  const tomorrow=new Date(Date.now()+86400000).toLocaleDateString('sv-SE');
   await el('recActive').check();await el('recInterval').selectOption('3');await el('recStart').fill(tomorrow);
   for(const reg of ['overview','bookings','settings','new'])await nav(reg);
   assert.equal(await el('desc').inputValue(),'QA Entwurf mit Optionen');assert.equal(await el('amount').inputValue(),'14,25');
