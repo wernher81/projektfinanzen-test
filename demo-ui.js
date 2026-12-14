@@ -24,5 +24,6 @@ $('demoReset').onclick=async()=>{
 
 document.documentElement.toggleAttribute('data-demo',demoMode);
 $('demoBanner').hidden=!demoMode;
+$('demoBookingNote').hidden=!demoMode;
 $('openDemo').hidden=demoMode;
 $('welcomeDemo').hidden=demoMode;

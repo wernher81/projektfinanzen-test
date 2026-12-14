@@ -46,6 +46,19 @@ const exe = process.env.CHROMIUM_EXECUTABLE;
   // Betrachtung 14 Monate: mindestens 13 verschiedene Monate (heute immer enthalten)
   const monthCount=await p.evaluate(()=>new Set(s.entries.map(e=>e.date.slice(0,7))).size);
   assert(monthCount>=13,'Zeitraum zu kurz: '+monthCount);
+  // PFDEMO-02: Hinweis auf der Seite Neu nur im Demomodus, sichtbar und nicht abgeschnitten
+  await p.setViewportSize({width:390,height:844});
+  await p.evaluate(()=>showPage('new'));
+  const note=p.locator('#demoBookingNote');
+  assert(await note.isVisible(),'PFDEMO-02a Hinweis im Demomodus sichtbar');
+  assert.match(await note.innerText(),/Demomodus.*nur im Demo-Datenbestand.*nicht in deinen echten Daten/);
+  const box=await note.boundingBox();assert(box.x>=0&&box.x+box.width<=390&&box.height>20,'PFDEMO-02b Hinweis innerhalb der Breite: '+JSON.stringify(box));
+  const page2=await p.context().newPage();await page2.setViewportSize({width:390,height:844});
+  await page2.goto(URL_.replace('?demo=1',''));
+  await page2.waitForFunction(()=>typeof s==='object'&&s,{},{timeout:30_000});
+  if(await page2.locator('#welcomeStart').isVisible().catch(()=>false))await page2.locator('#welcomeStart').click();
+  await page2.evaluate(()=>showPage('new'));
+  assert.equal(await page2.locator('#demoBookingNote').isVisible(),false,'PFDEMO-02c im normalen Betrieb kein Hinweis');
   assert.deepEqual(errors,[]);
   console.log('PASS PFDEMO-01 Demo-Datensatz gültig und konsistent für',dates.length,'Stichtage');
  }finally{await b.close()}

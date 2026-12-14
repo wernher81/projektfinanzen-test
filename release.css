@@ -1331,3 +1331,16 @@ body > #demoBanner:not([hidden]) {
 .receipt-shrink-dialog .receipt-shrink-item span{min-width:0;overflow-wrap:anywhere}
 .receipt-shrink-dialog .receipt-shrink-item input[type=checkbox]{margin:0}
 .receipt-shrink-dialog .receipt-shrink-go{margin-top:var(--pf-space-sm,.5rem)}
+
+/* 0.8.17: Hinweis auf der Seite Neue Buchung im Demomodus */
+.demo-note {
+  margin: 0 0 var(--pf-action-gap, 12px);
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: calc(14px * var(--font-scale, 1));
+  line-height: 1.35;
+}
+.demo-note[hidden] { display: none }
