@@ -31,7 +31,7 @@ async function measure(page, scope) {
 (async () => {
  const browser = engine === 'WebKit'
   ? await webkit.launch({ executablePath:process.env.WEBKIT_WRAPPER })
-  : await chromium.launch({ executablePath:'/usr/bin/chromium', args:['--no-sandbox'] });
+  : await chromium.launch({ executablePath:process.env.CHROMIUM_EXECUTABLE||'/usr/bin/chromium', args:['--no-sandbox'] });
  try {
   for (const viewport of [{ width:320, height:568 }, { width:390, height:844 }, { width:1440, height:900 }]) {
    const context = await browser.newContext({ ...(viewport.width < 600 ? devices['iPhone SE'] : {}), viewport });
