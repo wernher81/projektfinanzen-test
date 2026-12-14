@@ -44,6 +44,7 @@ assert(ordered.every((value,i)=>value === targetMajor+'.'+targetMinor+'.'+(targe
 
 const releaseNotes = {
  '0.8.12':'Einheitliche Schaltflächen, aktualisiertes Homescreen-Icon und neue Sicherungsprüfung vor der Installation.',
+ '0.8.15':'Die Liste zum Verkleinern der Belege ist auf dem iPhone wieder lesbar.',
  '0.8.14':'Neue Foto-Belege werden verkleinert; vorhandene Belege lassen sich nach Vorschau verkleinern, Originale bleiben in einer geschützten Sicherung.',
  '0.8.13':'Der Excel-Import verlangt keine zusätzliche Sicherheitskopie, wenn deine bestätigte externe Sicherung dem aktuellen Bestand entspricht.'
 };

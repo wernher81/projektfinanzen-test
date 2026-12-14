@@ -61,6 +61,11 @@ const exe = process.env.CHROMIUM_EXECUTABLE;
   await p.evaluate(()=>openReceiptShrink());
   await p.locator('.receipt-shrink-go').waitFor();
   assert.equal(await p.locator('.receipt-dialog .receipt-item').count(),4,'4 verkleinerbare Belege (PDF nicht)');
+  // Layout: Text der Zeile darf nicht schmal umbrechen (iPhone-Befund 0.8.14)
+  await p.setViewportSize({width:390,height:844});
+  const w=await p.locator('.receipt-dialog .receipt-item span').first().evaluate(e=>e.getBoundingClientRect().width);
+  assert(w>150,'Zeilentext hat genug Breite: '+w);
+  if(process.env.PF_SHOT)await p.screenshot({path:process.env.PF_SHOT});
   // Vorschau öffnen und zurück
   await p.locator('.receipt-dialog .receipt-item button').first().click();
   await p.locator('.pf-receipt-preview img').waitFor();

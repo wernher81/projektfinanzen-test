@@ -1325,3 +1325,9 @@ body > #demoBanner:not([hidden]) {
   color:var(--pf-coral);
   background:transparent;
 }
+
+/* Belege verkleinern (0.8.15): Zeilenlayout, damit der Text nicht Zeichen für Zeichen umbricht */
+.receipt-dialog .receipt-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--pf-space-sm,.5rem);align-items:center;padding:.5rem 0;border-bottom:1px solid rgba(148,163,184,.25)}
+.receipt-dialog .receipt-item span{min-width:0;overflow-wrap:anywhere}
+.receipt-dialog .receipt-item input[type=checkbox]{margin:0}
+.receipt-dialog .receipt-shrink-go{margin-top:var(--pf-space-sm,.5rem)}

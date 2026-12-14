@@ -3,6 +3,14 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.8.15",
+      "version": "0.8.15",
+      "date": "2026-12-14",
+      "type": "Update",
+      "title": "Version 0.8.15 – Belege-Liste lesbar",
+      "text": "Die Liste unter „Vorhandene Belege verkleinern“ wird auf dem iPhone wieder zeilenweise und lesbar dargestellt."
+    },
+    {
       "id": "test-0.8.14",
       "version": "0.8.14",
       "date": "2026-12-14",
