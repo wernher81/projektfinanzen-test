@@ -3,6 +3,14 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.8.14",
+      "version": "0.8.14",
+      "date": "2026-12-14",
+      "type": "Update",
+      "title": "Version 0.8.14 – Belege verkleinern",
+      "text": "Neue Foto-Belege werden beim Hinzufügen auf eine handliche Größe verkleinert (PDFs bleiben unverändert). Unter Mehr → Belegspeicher kannst du vorhandene Belege nach Vorschau verkleinern; davor entsteht eine geschützte interne Sicherung mit allen Originalen, die nie automatisch gelöscht wird. Zusätzlich fragt die App dauerhaften Speicher an und zeigt die Belegung. Nach einem Update werden überzählige alte interne Sicherungen entfernt."
+    },
+    {
       "id": "test-0.8.13",
       "version": "0.8.13",
       "date": "2026-12-14",

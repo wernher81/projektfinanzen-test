@@ -5,7 +5,7 @@ const internalLabels = {
   migration: 'Vor Schemawechsel',
   manual: 'Manuell', automatic: 'Automatisch', update: 'Vor Update',
   beforeRestore: 'Vor Wiederherstellung', beforeTableImport: 'Vor Tabellenimport',
-  beforeExchange: 'Vor Datenaustausch'
+  beforeExchange: 'Vor Datenaustausch', beforeReceiptShrink: 'Vor Beleg-Verkleinerung'
 };
 let internalBackupBusy = false;
 let internalListRequest = 0;
@@ -73,7 +73,7 @@ async function prepareInternalBackup(state, revision, reason) {
   const id = 'internal-backups:' + uid();
   return {
     meta:{id, revision, reason, createdAt:new Date().toISOString(),
-      appVersion:APP_RELEASE.version, dbVersion:db.version, bytes:compression?payload.byteLength:new Blob([text]).size},
+      appVersion:APP_RELEASE.version, dbVersion:db.version, ...(reason==='beforeReceiptShrink'?{pinned:true}:{}), bytes:compression?payload.byteLength:new Blob([text]).size},
     payload, compression
   };
 }
@@ -84,16 +84,24 @@ function writeInternalBackup(store, record, {automatic = false, force = false} =
   index.onsuccess = () => {
     const rows = index.result || [];
     if (!force && automatic && !internalDue(rows, record.meta.revision, config)) return;
-    const next = [record.meta,...rows];
+    const {keep,drop} = splitPinned([record.meta,...rows],config.limit);
     try{
-      for (const row of next.splice(config.limit)) store.delete(row.id);
+      for (const row of drop) store.delete(row.id);
       store.put(record,record.meta.id);
-      store.put(next,internalIndexKey);
+      store.put(keep,internalIndexKey);
     }catch(error){
       store.transaction.abort();
       $('internalBackupError').textContent='Interne Sicherung fehlgeschlagen: '+error.message;
     }
   };
+}
+
+// Geschützte Sicherungen (Vor Beleg-Verkleinerung) zählen nicht zum Limit und werden nie automatisch entfernt.
+function splitPinned(rows, limit) {
+  let n = 0;
+  const keep = [], drop = [];
+  for (const row of rows) (row.pinned || n++ < limit ? keep : drop).push(row);
+  return {keep, drop};
 }
 
 function internalDue(rows, revision, config) {
@@ -111,10 +119,10 @@ function trimInternalBackups() {
     const req=store.get(internalIndexKey);
     req.onsuccess=()=>{
       const rows=req.result||[];
-      const removed=rows.splice(internalOptions().limit);
-      if(!removed.length)return;
-      for(const row of removed)store.delete(row.id);
-      store.put(rows,internalIndexKey);
+      const {keep,drop}=splitPinned(rows,internalOptions().limit);
+      if(!drop.length)return;
+      for(const row of drop)store.delete(row.id);
+      store.put(keep,internalIndexKey);
     };
     tx.oncomplete=resolve;
     tx.onabort=()=>reject(tx.error||Error('Alte Sicherungen konnten nicht entfernt werden.'));

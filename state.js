@@ -4,7 +4,7 @@ let db, s, editing=null, attachment=null;
 let storedState, storedRevision, writeQueue=Promise.resolve(), writeGeneration=0, pendingWrites=0;
 const databaseName=RELEASE_PROFILE.database+(demoMode?'_DEMO':'');
 const continuityKey=databaseName+':last-confirmed-state';
-const recoveryKeys=['migration-v1-main','beforeRestore','beforeTableImport','beforeExchange'];
+const recoveryKeys=['migration-v1-main','beforeRestore','beforeTableImport','beforeExchange','beforeReceiptShrink'];
 const validState=value=>value?.version===1&&Array.isArray(value.projects)&&Array.isArray(value.entries);
 const hasLocalRecords=value=>['projects','entries','categories','series','companies','documents'].some(key=>Array.isArray(value?.[key])&&value[key].length);
 function rememberedState(){
@@ -126,7 +126,7 @@ function enqueueState(snapshot, replacement) {
     if(replacement && JSON.stringify(s)!==replacement.previous)throw stateConflict();
     try{
       const reason=replacement?.recoveryKey;
-      const safety=reason&&(reason==='beforeRestore'||internalOptions().protection)
+      const safety=reason&&(reason==='beforeRestore'||reason==='beforeReceiptShrink'||internalOptions().protection)
         ? await prepareInternalBackup(storedState ?? emptyState(),storedRevision,reason) : null;
       storedRevision=await writeState(snapshot,{data:storedState,revision:storedRevision},reason,safety,replacement?.preferences);
       storedState=snapshot;

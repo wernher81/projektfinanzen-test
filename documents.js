@@ -184,12 +184,7 @@ function editDocument(existing={}) {
     if(existing.id)form.append(action('Frist hinzufügen',()=>editDeadline(existing)));
   },async()=>{
     if ([...files.files].some(file=>file.size>10000000)) throw Error('Maximal 10 MB je Anhang.');
-    const attachments=await Promise.all([...files.files].map(file=>new Promise((resolve,reject)=>{
-      const reader=new FileReader();
-      reader.onload=()=>resolve({name:file.name,data:reader.result});
-      reader.onerror=()=>reject(Error('Anhang konnte nicht gelesen werden.'));
-      reader.readAsDataURL(file);
-    })));
+    const attachments=await Promise.all([...files.files].map(file=>readReceiptFile(file).catch(()=>{throw Error('Anhang konnte nicht gelesen werden.')})));
     const value={id:existing.id||uid(),title:title.value.trim(),company:canonicalCompany(company.value),
       project:project.value,category:category.value.trim(),bookingId:booking.value,
       type:type.value,status:status.value,receipts:[...(existing.receipts||[]),...attachments],rules:existing.rules||[]};
