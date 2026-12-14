@@ -25,7 +25,7 @@ async function run(b,id,fn){
  finally{await c.close()}
 }
 async function main(){
- const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||'/usr/bin/chromium',args:['--no-sandbox']});
  try{
  await run(b,'G01 Übersicht und Projektbeträge',async p=>{
   for(const [id,key] of [['out','expenses'],['inc','income'],['net','net']])await checkText(p.locator('#'+id),cases[key].local);

@@ -1,0 +1,12 @@
+{
+  "name": "projektfinanzen",
+  "private": true,
+  "description": "ProjektFinanzen - lokale PWA. Nur Entwicklungswerkzeuge, keine Laufzeitabhängigkeiten.",
+  "scripts": {
+    "test": "node scripts/ci-test.mjs",
+    "verify": "node scripts/verify-release.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.57.0"
+  }
+}

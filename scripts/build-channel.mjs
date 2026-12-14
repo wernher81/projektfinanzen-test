@@ -19,6 +19,7 @@ execFileSync(process.execPath,[verifier],{stdio:'inherit',env:{...process.env,GI
 const files=execFileSync('git',['ls-files','-z'],{cwd:root}).toString().split('\0').filter(Boolean);
 const testOnly=/^(?:ProjektFinanzen_TEST.*\.png|test-icon\.png|_data\/versions_test\.json)$/;
 for(const name of files){
+ if(name.startsWith('.github/')||name==='package.json')continue;
  if(channel==='live'&&(name.startsWith('_profiles/live/')||testOnly.test(name)))continue;
  const destination=resolve(target,name);
  mkdirSync(dirname(destination),{recursive:true});

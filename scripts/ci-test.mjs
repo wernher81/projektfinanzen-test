@@ -1,0 +1,57 @@
+// Stufe 1 der Prüfung: schnell, ohne Update-Labor, ausschließlich synthetische Daten.
+// Aufruf: npm test   (optional CHROMIUM_EXECUTABLE, PF_CI_ONLY=<Teil des Namens>)
+import { createServer } from 'node:http';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { extname, join, normalize, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const types = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.json':'application/json',
+  '.png':'image/png', '.svg':'image/svg+xml', '.xlsx':'application/octet-stream', '.pdf':'application/pdf', '.pfdata':'application/octet-stream' };
+const server = createServer((request, response) => {
+  try {
+    let path = decodeURIComponent(new URL(request.url, 'http://x').pathname);
+    if (path.endsWith('/')) path += 'index.html';
+    const file = normalize(join(root, path));
+    if (!file.startsWith(resolve(root)) || !statSync(file).isFile()) throw Error('404');
+    response.writeHead(200, { 'content-type': types[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
+    response.end(readFileSync(file));
+  } catch { response.writeHead(404); response.end(); }
+});
+await new Promise(done => server.listen(0, '127.0.0.1', done));
+const url = 'http://127.0.0.1:' + server.address().port + '/';
+
+const own = (directory = '.') => readdirSync(join(root, directory)).filter(name => name.endsWith('.js')).map(name => join(directory, name));
+const harness = '--require=' + join(root, 'tests/menu-harness.cjs');
+const steps = [
+  ['Release-Prüfung (Version, Kanal, Cache)', process.execPath, ['scripts/verify-release.mjs']],
+  ['PFIMP-01 Import ohne Zweitkopie', process.execPath, ['tests/import-ohne-zweitkopie.cjs'], { PF_STATIC_URL: url + 'index.html' }],
+  ['R01-R07 Regression', process.execPath, ['tests/regression.cjs'], { TEST_URL: url, NODE_OPTIONS: harness }],
+  ['G01-G07 Grenzwerte', process.execPath, ['tests/grenzwerte.cjs'], { TEST_URL: url, NODE_OPTIONS: harness }],
+  ['SF01-SF03 Schreibfehler', process.execPath, ['tests/schreibfehler.cjs'], { TEST_URL: url, NODE_OPTIONS: harness }],
+  ['RND01-RND04 Darstellung bei Änderungen', process.execPath, ['tests/render-regression.cjs'], { TEST_URL: url, NODE_OPTIONS: harness }],
+];
+
+let failed = 0;
+const only = process.env.PF_CI_ONLY;
+// Syntax aller eigenen Skripte einzeln prüfen
+const syntaxFiles = [...own(), ...own('updates')];
+console.log('== Syntax (' + syntaxFiles.length + ' Dateien)');
+for (const file of syntaxFiles) {
+  const result = spawnSync(process.execPath, ['--check', file], { cwd: root, encoding: 'utf8' });
+  if (result.status !== 0) { failed++; console.log('FEHLER ' + file + '\n' + result.stderr); }
+}
+for (const [name, command, args, env] of steps) {
+  if (only && !name.includes(only)) continue;
+  console.log('== ' + name);
+  const status = await new Promise(done => {
+    const child = spawn(command, args, { cwd: root, stdio: 'inherit', env: { ...process.env, ...(typeof env === 'object' ? env : {}) } });
+    const timer = setTimeout(() => child.kill('SIGKILL'), 600_000);
+    child.on('exit', code => { clearTimeout(timer); done(code); });
+  });
+  if (status !== 0) { failed++; console.log('FEHLER in: ' + name + ' (Exit ' + status + ')'); }
+}
+server.close();
+console.log(failed ? '\nPrüfung FEHLGESCHLAGEN: ' + failed + ' Schritt(e)' : '\nStufe 1 bestanden');
+process.exit(failed ? 1 : 0);

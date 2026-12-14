@@ -88,7 +88,7 @@ async function booking(browser,type){
 }
 (async()=>{
  const b=key==='WebKit'?await webkit.launch({executablePath:process.env.WEBKIT_WRAPPER})
-  :await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
+  :await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||'/usr/bin/chromium',args:['--no-sandbox']});
  try{
   await booking(b,'quota');
   await booking(b,'request');

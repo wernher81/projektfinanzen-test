@@ -1,0 +1,8 @@
+# Ausgaben der Testläufe (nicht einchecken)
+tests/*-ergebnisse.json
+tests/ergebnisse.json
+tests/regression.json
+tests/render-regression-*.json
+tests/schreibfehler-*.json
+tests/screenshots/
+node_modules/

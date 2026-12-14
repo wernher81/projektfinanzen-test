@@ -53,7 +53,7 @@ async function saveNew(p, desc, project) {
 
 (async () => {
  const engine = key==='WebKit' ? webkit : chromium;
- const b=await engine.launch(key==='WebKit' ? {executablePath:process.env.WEBKIT_WRAPPER} : {executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
+ const b=await engine.launch(key==='WebKit' ? {executablePath:process.env.WEBKIT_WRAPPER} : {executablePath:process.env.CHROMIUM_EXECUTABLE||'/usr/bin/chromium',args:['--no-sandbox']});
  try {
   await run(b,'RND01 Betroffene Ansichten und Projektkarten',async p=>{
    assert.equal(await p.locator('#entries .entry-line').count(),0);
