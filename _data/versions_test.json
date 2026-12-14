@@ -7,8 +7,8 @@
       "version": "0.8.15",
       "date": "2026-12-14",
       "type": "Update",
-      "title": "Version 0.8.15 – Belege-Liste lesbar",
-      "text": "Die Liste unter „Vorhandene Belege verkleinern“ wird auf dem iPhone wieder zeilenweise und lesbar dargestellt."
+      "title": "Version 0.8.15 – Belegspeicher in der Belegverwaltung",
+      "text": "Der Belegspeicher (Belegung, Verkleinern vorhandener Belege) ist jetzt Teil der Belegverwaltung statt eine eigene Schaltfläche. Die Liste zum Verkleinern wird auf dem iPhone wieder zeilenweise und lesbar dargestellt."
     },
     {
       "id": "test-0.8.14",

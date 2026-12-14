@@ -58,6 +58,7 @@ function deadlineStatus(rule) {
 }
 
 function renderDocuments() {
+  if (typeof refreshStorageInfo === 'function') refreshStorageInfo();
   if (!s) return;
   const query = $('documentSearch').value.trim().toLocaleLowerCase('de-AT');
   const company = $('documentCompany').value;
