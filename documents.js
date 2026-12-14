@@ -186,9 +186,12 @@ function editDocument(existing={}) {
   },async()=>{
     if ([...files.files].some(file=>file.size>10000000)) throw Error('Maximal 10 MB je Anhang.');
     const attachments=await Promise.all([...files.files].map(file=>readReceiptFile(file).catch(()=>{throw Error('Anhang konnte nicht gelesen werden.')})));
+    const linkedEntry=s.entries.find(entry=>entry.id===booking.value);
+    const merged=mergeNewReceipts([...(existing.receipts||[]),...(linkedEntry?receiptsOf(linkedEntry):[])],attachments);
+    const addedReceipts=merged.list.slice((existing.receipts||[]).length+(linkedEntry?receiptsOf(linkedEntry).length:0));
     const value={id:existing.id||uid(),title:title.value.trim(),company:canonicalCompany(company.value),
       project:project.value,category:category.value.trim(),bookingId:booking.value,
-      type:type.value,status:status.value,receipts:[...(existing.receipts||[]),...attachments],rules:existing.rules||[]};
+      type:type.value,status:status.value,receipts:[...(existing.receipts||[]),...addedReceipts],rules:existing.rules||[]};
     if (!value.title) throw Error('Eine Bezeichnung fehlt.');
     const list=s.documents||=[];
     if(expected&&JSON.stringify(list.find(doc=>doc.id===value.id))!==expected)throw Error('Dieser Beleg wurde inzwischen geändert. Bitte öffne ihn erneut.');
@@ -197,6 +200,7 @@ function editDocument(existing={}) {
     if(position<0)list.push(value);else list[position]=value;
     if(!await save())return false;
     renderDocuments();
+    if(merged.skipped.length)pfAlert(duplicateReceiptNotice(merged.skipped));
     return true;
   });
 }

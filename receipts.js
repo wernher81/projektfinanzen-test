@@ -42,10 +42,31 @@ async function shrinkReceiptBlob(blob, name) {
 }
 
 // Neuer Beleg aus einer Datei: verkleinert, wenn möglich, sonst unverändert.
+// Originaldaten verkleinerter Neu-Belege (nur im Speicher) für den Duplikatvergleich mit älteren, unverkleinerten Belegen.
+const receiptOrigins = new WeakMap();
 async function readReceiptFile(file) {
   const small = await shrinkReceiptBlob(file, file.name);
-  if (small) return {name: small.name, data: small.data};
+  if (small) {
+    const result = {name: small.name, data: small.data};
+    receiptOrigins.set(result, {name: file.name, data: await receiptDataUrl(file)});
+    return result;
+  }
   return {name: file.name, data: await receiptDataUrl(file)};
+}
+
+// Exakt gleiche Belege (Name und Inhalt) werden je Buchung bzw. Beleg nicht doppelt angehängt.
+function mergeNewReceipts(existing, added) {
+  const key = r => r.name + '\0' + r.data, seen = new Set(existing.map(key)), list = [...existing], skipped = [];
+  for (const r of added) {
+    const origin = receiptOrigins.get(r);
+    if (seen.has(key(r)) || (origin && seen.has(key(origin)))) { skipped.push(r.name); continue; }
+    seen.add(key(r)); list.push(r);
+  }
+  return {list, skipped};
+}
+function duplicateReceiptNotice(skipped) {
+  return skipped.length ? (skipped.length === 1 ? skipped[0] + ' ist bereits vorhanden und wurde nicht noch einmal hinzugefügt.'
+    : skipped.length + ' Belege (' + skipped.join(', ') + ') sind bereits vorhanden und wurden nicht noch einmal hinzugefügt.') : '';
 }
 
 const receiptBytes = r => Math.round(String(r.data).length * 0.75);

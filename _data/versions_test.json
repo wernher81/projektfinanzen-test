@@ -7,8 +7,8 @@
       "version": "0.8.17",
       "date": "2026-12-14",
       "type": "Update",
-      "title": "Version 0.8.17 – Büroklammer an Buchungen",
-      "text": "In der Buchungsliste zeigt die Büroklammer jetzt auch Anhänge an, die über „Beleg / Fristen“ oder die Belegverwaltung mit der Buchung verknüpft sind. Ein Tipp öffnet alle Anhänge."
+      "title": "Version 0.8.17 – Büroklammer und doppelte Belege",
+      "text": "In der Buchungsliste zeigt die Büroklammer jetzt auch Anhänge an, die über „Beleg / Fristen“ oder die Belegverwaltung mit der Buchung verknüpft sind. Ein Tipp öffnet alle Anhänge. Exakt gleiche Belege werden bei derselben Buchung bzw. demselben Beleg nicht mehr doppelt angehängt; die App weist darauf hin."
     },
     {
       "id": "test-0.8.16",
