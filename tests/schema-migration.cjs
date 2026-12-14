@@ -32,7 +32,7 @@ async function snapshot(page) {
  const configure=directory=>fs.writeFile(join(root,'run',scope+'.json'),JSON.stringify({root:join(root,directory)}));
  await configure('old-test');
  const b=await (engine==='WebKit'?webkit:chromium).launch(engine==='WebKit'?
-  {executablePath:process.env.WEBKIT_WRAPPER}:{executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
+  {executablePath:process.env.WEBKIT_WRAPPER}:{executablePath:process.env.CHROMIUM_EXECUTABLE||'/usr/bin/chromium',args:['--no-sandbox']});
  try{
   const c=await b.newContext({acceptDownloads:true});
   const p=await c.newPage();

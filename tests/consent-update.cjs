@@ -12,6 +12,10 @@ const engine = process.env.PF_ENGINE || 'Chromium';
 const browserType = engine==='WebKit' ? webkit : chromium;
 const launch = engine==='WebKit' ? {executablePath:process.env.WEBKIT_WRAPPER} :
  {executablePath:process.env.CHROMIUM_EXECUTABLE || '/usr/bin/chromium', args:['--no-sandbox']};
+// Versionskette: Altstand 0.8.11, Ziel = Version des Kandidaten, danach zwei simulierte Folgeversionen.
+const target = process.env.PF_TARGET || require('node:fs').readFileSync(join(__dirname,'..','release.js'),'utf8').match(/version:'([\d.]+)'/)[1];
+const bump = n => target.split('.').map(Number).map((x,i)=>i===2?x+n:x).join('.');
+const V = {target, next1:bump(1), next2:bump(2)};
 const readNotice = 'qa-bereits-gelesen';
 const errors = [];
 const runId = (process.env.PF_LAB_RUN || '').replace(/[^a-zA-Z0-9]/g,'');
@@ -154,7 +158,7 @@ async function newPage(suffix, fn) {
   assert(original.readNotices.includes(readNotice),'Synthetischer Lesestatus fehlt im Ausgangsstand.');
   assert.equal(original.state.data.entries[0].receipts[0].data,marker);
   await check(p);
-  assert.match(await p.locator('#availableVersion').textContent(),/0\.8\.12/);
+  assert.match(await p.locator('#availableVersion').textContent(),new RegExp(V.target.replaceAll(".","\\.")));
   const attempted = scopeURL(scope)+'pf-app/'+first.id+'/index.html';
   await p.goto(attempted);
   await expectVersion(p,'0.8.11');
@@ -197,7 +201,7 @@ async function newPage(suffix, fn) {
   }
   await set(scope,join(root,'unavailable-program-server'));
   await p.goto(scopeURL(scope),{waitUntil:'domcontentloaded'});
-  await expectVersion(p,'0.8.14');
+  await expectVersion(p,V.next2);
   await compare(p,snapshot);
  }));
  await test('UP07 LIVE 0.8.5 auf gemeinsamen lokalen Build',()=>newPage('live',async(p,ctx,scope)=>{
@@ -206,7 +210,7 @@ async function newPage(suffix, fn) {
   assert.equal(await p.evaluate(()=>db.name),'ProjektFinanzen');
   await check(p);
   await p.locator('#applyUpdate').click();
-  await expectVersion(p,'0.8.12');
+  await expectVersion(p,V.target);
   await compare(p,snapshot,1);
   const manifest=await p.locator('link[rel=manifest]').getAttribute('href');
   assert.equal(new URL(manifest,p.url()).href,scopeURL(scope)+'manifest.json');
@@ -225,7 +229,7 @@ async function newPage(suffix, fn) {
   const original=await read(p);
   await check(p);
   await p.locator('#applyUpdate').click();
-  await expectVersion(p,'0.8.12');
+  await expectVersion(p,V.target);
   const previous=await compare(p,original,1);
   await p.clock.setFixedTime(new Date('2027-01-03T23:59:30Z'));
   await p.evaluate(()=>resetBooking());
@@ -240,12 +244,12 @@ async function newPage(suffix, fn) {
   assert.equal(await p.evaluate(()=>hasBookingDraft()),true);
   await p.locator('#applyUpdate').click();
   await p.waitForFunction(()=>/offene Eingaben/.test($('checkStatus').textContent));
-  await expectVersion(p,'0.8.12');
+  await expectVersion(p,V.target);
   assert.equal(await p.locator('#date').inputValue(),'2027-01-02');
   await compare(p,previous);
   await p.evaluate(()=>resetBooking());
   await p.locator('#applyUpdate').click();
-  await expectVersion(p,'0.8.13');
+  await expectVersion(p,V.next1);
   await compare(p,previous,1);
  }));
  await test('UP08–UP10 Download fehlt, verändert und offline; Bestand bleibt gepinnt',()=>newPage('download',async(p,ctx,scope)=>{
@@ -434,7 +438,7 @@ async function newPage(suffix, fn) {
   const snapshot=await read(p);
   await check(p);
   await p.locator('#applyUpdate').click();
-  await expectVersion(p,'0.8.12');
+  await expectVersion(p,V.target);
   await compare(p,snapshot,1);
   await p.evaluate(async()=>{
    await replaceState({...s,entries:[]},s);
@@ -452,7 +456,7 @@ async function newPage(suffix, fn) {
   await enter(p,scope);
   await check(p);
   await p.locator('#applyUpdate').click();
-  await expectVersion(p,'0.8.12');
+  await expectVersion(p,V.target);
   const snapshot=await read(p);
   await p.goto(base+'/observer');
   await p.evaluate(path=>new Promise((resolve,reject)=>{

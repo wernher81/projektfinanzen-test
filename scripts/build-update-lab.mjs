@@ -36,10 +36,16 @@ const old = versionLine(original), requested = versionLine(candidate);
 assert(old && requested && old[2]===channel && requested[2]===channel,'Kanal stimmt nicht überein.');
 assert.equal(old[1], channel==='test'?'0.8.11':'0.8.5','Der lokale Übergang verwendet den bekannten Altstand.');
 const profile = JSON.parse(str(candidate,'release.js').match(/const RELEASE_PROFILE = Object\.freeze\((\{.*\})\);/)[1]);
-const targetVersion = '0.8.12';
-assert(!deployment||requested[1]===targetVersion,'Der TEST-Quellbuild und die Bereitstellungsversion müssen übereinstimmen.');
+// Zielversion ist die Version des Kandidaten-Builds; simulierte Folgeversionen müssen lückenlos darauf folgen.
+const targetVersion = requested[1];
+const [targetMajor,targetMinor,targetPatch] = targetVersion.split('.').map(Number);
 const ordered = [targetVersion,...followups];
-assert(ordered.every((value,i)=>value === '0.8.'+(12+i)), 'Nur aufeinanderfolgende simulierte Laborversionen verwenden.');
+assert(ordered.every((value,i)=>value === targetMajor+'.'+targetMinor+'.'+(targetPatch+i)), 'Nur aufeinanderfolgende simulierte Laborversionen verwenden.');
+
+const releaseNotes = {
+ '0.8.12':'Einheitliche Schaltflächen, aktualisiertes Homescreen-Icon und neue Sicherungsprüfung vor der Installation.',
+ '0.8.13':'Der Excel-Import verlangt keine zusätzliche Sicherheitskopie, wenn deine bestätigte externe Sicherung dem aktuellen Bestand entspricht.'
+};
 
 function build(folder, label, base = false) {
  const worker = str(folder,'sw.js');
@@ -106,8 +112,8 @@ function build(folder, label, base = false) {
  const files = [...data].sort(([a],[b])=>a<b?-1:a>b?1:0).map(([name,bytes])=>[name,digest(bytes),bytes.length,type(name)]);
  const core = {version:label,channel,schema:2,files};
  const id = digest(JSON.stringify(core));
- const descriptor = {...core,id,notes:base?'Bisherige veröffentlichte App-Fassung.':label==='0.8.12'?
-  'Einheitliche Schaltflächen, aktualisiertes Homescreen-Icon und neue Sicherungsprüfung vor der Installation.':'Simulierte Folgeversion für lokale Tests.'};
+ const descriptor = {...core,id,notes:base?'Bisherige veröffentlichte App-Fassung.':label===targetVersion?
+  (releaseNotes[targetVersion]||'Neue Fassung mit geprüfter Sicherung vor der Installation.'):'Simulierte Folgeversion für lokale Tests.'};
  for (const [name,bytes] of data) put('pf-artifacts/'+id+'/'+name+'.pfdata',bytes);
  put('pf-artifacts/'+id+'/release.json',JSON.stringify(descriptor));
  return {version:label,id};

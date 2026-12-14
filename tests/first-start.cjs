@@ -10,7 +10,8 @@ const build = process.env.PF_TEST_BUILD;
 const engine = process.env.PF_ENGINE || 'Chromium';
 const browserType = engine === 'WebKit' ? webkit : chromium;
 const launch = engine === 'WebKit' ? { executablePath: process.env.WEBKIT_WRAPPER } :
-  { executablePath: '/usr/bin/chromium', args: ['--no-sandbox'] };
+  { executablePath: process.env.CHROMIUM_EXECUTABLE || '/usr/bin/chromium', args: ['--no-sandbox'] };
+const PF_VERSION = process.env.PF_VERSION || require('node:fs').readFileSync(join(__dirname,'..','release.js'),'utf8').match(/version:'([\d.]+)'/)[1];
 const dbName = 'ProjektFinanzen_TEST';
 const prefix = (process.env.PF_LAB_RUN || 'first').replace(/[^a-zA-Z0-9]/g, '') + engine.toLowerCase();
 const dataset = { version: 1, projects: [{ id: 'p', name: 'Synthetisches Projekt' }], entries: [
@@ -74,7 +75,7 @@ async function verifyRecovery(page, scope) {
     let page = context.pages()[0] || await context.newPage();
     const scope = await route('clean');
     await page.goto(scope);
-    await openVersion(page, '0.8.12');
+    await openVersion(page, PF_VERSION);
     const display = await page.evaluate(() => ({
       ...readDisplayPreferences(), dark: matchMedia('(prefers-color-scheme: dark)').matches,
       marker: localStorage.getItem('ProjektFinanzen_TEST:managed-releases'), database: db.name
@@ -82,13 +83,13 @@ async function verifyRecovery(page, scope) {
     assert.deepEqual(display, { theme:'system', palette:'neon', font:'normal', dark:true, marker:'1', database:dbName });
     assert.equal(await page.locator('#welcomeStart').isVisible(), true);
     assert.deepEqual((await readDatabase(page)).keys, []);
-    console.log('PASS START01 Frisches Profil lädt direkt 0.8.12 mit System, Neon und Standardschrift', engine);
+    console.log('PASS START01 Frisches Profil lädt direkt '+PF_VERSION+' mit System, Neon und Standardschrift', engine);
     await context.close(); context = null;
     await route('clean', 'absent-program-server');
     context = await persistent();
     page = context.pages()[0] || await context.newPage();
     await page.goto(scope);
-    await openVersion(page, '0.8.12');
+    await openVersion(page, PF_VERSION);
     assert.deepEqual((await readDatabase(page)).keys, []);
     console.log('PASS START02 Neustart des persistenten Profils bei fehlenden Serverdateien', engine);
     await context.close(); context = null;
@@ -97,7 +98,7 @@ async function verifyRecovery(page, scope) {
     try {
       const light = await other.newPage();
       await light.goto(await route('light'));
-      await openVersion(light, '0.8.12');
+      await openVersion(light, PF_VERSION);
       assert.deepEqual(await light.evaluate(() => ({ ...readDisplayPreferences(), dark:matchMedia('(prefers-color-scheme: dark)').matches })),
         { theme:'system', palette:'neon', font:'normal', dark:false });
       console.log('PASS START03 Frisches helles Profil mit originalen Voreinstellungen', engine);
@@ -109,15 +110,15 @@ async function verifyRecovery(page, scope) {
       ['demo', p => createDatabase(p, 2, dbName+'_DEMO')],
       ['prefs', p => p.evaluate(() => localStorage.setItem('pftest-palette','prism'))],
       ['managed', p => p.evaluate(() => localStorage.setItem('ProjektFinanzen_TEST:managed-releases','1'))],
-      ['brokenpin', (p, url) => p.evaluate(url => new Promise((resolve,reject) => {
+      ['brokenpin', (p, url) => p.evaluate(({url,version}) => new Promise((resolve,reject) => {
         const request=indexedDB.open('pf-release:'+new URL(url).pathname+':journal',1);
         request.onupgradeneeded=()=>{
-          const invalid={id:'a'.repeat(64),version:'0.8.12',channel:'test',schema:2,files:[],notes:'Synthetisch'};
+          const invalid={id:'a'.repeat(64),version,channel:'test',schema:2,files:[],notes:'Synthetisch'};
           request.result.createObjectStore('journal').add({epoch:'qa',active:invalid,baseline:invalid,lastGood:invalid},'pin');
         };
         request.onsuccess=()=>{request.result.close();resolve();};
         request.onerror=()=>reject(request.error);
-      }),url)]
+      }),{url,version:PF_VERSION})]
     ]) {
       const isolated = await browser.newContext();
       try {
