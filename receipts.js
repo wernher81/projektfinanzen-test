@@ -81,7 +81,7 @@ function applyReceiptShrink(state, items) {
 async function openReceiptShrink() {
   const old = structuredClone(s), stamp = JSON.stringify(old);
   const status = el('p', 'Belege werden geprüft …');
-  const d = el('dialog'); d.className = 'receipt-dialog';
+  const d = el('dialog'); d.className = 'receipt-dialog receipt-shrink-dialog';
   d.append(el('h2', 'Belege verkleinern'), status); dialogCloseX(d);
   d.addEventListener('close', () => d.remove(), {once: true});
   document.body.append(d); openDialog(d);
@@ -95,7 +95,7 @@ async function openReceiptShrink() {
     const sel = items.filter((_, i) => chosen.has(i));
     d.append(el('p', `${sel.length} von ${items.length} Belegen: ${megabytes(sel.reduce((n, x) => n + x.before, 0))} → ${megabytes(sel.reduce((n, x) => n + x.after, 0))}. Vor der Änderung wird eine geschützte interne Sicherung mit allen Originalen angelegt; sie wird nie automatisch gelöscht.`));
     items.forEach((it, i) => {
-      const line = el('div', undefined, 'receipt-item');
+      const line = el('div', undefined, 'receipt-item receipt-shrink-item');
       const box = document.createElement('input'); box.type = 'checkbox'; box.checked = chosen.has(i);
       box.setAttribute('aria-label', 'Beleg verkleinern: ' + it.name);
       box.onchange = () => { box.checked ? chosen.add(i) : chosen.delete(i); draw(); };

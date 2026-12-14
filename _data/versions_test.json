@@ -3,6 +3,14 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.8.16",
+      "version": "0.8.16",
+      "date": "2026-12-14",
+      "type": "Update",
+      "title": "Version 0.8.16 – Belegliste korrigiert",
+      "text": "In der Belegliste (Belege öffnen) wird der Knopf „Öffnen“ auch bei langen Dateinamen vollständig angezeigt. Das Layout aus 0.8.15 wirkt jetzt nur noch im Dialog zum Verkleinern der Belege."
+    },
+    {
       "id": "test-0.8.15",
       "version": "0.8.15",
       "date": "2026-12-14",

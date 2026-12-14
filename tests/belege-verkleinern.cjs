@@ -67,6 +67,12 @@ const exe = process.env.CHROMIUM_EXECUTABLE;
   const w=await p.locator('.receipt-dialog .receipt-item span').first().evaluate(e=>e.getBoundingClientRect().width);
   assert(w>150,'Zeilentext hat genug Breite: '+w);
   if(process.env.PF_SHOT)await p.screenshot({path:process.env.PF_SHOT});
+  // Belegliste (0.8.16): langer Dateiname darf den Öffnen-Knopf nicht aus dem Dialog schieben
+  await p.evaluate(()=>{document.querySelector('.receipt-shrink-dialog')?.close();receiptList([{name:'2026-12-03_Buchung_1750088312.pdf',data:'data:application/pdf;base64,AAAA'},{name:'IMG_1584.jpg',data:'data:image/jpeg;base64,AAAA'}])});
+  const geo=await p.evaluate(()=>{const d=document.querySelector('dialog[open].receipt-dialog:not(.receipt-shrink-dialog)').getBoundingClientRect();return [...document.querySelectorAll('dialog[open].receipt-dialog:not(.receipt-shrink-dialog) .receipt-item button')].map(b=>({right:b.getBoundingClientRect().right,dlg:d.right,w:b.getBoundingClientRect().width}))});
+  geo.forEach(g=>{assert(g.right<=g.dlg+0.5,'Öffnen-Knopf liegt im Dialog: '+JSON.stringify(g));assert(g.w>60,'Öffnen-Knopf nicht gequetscht: '+g.w)});
+  await p.evaluate(()=>document.querySelector('dialog[open].receipt-dialog').close());
+  await p.evaluate(()=>openReceiptShrink());await p.locator('.receipt-shrink-go').waitFor();
   // Vorschau öffnen und zurück
   await p.locator('.receipt-dialog .receipt-item button').first().click();
   await p.locator('.pf-receipt-preview img').waitFor();
