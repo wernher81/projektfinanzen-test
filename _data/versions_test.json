@@ -3,6 +3,14 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.8.17",
+      "version": "0.8.17",
+      "date": "2026-12-14",
+      "type": "Update",
+      "title": "Version 0.8.17 – Büroklammer an Buchungen",
+      "text": "In der Buchungsliste zeigt die Büroklammer jetzt auch Anhänge an, die über „Beleg / Fristen“ oder die Belegverwaltung mit der Buchung verknüpft sind. Ein Tipp öffnet alle Anhänge."
+    },
+    {
       "id": "test-0.8.16",
       "version": "0.8.16",
       "date": "2026-12-14",

@@ -166,7 +166,7 @@ function renderVisibleView(keepScroll=true){
    if(cat&&x.cat!==cat)return false;
    if(company&&catKey(x.company||'')!==catKey(company))return false;
    if(project&&(project===UNASSIGNED?x.project:x.project!==project&&!projects.has(x.project)))return false;
-   if(receiptOnly&&!receiptsOf(x).length)return false;
+   if(receiptOnly&&!bookingReceipts(x).length)return false;
    if(!search)return true;
    if(!paths.has(x.project))paths.set(x.project,path(x.project));
    return [x.desc,x.cat,x.company,paths.get(x.project)].join(' ').toLowerCase().includes(search);
@@ -226,6 +226,7 @@ function exportBookingsCsv(entries,name){let q=x=>'"'+String(x).replace(/^[=+@-]
 $('csv').onclick=()=>exportBookingsCsv(s.entries,'Buchungen.csv');
 
 function receiptsOf(x){return Array.isArray(x.receipts)?x.receipts:x.receipt?[x.receipt]:[]}
+function bookingReceipts(x){return [...receiptsOf(x),...(s.documents||[]).filter(d=>d.bookingId===x.id).flatMap(d=>Array.isArray(d.receipts)?d.receipts:[])]}
 let receiptBusy=false,receiptSession=0;
 function receiptStatus(){ $('receiptstatus').textContent=attachment?.length?`${attachment.length} Beleg(e)`:'';$('receipt').value='';$('removeReceipt').hidden=!attachment?.length; }
 $('receipt').onchange=async()=>{const files=[...$('receipt').files],session=receiptSession;if(!files.length||receiptBusy)return;if(files.some(f=>f.size>10000000)){receiptStatus();return pfAlert('Maximal 10 MB pro Beleg')}receiptBusy=true;$('receipt').disabled=true;try{const added=[];for(const f of files){added.push(await readReceiptFile(f))}if(session===receiptSession)attachment=[...(attachment||[]),...added]}catch{pfAlert('Belege konnten nicht gelesen werden')}finally{receiptBusy=false;$('receipt').disabled=false;receiptStatus()}};
@@ -479,7 +480,7 @@ function entryCheckbox(x){
  box.onchange=()=>{if(box.checked)chosen.add(x.id);else chosen.delete(x.id);updateMulti()};
  return box;
 }
-function entryLine(x,projectName,color){const r=el('div',undefined,'entry-line'), info=el('div',undefined,'entry-info');const heading=el('b',x.desc);if(x.splitId)heading.append(splitBranchButton(x));if(x.recId){const repeat=action('↻',()=>recManager(),'Buchungsserie');repeat.classList.add('entry-repeat');heading.append(repeat)}const project=el('small',projectName,'entry-project'),meta=el('small',x.date.split('-').reverse().join('.')+(x.cat?' · '+x.cat:'')+(x.company?' · '+x.company:''),'entry-meta');info.append(heading,project,meta);const amount=el('span',(x.kind==='Ausgabe'?'−':'+')+money(x.cents),x.kind==='Ausgabe'?'expense':'income');r.classList.add('project-mark');r.style.setProperty('--project-color',color);r.append(info,amount);const receiptSlot=el('div',undefined,'entry-receipt-slot');if(receiptsOf(x).length)receiptSlot.append(action('📎 '+receiptsOf(x).length,()=>receiptList(receiptsOf(x)),'Belege öffnen'));r.append(receiptSlot);r.append(menuAction(()=>{const d=el('dialog');d.append(el('h3',x.desc),action('Bearbeiten',()=>{d.close();editEntry(x)}),action('Duplizieren',()=>{d.close();editEntry(x,true)}),action('Beleg / Fristen',()=>{d.close();openBookingDocument(x)}),action('Erstellungsdetails',()=>{d.close();showBookingDetails(x)}),action('Löschen',async()=>{d.close();if(await pfConfirm(x.splitId?'Gesamte Splittbuchung löschen?':'Buchung löschen?')){s.entries=s.entries.filter(y=>x.splitId?y.splitId!==x.splitId:y.id!==x.id);save()}}));openActionMenu(d)},'Buchungsaktionen'));return r}
+function entryLine(x,projectName,color){const r=el('div',undefined,'entry-line'), info=el('div',undefined,'entry-info');const heading=el('b',x.desc);if(x.splitId)heading.append(splitBranchButton(x));if(x.recId){const repeat=action('↻',()=>recManager(),'Buchungsserie');repeat.classList.add('entry-repeat');heading.append(repeat)}const project=el('small',projectName,'entry-project'),meta=el('small',x.date.split('-').reverse().join('.')+(x.cat?' · '+x.cat:'')+(x.company?' · '+x.company:''),'entry-meta');info.append(heading,project,meta);const amount=el('span',(x.kind==='Ausgabe'?'−':'+')+money(x.cents),x.kind==='Ausgabe'?'expense':'income');r.classList.add('project-mark');r.style.setProperty('--project-color',color);r.append(info,amount);const receiptSlot=el('div',undefined,'entry-receipt-slot');const lineReceipts=bookingReceipts(x);if(lineReceipts.length)receiptSlot.append(action('📎 '+lineReceipts.length,()=>receiptList(lineReceipts),'Belege öffnen'));r.append(receiptSlot);r.append(menuAction(()=>{const d=el('dialog');d.append(el('h3',x.desc),action('Bearbeiten',()=>{d.close();editEntry(x)}),action('Duplizieren',()=>{d.close();editEntry(x,true)}),action('Beleg / Fristen',()=>{d.close();openBookingDocument(x)}),action('Erstellungsdetails',()=>{d.close();showBookingDetails(x)}),action('Löschen',async()=>{d.close();if(await pfConfirm(x.splitId?'Gesamte Splittbuchung löschen?':'Buchung löschen?')){s.entries=s.entries.filter(y=>x.splitId?y.splitId!==x.splitId:y.id!==x.id);save()}}));openActionMenu(d)},'Buchungsaktionen'));return r}
 const closedGroups=new Set();
 const entryListViews=new WeakMap();
 

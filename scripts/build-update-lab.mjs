@@ -45,6 +45,7 @@ assert(ordered.every((value,i)=>value === targetMajor+'.'+targetMinor+'.'+(targe
 const releaseNotes = {
  '0.8.12':'Einheitliche Schaltflächen, aktualisiertes Homescreen-Icon und neue Sicherungsprüfung vor der Installation.',
  '0.8.16':'In der Belegliste ist der Öffnen-Knopf auch bei langen Dateinamen vollständig sichtbar.',
+ '0.8.17':'In der Buchungsliste zeigt die Büroklammer auch Anhänge des verknüpften Belegs an.',
  '0.8.15':'Belegspeicher liegt in der Belegverwaltung; die Liste zum Verkleinern der Belege ist auf dem iPhone wieder lesbar.',
  '0.8.14':'Neue Foto-Belege werden verkleinert; vorhandene Belege lassen sich nach Vorschau verkleinern, Originale bleiben in einer geschützten Sicherung.',
  '0.8.13':'Der Excel-Import verlangt keine zusätzliche Sicherheitskopie, wenn deine bestätigte externe Sicherung dem aktuellen Bestand entspricht.'
