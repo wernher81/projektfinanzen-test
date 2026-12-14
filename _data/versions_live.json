@@ -3,12 +3,21 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "live-0.8.16",
+      "version": "0.8.16",
+      "date": "2026-12-14",
+      "type": "Update",
+      "title": "Version 0.8.16 – Updates mit Sicherung, Excel-Import und Belege verkleinern",
+      "text": "Neue App-Versionen werden nur nach deiner Zustimmung installiert; davor wird eine vollständige interne Sicherung angelegt und geprüft („Nach Updates suchen“ unter Mehr → App-Aktualisierung). Der Excel-Import funktioniert auch bei großem Bestand, ohne eine zweite Sicherheitskopie, wenn eine bestätigte externe Sicherung vorliegt. Neue Foto-Belege werden verkleinert; vorhandene Belege lassen sich unter Mehr → Belegverwaltung → Belegspeicher nach Vorschau verkleinern. Davor legt die App eine geschützte Sicherung mit allen Originalen an, die nie automatisch gelöscht wird. Überzählige alte interne Sicherungen werden nach einem Update entfernt."
+    },
+    {
       "id": "live-0.8.5",
       "version": "0.8.5",
       "date": "2026-12-11",
       "type": "Update",
       "title": "Version 0.8.5 – Verlässliche Versionsanzeige und klarer Kopfbereich",
-      "text": "Die installierte Version wird aus der laufenden App gelesen. Das Logo und der obere Sicherheitsabstand wurden vereinheitlicht. Ein automatischer Vergleich prüft künftig beide App-Varianten vor der Veröffentlichung."
+      "text": "Die installierte Version wird aus der laufenden App gelesen. Das Logo und der obere Sicherheitsabstand wurden vereinheitlicht. Ein automatischer Vergleich prüft künftig beide App-Varianten vor der Veröffentlichung.",
+      "sourceCommit": "24b5245ed346e739aa43d7f405ef98189ecab067"
     },
     {
       "id": "live-0.8.0",
