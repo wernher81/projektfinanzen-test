@@ -37,6 +37,7 @@ const steps = [
 if (process.argv.includes('--stufe2')) {
   // Kompakte Layoutprüfung VIS-01: 3 Größen, nur hochkant, alle 8 Paletten x 2 Modi x 3 Schriftgrößen.
   // Die volle Matrix (6 Größen x 2 Ausrichtungen) bleibt für Layoutänderungen: node tests/layout.cjs
+  steps.push(['PFBIG-01 Großbestand 24 MB (Stufe 2)', process.execPath, ['tests/grossbestand.cjs'], { PF_STATIC_URL: url + 'index.html' }]);
   steps.push(['VIS-01 Layout kompakt (Stufe 2)', process.execPath, ['tests/layout.cjs'],
     { TEST_URL: url, PF_NO_SW: '1', PF_PROFILES: '320×568,390×844,Desktop', PF_DIRECTIONS: 'portrait' }]);
 }

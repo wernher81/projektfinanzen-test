@@ -3,7 +3,7 @@
 | Stufe | Wann | Aufruf | Inhalt |
 | --- | --- | --- | --- |
 | 1 | bei jedem Push (GitHub Action) | `npm test` | Syntax, `verify-release`, PFIMP-01, R01–R07, G01–G07, SF01–SF03, RND01–RND04 in Chromium |
-| 2 | vor jedem Release | `npm run test:stufe2` | Stufe 1 plus VIS-01 kompakt (320×568, 390×844, Desktop, hochkant; alle 8 Paletten × 2 Modi × 3 Schriftgrößen) |
+| 2 | vor jedem Release | `npm run test:stufe2` | Stufe 1 plus PFBIG-01 (Großbestand ~24 MB: Sicherung, Rücklesen, Import) und VIS-01 kompakt (320×568, 390×844, Desktop, hochkant; alle 8 Paletten × 2 Modi × 3 Schriftgrößen) |
 | 3 | bei Layout-/Kopfänderungen, Update-Änderungen, Hauptversionen | die Einzelskripte unten | volle VIS-01-Matrix (`node tests/layout.cjs`), GEO-01/02, LOGO-01, ACT-01, WebKit, Update-Labor (UP01–UP25), XLSX/MIG/START im Labor |
 | iPhone | vor jeder Veröffentlichung | `docs/IPHONE-PRAXISTEST.md` | kurze Abnahme am Gerät, auch mit großem (≈25 MB), synthetisch erzeugtem Bestand |
 
