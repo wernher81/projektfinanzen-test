@@ -124,7 +124,7 @@ async function check(p, display = true) {
  if (display) await p.locator('#applyUpdate').waitFor({timeout:45_000});
 }
 async function newPage(suffix, fn) {
- const ctx = await browser.newContext({acceptDownloads:true});
+ const ctx = await browser.newContext({acceptDownloads:true,timezoneId:'UTC'});
  const scope = runId+engine.toLowerCase()+suffix;
  try {
   const page = await ctx.newPage();
@@ -219,6 +219,34 @@ async function newPage(suffix, fn) {
   await p.goto(scopeURL(scope));
   await expectVersion(p,'0.8.11');
   await compare(p,original);
+ }));
+ await test('UP25 Mitternacht erzeugt keinen Entwurf und ein geändertes Datum bleibt geschützt',()=>newPage('midnight',async(p,ctx,scope)=>{
+  await enter(p,scope);
+  const original=await read(p);
+  await check(p);
+  await p.locator('#applyUpdate').click();
+  await expectVersion(p,'0.8.12');
+  const previous=await compare(p,original,1);
+  await p.clock.setFixedTime(new Date('2027-01-03T23:59:30Z'));
+  await p.evaluate(()=>resetBooking());
+  const date=await p.locator('#date').inputValue();
+  await p.clock.setFixedTime(new Date('2027-01-04T00:01:00Z'));
+  assert.notEqual(await p.evaluate(()=>recToday()),date);
+  assert.equal(await p.locator('#date').inputValue(),date);
+  assert.equal(await p.evaluate(()=>hasBookingDraft()),false);
+  await set(scope,chosen(),{target:second.id});
+  await check(p);
+  await p.evaluate(()=>{$('date').value='2027-01-02';});
+  assert.equal(await p.evaluate(()=>hasBookingDraft()),true);
+  await p.locator('#applyUpdate').click();
+  await p.waitForFunction(()=>/offene Eingaben/.test($('checkStatus').textContent));
+  await expectVersion(p,'0.8.12');
+  assert.equal(await p.locator('#date').inputValue(),'2027-01-02');
+  await compare(p,previous);
+  await p.evaluate(()=>resetBooking());
+  await p.locator('#applyUpdate').click();
+  await expectVersion(p,'0.8.13');
+  await compare(p,previous,1);
  }));
  await test('UP08–UP10 Download fehlt, verändert und offline; Bestand bleibt gepinnt',()=>newPage('download',async(p,ctx,scope)=>{
   const stopped='pf-artifacts/'+first.id+'/state.js.pfdata';
