@@ -31,6 +31,7 @@ Kein Schema- und kein Backup-Formatwechsel. Dazu Prüfstufen (`npm test`, `npm r
 | Nachträgliche Zuordnung der 31 Buchungen zu EnBW über Filter | bestanden | Screenshot 16:15 |
 | Bestehende Projekte unverändert (Haus, J, W) | bestanden | Vergleich 11:44 und 16:02 |
 | Paketprüfung: id und SHA-256 aller Dateien, 0 Probleme; Unterschied 0.8.12 zu 0.8.13 nur `import.js`, `messages.json`, `release.js` | bestanden | Staging-Prüfung |
+| Offline (Flugmodus) am iPhone: App zeigt vollständigen Bestand, Gesamtausgaben 15.939,90 € (= 15.463,04 € vorher + 476,86 €) | bestanden (ob die App vorher vollständig beendet wurde, ist nicht belegt) | Screenshot 16:18 |
 | Stufe 1 und 2 (`npm run test:stufe2`: PFIMP-01, R, G, SF, RND, VIS-01 kompakt) | bestanden (Chromium) | lokaler Lauf |
 | Update-Labor UP01–UP25 ohne UP07 (LIVE) und UP18 | bestanden (Chromium) | lokaler Lauf |
 | XLSX01–03, MIG01–03, START01–04 | bestanden (Chromium) | lokaler Lauf |
@@ -39,7 +40,6 @@ Kein Schema- und kein Backup-Formatwechsel. Dazu Prüfstufen (`npm test`, `npm r
 ## Nicht geprüft / offen
 - WebKit (Safari-Engine) in der Entwicklungsumgebung.
 - Test mit großem, synthetisch erzeugtem Bestand (~25 MB) als Regressionstest.
-- Offline-Neustart (Flugmodus) am iPhone nach 0.8.13.
 - GitHub Action: Lauf auf dem Branch nicht gesehen.
 - UP07 (LIVE-Szenario) und UP18; Freigabesperre `PF_RELEASE_EVIDENCE` nicht ausgeführt.
 - `tests/test.cjs` (T11–T22) scheitert in schlichter Umgebung auch auf 0.8.12 (Dialog bleibt offen).
