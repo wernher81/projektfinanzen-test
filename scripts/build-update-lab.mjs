@@ -45,6 +45,7 @@ assert(ordered.every((value,i)=>value === targetMajor+'.'+targetMinor+'.'+(targe
 const releaseNotes = {
  '0.8.12':'Einheitliche Schaltflächen, aktualisiertes Homescreen-Icon und neue Sicherungsprüfung vor der Installation.',
  '0.8.16':'In der Belegliste ist der Öffnen-Knopf auch bei langen Dateinamen vollständig sichtbar.',
+ '0.8.23':'PDF-Belege werden in der Vorschau seitenbreit angezeigt und nicht mehr rechts abgeschnitten.',
  '0.8.22':'Projektkarten mit Überschuss zeigen +Betrag in Grün; die Hinweiszeile zu ausgeblendeten Projekten ist ein Link; das Häkchen „Budgets anzeigen“ hat eine klare Umrandung.',
  '0.8.21':'Der Zurück-Knopf (← Mehr, ← Projekte) sitzt mittig zwischen Logo und Überschrift; Netto in Buchungsgruppen und Projektdetail folgt der neuen Regel.',
  '0.8.20':'Aus Nettokosten wird Netto (Erträge minus Ausgaben): grün bei Überschuss, rot bei Mehrausgaben, auch im Export.',

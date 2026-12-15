@@ -3,6 +3,14 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.8.23",
+      "version": "0.8.23",
+      "date": "2026-12-15",
+      "type": "Update",
+      "title": "Version 0.8.23 – PDF-Belege seitenbreit",
+      "text": "PDF-Belege werden in der Vorschau jetzt auf die Breite des Fensters angepasst und nicht mehr rechts abgeschnitten. Mehrseitige PDFs stehen untereinander. „Datei sichern“ und „Teilen / Öffnen“ funktionieren wie bisher."
+    },
+    {
       "id": "test-0.8.22",
       "version": "0.8.22",
       "date": "2026-12-15",

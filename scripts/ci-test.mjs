@@ -9,7 +9,7 @@ import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const types = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css', '.json':'application/json',
+const types = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.mjs':'text/javascript', '.css':'text/css', '.json':'application/json',
   '.png':'image/png', '.svg':'image/svg+xml', '.xlsx':'application/octet-stream', '.pdf':'application/pdf', '.pfdata':'application/octet-stream' };
 const server = createServer((request, response) => {
   try {
@@ -36,6 +36,7 @@ const steps = [
   ['PFFLT-01 Leere Projekte ausblenden', process.execPath, ['tests/projekte-ausblenden.cjs'], { PF_STATIC_URL: url + 'index.html' }],
   ['PFRPT-01 Netto grün/rot', process.execPath, ['tests/auswertung-netto.cjs'], { PF_STATIC_URL: url + 'index.html' }],
   ['PFNAV-01 Zurück-Knopf mittig', process.execPath, ['tests/zurueck-knopf.cjs'], { PF_STATIC_URL: url + 'index.html' }],
+  ['PFPDF-01 PDF-Beleg seitenbreit', process.execPath, ['tests/pdf-beleg.cjs'], { PF_STATIC_URL: url + 'index.html' }],
   ['PFDLG-01 Dialog Beleg bearbeiten', process.execPath, ['tests/dialog-layout.cjs'], { PF_STATIC_URL: url + 'index.html' }],
   ['R01-R07 Regression', process.execPath, ['tests/regression.cjs'], { TEST_URL: url, NODE_OPTIONS: harness }],
   ['G01-G07 Grenzwerte', process.execPath, ['tests/grenzwerte.cjs'], { TEST_URL: url, NODE_OPTIONS: harness }],

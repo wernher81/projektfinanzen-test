@@ -159,3 +159,31 @@ document.addEventListener('pf-state-ready', async () => {
   refreshStorageInfo();
 }, {once: true});
 document.getElementById('receiptShrink')?.addEventListener('click', () => openReceiptShrink());
+
+/* 0.8.23: PDF-Belege seitenbreit statt in Originalbreite anzeigen (pdf.js, Ausweichlösung: eingebetteter Rahmen) */
+async function renderPdfPages(bytes,box){
+  const pdfjs=await import('./vendor/pdfjs/pdf.min.mjs');
+  pdfjs.GlobalWorkerOptions.workerSrc='./vendor/pdfjs/pdf.worker.min.mjs';
+  const doc=await pdfjs.getDocument({data:bytes.slice(),isEvalSupported:false}).promise;
+  let stopped=false;
+  const stop=()=>{stopped=true;doc.destroy().catch(()=>{})};
+  try{
+    const ratio=Math.min(window.devicePixelRatio||1,2);
+    const pages=Math.min(doc.numPages,30);
+    for(let i=1;i<=pages&&!stopped;i++){
+      const page=await doc.getPage(i);
+      const cssWidth=box.clientWidth||Math.max(240,Math.min(window.innerWidth*.94,720)-40);
+      const base=page.getViewport({scale:1});
+      const viewport=page.getViewport({scale:cssWidth/base.width*ratio});
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+      canvas.className='pf-pdf-page';canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Seite '+i+' von '+doc.numPages);
+      await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+      if(stopped)break;
+      box.append(canvas);
+    }
+    if(doc.numPages>pages)box.append(el('p','Es werden die ersten '+pages+' von '+doc.numPages+' Seiten angezeigt. Die ganze Datei öffnest du mit „Teilen / Öffnen“.'));
+    if(!box.querySelector('canvas'))throw Error('keine Seite');
+  }catch(e){stop();throw e}
+  return stop;
+}
