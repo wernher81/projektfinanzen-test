@@ -3,6 +3,14 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.8.20",
+      "version": "0.8.20",
+      "date": "2026-12-15",
+      "type": "Update",
+      "title": "Version 0.8.20 – Nettokosten neutral",
+      "text": "In der Auswertung werden die Nettokosten immer in der normalen Textfarbe angezeigt. Ausgaben bleiben rot, Erträge grün."
+    },
+    {
       "id": "test-0.8.19",
       "version": "0.8.19",
       "date": "2026-12-15",

@@ -45,6 +45,7 @@ assert(ordered.every((value,i)=>value === targetMajor+'.'+targetMinor+'.'+(targe
 const releaseNotes = {
  '0.8.12':'Einheitliche Schaltflächen, aktualisiertes Homescreen-Icon und neue Sicherungsprüfung vor der Installation.',
  '0.8.16':'In der Belegliste ist der Öffnen-Knopf auch bei langen Dateinamen vollständig sichtbar.',
+ '0.8.20':'In der Auswertung werden die Nettokosten immer in der normalen Textfarbe angezeigt.',
  '0.8.19':'Bei aktivem Filter werden Projekte ohne Treffer ausgeblendet; der Demo-Balken hat mehr Abstand zum oberen Rand.',
  '0.8.18':'Der Dialog Beleg bearbeiten passt auf einen iPhone-Bildschirm und hat gleichmäßige Abstände.',
  '0.8.17':'In der Buchungsliste zeigt die Büroklammer auch Anhänge des verknüpften Belegs an; exakt gleiche Belege werden nicht doppelt angehängt; der Demomodus enthält einen umfangreichen Beispieldatensatz.',

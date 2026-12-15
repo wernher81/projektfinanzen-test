@@ -1161,6 +1161,7 @@ dialog.pf-receipt-preview.pf-modal {width:min(94vw,720px)!important}
 [data-amount-tone=expense] {--pf-amount:var(--pf-coral)}
 [data-amount-tone=income] {--pf-amount:var(--pf-green)}
 [data-amount-tone=neutral] {--pf-amount:var(--pf-ink-muted)}
+[data-amount-tone=plain] {--pf-amount:var(--ink)} /* 0.8.20: Nettokosten immer in Textfarbe */
 #reports :is(strong[data-amount-tone],.report-bar-head strong) {color:var(--pf-amount)}
 #reports :is(strong[data-amount-tone=income],[data-amount-tone=income] .report-bar-head strong) {
   background:var(--pf-green-backdrop);
