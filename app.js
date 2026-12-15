@@ -246,7 +246,7 @@ function pfUpdateBlock(){
   return {text:'Im Formular „Neue Buchung“ ist noch ein Entwurf offen'+(bits.length?' ('+bits.join(', ')+')':'')+'. Bitte speichere oder verwirf ihn.',goto:'new',label:'Zum Entwurf'};
  }
  if(document.querySelector('dialog[open]'))return {text:'Ein Fenster ist noch geöffnet. Bitte schließe es und versuche es erneut.'};
- if([...document.querySelectorAll('input[type=file]')].some(input=>input.files?.length))return {text:'Im Formular ist noch eine Datei ausgewählt. Bitte speichere oder entferne sie.',goto:'new',label:'Zum Formular'};
+ if(['receipt','ocrFile'].some(id=>$(id)?.files?.length))return {text:'Im Formular ist noch eine Datei ausgewählt. Bitte speichere oder entferne sie.',goto:'new',label:'Zum Formular'};
  return null;
 }
 function resetBooking(){resetBookingDeadlines();bookingSource=null;$('kind').value='Ausgabe';recReset();clearSplit();receiptSession++;editing=null;attachment=null;$('project').value=bookingProjectSelection='';$('company').value='';$('amount').value=$('desc').value=$('cat').value=$('pickcat').value='';bookingDefaultDate=recToday();$('date').value=bookingDefaultDate;receiptStatus();if(typeof refreshSuggestions==='function')refreshSuggestions()}

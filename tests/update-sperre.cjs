@@ -48,6 +48,13 @@ const root = path.join(__dirname,'..');
   // 3. Alles frei: keine Sperre
   assert.equal(await p.evaluate(()=>pfUpdateBlock()),null,'ohne offene Eingabe keine Sperre');
   console.log('PASS PFUPD-01b: anderer Grund (Fenster offen) wird benannt, ohne Sprungknopf; frei = keine Sperre');
+  // 4. Übrig gebliebene Auswahl in Backup-/Import-Feldern sperrt nicht (0.8.30); ausgewählter Beleg schon
+  const pick=id=>p.evaluate(i=>{const dt=new DataTransfer();dt.items.add(new File(['x'],'a.json'));document.getElementById(i).files=dt.files},id);
+  for(const id of ['restore','backupVerify','exchangeImport','importcsv'])await pick(id);
+  assert.equal(await p.evaluate(()=>pfUpdateBlock()),null,'Reste in Backup-/Importfeldern sperren nicht');
+  await pick('receipt');
+  assert.match((await p.evaluate(()=>pfUpdateBlock())).text,/Datei ausgewählt/);
+  console.log('PASS PFUPD-01c: Reste in Backup-/Importfeldern sperren nicht, ausgewählter Beleg schon');
   assert.deepEqual(errors,[]);
  }finally{await b.close()}
 })().catch(e=>{console.error('FAIL',e.message);process.exit(1)});
