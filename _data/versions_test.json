@@ -3,6 +3,14 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.8.31",
+      "version": "0.8.31",
+      "date": "2026-12-15",
+      "type": "Update",
+      "title": "Version 0.8.31 – Beträge, Import in leere App, Versionsnachrichten",
+      "text": "Beträge wie 1.234,56 oder € 12,50 werden im Formular jetzt genauso gelesen wie beim Import, und bei einem ungültigen Betrag nennt die App den Grund. Eine Austauschdatei lässt sich in eine noch leere App mit einer einzigen Bestätigung einlesen. Auf der Seite App-Aktualisierung gibt es den Knopf Versionsnachrichten nur noch einmal."
+    },
+    {
       "id": "test-0.8.30",
       "version": "0.8.30",
       "date": "2026-12-15",

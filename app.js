@@ -189,7 +189,7 @@ function updateFilterCount(id, flags){
 
 function setText(node,text){if(node.textContent!==text)node.textContent=text}
 let bookingDefaultDate=recToday();
-$('filter').onchange=()=>render('filter');$('date').value=bookingDefaultDate;$('booking').onsubmit=async ev=>{ev.preventDefault();const button=ev.currentTarget.querySelector('[type=submit]');if(button.disabled)return;button.disabled=true;try{const cents=splitActive?splitTotalInput():splitCents($('amount').value);if(cents<=0)return pfAlert('Positiven Betrag mit maximal zwei Nachkommastellen eingeben.');if(receiptBusy)return pfAlert('Belege werden noch geladen.');if(splitActive)return await saveSplit(cents);const old=s.entries.find(y=>y.id===editing);if(editing && !bookingSourceMatches())return pfAlert('Die bearbeitete Buchung wurde inzwischen geändert. Der Entwurf bleibt offen.');let x={...bookingProvenance(old),...bookingCompanyFields(),receipt:null,receipts:[...(attachment||[])],id:editing||uid(),cents};for(let k of ['kind','project','date','desc','cat'])x[k]=$(k).value;x.cat=x.cat.trim();const known=categoryList().find(c=>catKey(c.name)===catKey(x.cat));if(known){if(known.archived&&old?.cat!==known.name)return pfAlert('Kategorie ist archiviert.');x.cat=known.name}if(!bookingDeadlinesCurrent())return;if(!await recApply([x],old))return;Object.assign(x,pfStamp(old,x,bookingDeadlineChanged()));applyBookingDeadlines(x);if(old)s.entries[s.entries.indexOf(old)]=x;else s.entries.push(x);if(await save()){resetBooking();showPage('bookings')}}finally{button.disabled=false}};let projectForBooking=false, bookingProjectSelection='';
+$('filter').onchange=()=>render('filter');$('date').value=bookingDefaultDate;$('booking').onsubmit=async ev=>{ev.preventDefault();const button=ev.currentTarget.querySelector('[type=submit]');if(button.disabled)return;button.disabled=true;try{const cents=splitActive?splitTotalInput():splitCents($('amount').value);if(cents<=0)return pfAlert(amountProblem($('amount').value));if(receiptBusy)return pfAlert('Belege werden noch geladen.');if(splitActive)return await saveSplit(cents);const old=s.entries.find(y=>y.id===editing);if(editing && !bookingSourceMatches())return pfAlert('Die bearbeitete Buchung wurde inzwischen geändert. Der Entwurf bleibt offen.');let x={...bookingProvenance(old),...bookingCompanyFields(),receipt:null,receipts:[...(attachment||[])],id:editing||uid(),cents};for(let k of ['kind','project','date','desc','cat'])x[k]=$(k).value;x.cat=x.cat.trim();const known=categoryList().find(c=>catKey(c.name)===catKey(x.cat));if(known){if(known.archived&&old?.cat!==known.name)return pfAlert('Kategorie ist archiviert.');x.cat=known.name}if(!bookingDeadlinesCurrent())return;if(!await recApply([x],old))return;Object.assign(x,pfStamp(old,x,bookingDeadlineChanged()));applyBookingDeadlines(x);if(old)s.entries[s.entries.indexOf(old)]=x;else s.entries.push(x);if(await save()){resetBooking();showPage('bookings')}}finally{button.disabled=false}};let projectForBooking=false, bookingProjectSelection='';
 const bookingProjectField=$('project');
 bookingProjectField.onfocus=()=>{bookingProjectSelection=bookingProjectField.value;};
 bookingProjectField.onchange=()=>{
@@ -879,8 +879,24 @@ $('openReports').onclick=()=>{if(!s)return;reportSelectionIds=null;setupReportSc
 let splitActive=false, splitEditing=null;
 function splitToggleLabel(active){const b=$('splitToggle');b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h6l10-8M10 12l10 8M14 4h6v6M14 20h6v-6"/></svg><span></span>';b.querySelector('span').textContent=active?'Aufheben':'Aufteilen';b.setAttribute('aria-pressed',String(active));}
 function clearSplit(){splitActive=false;splitEditing=null;$('splitRows').replaceChildren();$('splitRows').hidden=true;splitToggleLabel(false);$('project').disabled=false;$('cat').disabled=false;$('pickcat').disabled=false;}
-function splitCents(v){const r=v.trim().replace(',','.');return /^\d/.test(r)?parseDecimalCents(r)??0:0;}
-function splitTotalInput(){const value=$('amount').value.trim().replace(',','.');return /^\d/.test(value)?parseExactCents(value)??0n:0n;}
+function amountNormalize(v){
+ // Einheitliche Betragseingabe: 12,5 · 1234,56 · 1.234,56 · 12.50 · € 12,50. Gibt "1234.56" oder null zurück.
+ let r=String(v??'').trim().replace(/EUR|€/gi,'').replace(/\s/g,'');
+ if(r.includes(',')){if(!/^(?:\d+|\d{1,3}(?:\.\d{3})+),\d{1,2}$/.test(r))return null;r=r.replaceAll('.','').replace(',','.')}
+ return /^\d+(?:\.\d{1,2})?$/.test(r)?r:null;
+}
+function amountProblem(v){
+ const text=String(v??'').trim();
+ if(!text)return 'Bitte einen Betrag eingeben.';
+ if(amountNormalize(text)===null){
+  if(/^-/.test(text))return 'Der Betrag muss größer als 0 sein. Die Art (Ausgabe oder Ertrag) wählst du oben.';
+  if(/[^\d.,\s€A-Za-z]/.test(text)||/[A-DF-Za-df-z]/.test(text.replace(/EUR/gi,'')))return 'Der Betrag darf nur Ziffern und ein Komma enthalten, zum Beispiel 1.234,56.';
+  return 'Betrag bitte mit höchstens zwei Nachkommastellen und einem Komma eingeben, zum Beispiel 1.234,56.';
+ }
+ return 'Der Betrag muss größer als 0 sein.';
+}
+function splitCents(v){const r=amountNormalize(v);return r===null?0:parseDecimalCents(r)??0;}
+function splitTotalInput(){const r=amountNormalize($('amount').value);return r===null?0n:parseExactCents(r)??0n;}
 function splitStatus(){const total=splitTotalInput(),sum=[...$('splitRows').querySelectorAll('.split-row')].reduce((a,r)=>a+BigInt(splitCents(r.querySelector('.split-amount').value)),0n);$('splitBalance').textContent='Aufgeteilt: '+money(sum)+' · Rest: '+money(total-sum);}
 function addSplitRow(data={}){const r=el('div',undefined,'split-row'),p=el('select'),c=el('input'),a=el('input');p.add(new Option('Nicht zugeordnet',''));for(const {p:q} of projectTree())if(!q.archived||q.id===data.project)p.add(new Option(path(q.id),q.id));p.value=data.project||'';c.placeholder='Optional';c.setAttribute('list','categories');c.value=data.cat||'';a.inputMode='decimal';a.className='split-amount';a.placeholder='0,00';a.value=data.cents?decimalMoney(data.cents):'';a.oninput=splitStatus;r.dataset.entryId=data.id||'';for(const [n,f] of [['Projekt',p],['Kategorie',c],['Teilbetrag (€)',a]]){const l=el('label',n);l.append(f);r.append(l)}r.append(action('Teilbetrag entfernen',()=>{r.remove();splitStatus()}));$('splitRows').insertBefore(r,$('splitAdd'));splitStatus();}
 function startSplit(){splitActive=true;$('splitRows').hidden=false;splitToggleLabel(true);$('project').disabled=true;$('cat').disabled=true;$('pickcat').disabled=true;const add=action('+ Teilbetrag',()=>addSplitRow());add.id='splitAdd';const bal=el('p');bal.id='splitBalance';$('splitRows').replaceChildren(add,bal);}

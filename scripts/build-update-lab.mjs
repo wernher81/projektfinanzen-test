@@ -46,6 +46,7 @@ assert(ordered.every((value,i)=>value === targetMajor+'.'+targetMinor+'.'+(targe
 const releaseNotes = {
  '0.8.12':'Einheitliche Schaltflächen, aktualisiertes Homescreen-Icon und neue Sicherungsprüfung vor der Installation.',
  '0.8.16':'In der Belegliste ist der Öffnen-Knopf auch bei langen Dateinamen vollständig sichtbar.',
+ '0.8.31':'Beträge werden im Formular wie beim Import gelesen, Austauschdatei lässt sich in eine leere App mit einer Bestätigung einlesen, der doppelte Versionsnachrichten-Knopf entfällt.',
  '0.8.30':'Das Update wird nicht mehr durch übrig gebliebene Dateiauswahl in Backup- oder Importfeldern blockiert.',
  '0.8.29':'Ein Backup lässt sich in eine noch leere App mit einer einzigen Bestätigung einspielen.',
  '0.8.28':'Neu angelegte Home-Bildschirm-Symbole zeigen das App-Icon statt eines Platzhalter-Buchstabens.',
