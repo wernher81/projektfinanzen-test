@@ -3,6 +3,14 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.8.32",
+      "version": "0.8.32",
+      "date": "2026-12-15",
+      "type": "Update",
+      "title": "Version 0.8.32 – Netto groß auf der Projekte-Seite",
+      "text": "Auf der Projekte-Seite steht Netto jetzt ganz oben und deutlich größer. Ausgaben und Erträge sitzen darunter nebeneinander. Die Zahlen selbst ändern sich nicht."
+    },
+    {
       "id": "test-0.8.31",
       "version": "0.8.31",
       "date": "2026-12-15",

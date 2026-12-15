@@ -45,7 +45,7 @@ const exe = process.env.CHROMIUM_EXECUTABLE;
   console.log('PASS PFFLT-01: '+all.names.length+' → '+f.names.length+' Projekte bei Filter, Hinweis „'+f.hint+'“');
   // PFFLT-02: Demo-Balken hat Abstand zum oberen Rand
   await p.evaluate(()=>{$('from').value='';$('to').value='';$('to').onchange()});
-  const top=await p.evaluate(()=>{const e=$('demoBanner');const r=e.getBoundingClientRect();return {hidden:e.hidden,top:r.top,safe:parseFloat(getComputedStyle(document.body).paddingBlockStart)}});
+  const top=await p.evaluate(()=>{window.scrollTo(0,0);const e=$('demoBanner');const r=e.getBoundingClientRect();return {hidden:e.hidden,top:r.top,safe:parseFloat(getComputedStyle(document.body).paddingBlockStart)}});
   assert(!top.hidden,'Demo-Balken sichtbar');
   assert(top.top>=24,'Demo-Balken mindestens 24 px vom oberen Rand ('+top.top+')');
   console.log('PASS PFFLT-02: Demo-Balken '+top.top+' px vom oberen Rand');

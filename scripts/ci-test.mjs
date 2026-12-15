@@ -44,6 +44,7 @@ const steps = [
   ['PFRST-01 Backup in leere App einspielen', process.execPath, ['tests/restore-leer.cjs'], {}],
   ['PFRST-02 Austauschdatei in leere App einlesen', process.execPath, ['tests/import-leer.cjs'], {}],
   ['PFAMT-01 Betragseingabe und doppelte IDs', process.execPath, ['tests/betrag-eingabe.cjs'], {}],
+  ['PFNET-01 Netto prominent', process.execPath, ['tests/netto-gross.cjs'], {}],
   ['PFDLG-01 Dialog Beleg bearbeiten', process.execPath, ['tests/dialog-layout.cjs'], { PF_STATIC_URL: url + 'index.html' }],
   ['R01-R07 Regression', process.execPath, ['tests/regression.cjs'], { TEST_URL: url, NODE_OPTIONS: harness }],
   ['G01-G07 Grenzwerte', process.execPath, ['tests/grenzwerte.cjs'], { TEST_URL: url, NODE_OPTIONS: harness }],
