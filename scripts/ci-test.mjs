@@ -34,7 +34,7 @@ const steps = [
   ['PFRCP-03 Belege nicht doppelt', process.execPath, ['tests/beleg-duplikate.cjs'], { PF_STATIC_URL: url + 'index.html' }],
   ['PFDEMO-01 Demo-Datensatz', process.execPath, ['tests/demo-datensatz.cjs'], { PF_STATIC_URL: url + 'index.html' }],
   ['PFFLT-01 Leere Projekte ausblenden', process.execPath, ['tests/projekte-ausblenden.cjs'], { PF_STATIC_URL: url + 'index.html' }],
-  ['PFRPT-01 Nettokosten neutral', process.execPath, ['tests/auswertung-netto.cjs'], { PF_STATIC_URL: url + 'index.html' }],
+  ['PFRPT-01 Netto grün/rot', process.execPath, ['tests/auswertung-netto.cjs'], { PF_STATIC_URL: url + 'index.html' }],
   ['PFDLG-01 Dialog Beleg bearbeiten', process.execPath, ['tests/dialog-layout.cjs'], { PF_STATIC_URL: url + 'index.html' }],
   ['R01-R07 Regression', process.execPath, ['tests/regression.cjs'], { TEST_URL: url, NODE_OPTIONS: harness }],
   ['G01-G07 Grenzwerte', process.execPath, ['tests/grenzwerte.cjs'], { TEST_URL: url, NODE_OPTIONS: harness }],

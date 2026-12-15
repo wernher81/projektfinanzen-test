@@ -28,7 +28,8 @@ async function main(){
  const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||'/usr/bin/chromium',args:['--no-sandbox']});
  try{
  await run(b,'G01 Übersicht und Projektbeträge',async p=>{
-  for(const [id,key] of [['out','expenses'],['inc','income'],['net','net']])await checkText(p.locator('#'+id),cases[key].local);
+  for(const [id,key] of [['out','expenses'],['inc','income']])await checkText(p.locator('#'+id),cases[key].local);
+  await checkText(p.locator('#net'),'-'+cases.net.local);
   const root=p.locator('.tree-card').filter({hasText:'Grenzbudget'}).first();
   await checkText(root,cases.root_net.local);
   await checkText(root,cases.monthly.local);
@@ -74,14 +75,15 @@ async function main(){
  await run(b,'G04 Auswertung, Jahresbudget und CSV',async p=>{
   await settings(p,'Auswertungen');await id(p,'reportRange').selectOption('2026:year:0');
   await id(p,'reportBudgetsGroup').locator('summary').click();
-  for(const key of ['expenses','income','net'])await checkText(id(p,'reportTotals'),cases[key].local);
+  for(const key of ['expenses','income'])await checkText(id(p,'reportTotals'),cases[key].local);
+  await checkText(id(p,'reportTotals'),'Netto -'+cases.net.local);
   const budget=id(p,'reportBudgets').locator('.report-budget').filter({hasText:'Grenzbudget'}).first();
   await checkText(budget,cases.annual.local);
   await checkText(budget,cases.root_net.local);
   const download=p.waitForEvent('download');await id(p,'reportExport').click();
   const csv=await fs.readFile(await (await download).path(),'utf8');
   assert.match(csv,/90071992547409,91/);
-  assert(csv.includes(cases.net.decimal.replace('.',',')));
+  assert(csv.includes('-'+cases.net.decimal.replace('.',',')));
   await shot(p,'Grenzbetrag-Auswertung');
  });
  await run(b,'G05 Excel- und CSV-Rundlauf an der Obergrenze',async p=>{
@@ -92,7 +94,7 @@ async function main(){
   });
   assert(result.main.some(r=>r[3]==='Hoher Ertrag'&&r[5]==='90071992547409.91'));
   assert(result.summary.some(r=>r[0]==='Ausgaben'&&r[1]===cases.expenses.decimal));
-  assert(result.summary.some(r=>r[0]==='Nettokosten'&&r[1]===cases.net.decimal));
+  assert(result.summary.some(r=>r[0]==='Netto'&&r[1]==='-'+cases.net.decimal));
   await settings(p,'Excel / CSV');
   const download=p.waitForEvent('download');await id(p,'excelExport').click();
   const xlsx=await fs.readFile(await (await download).path());
