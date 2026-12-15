@@ -140,10 +140,27 @@ async function pfCreateUpdateBackup() {
  const saved = localStorage.getItem(key) ?? (RELEASE_PROFILE.legacyAutoUpdate && localStorage.getItem(RELEASE_PROFILE.legacyAutoUpdate));
  auto.checked = saved !== 'off';
  let checking = false, manuallyRequested = false, applying = false, candidate = null, deferred = null;
- const blocked = () => !s || document.body.hasAttribute('data-storage-pending') || hasBookingDraft() ||
-  document.querySelector('dialog[open]') || [...document.querySelectorAll('input[type=file]')].some(input => input.files?.length);
+ const blocked = () => Boolean(pfUpdateBlock());
+ const block = document.createElement('div'), blockText = document.createElement('p'), blockGo = document.createElement('button');
+ block.id = 'updateBlock';
+ block.setAttribute('role', 'alert');
+ block.hidden = true;
+ blockGo.type = 'button';
+ blockGo.id = 'updateBlockGo';
+ block.append(blockText, blockGo);
+ notice.append(block);
+ blockGo.onclick = () => { const page = blockGo.dataset.page; block.hidden = true; if (page) showPage(page); };
+ function showBlock(reason) {
+  blockText.textContent = reason.text;
+  blockGo.hidden = !reason.goto;
+  blockGo.textContent = reason.label || '';
+  blockGo.dataset.page = reason.goto || '';
+  block.hidden = false;
+  block.scrollIntoView({block: 'nearest'});
+ }
  function paint() {
   notice.hidden = !candidate;
+  if (!candidate) block.hidden = true;
   accept.hidden = !candidate || demoMode;
   $('updateLater').hidden = !candidate || demoMode;
   $('updateNotes').textContent = candidate?.notes || '';
@@ -178,7 +195,9 @@ async function pfCreateUpdateBackup() {
  }
  accept.addEventListener('click', async event => {
   if (!event.isTrusted || !candidate || applying || demoMode) return;
-  if (blocked()) { status.textContent = 'Bitte speichere oder verwirf zuerst offene Eingaben.'; return; }
+  block.hidden = true;
+  const reason = pfUpdateBlock();
+  if (reason) { status.textContent = ''; showBlock(reason); return; }
   const target = candidate;
   let token, baseline;
   applying = true;

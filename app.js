@@ -236,6 +236,19 @@ let bookingSource=null;
 function bookingSourceMatches(){return bookingSource===JSON.stringify(s.entries.filter(x=>splitEditing?x.splitId===splitEditing:x.id===editing))}
 function bookingCompanyFields(){const company=canonicalCompany($('company').value);return company?{company}:{}}
 function hasBookingDraft(){return Boolean(hasBookingDeadlineDraft()||$('company').value||editing||attachment?.length||receiptBusy||splitActive||$('recActive').checked||$('desc').value||$('amount').value||$('cat').value||$('project').value||$('kind').value!=='Ausgabe'||$('date').value!==bookingDefaultDate)}
+function pfUpdateBlock(){
+ // Gibt den konkreten Grund zurück, warum eine Aktualisierung gerade nicht startet (oder null).
+ if(!s)return {text:'Die App ist noch nicht bereit. Bitte warte kurz und versuche es erneut.'};
+ if(document.body.hasAttribute('data-storage-pending'))return {text:'Die App speichert gerade. Bitte warte kurz und versuche es erneut.'};
+ if(hasBookingDraft()){
+  if(editing)return {text:'Eine Buchung wird gerade bearbeitet. Bitte speichere oder verwirf die Änderung.',goto:'new',label:'Zur Buchung'};
+  const bits=[$('desc').value.trim(),$('amount').value.trim()?'€ '+$('amount').value.trim():''].filter(Boolean);
+  return {text:'Im Formular „Neue Buchung“ ist noch ein Entwurf offen'+(bits.length?' ('+bits.join(', ')+')':'')+'. Bitte speichere oder verwirf ihn.',goto:'new',label:'Zum Entwurf'};
+ }
+ if(document.querySelector('dialog[open]'))return {text:'Ein Fenster ist noch geöffnet. Bitte schließe es und versuche es erneut.'};
+ if([...document.querySelectorAll('input[type=file]')].some(input=>input.files?.length))return {text:'Im Formular ist noch eine Datei ausgewählt. Bitte speichere oder entferne sie.',goto:'new',label:'Zum Formular'};
+ return null;
+}
 function resetBooking(){resetBookingDeadlines();bookingSource=null;$('kind').value='Ausgabe';recReset();clearSplit();receiptSession++;editing=null;attachment=null;$('project').value=bookingProjectSelection='';$('company').value='';$('amount').value=$('desc').value=$('cat').value=$('pickcat').value='';bookingDefaultDate=recToday();$('date').value=bookingDefaultDate;receiptStatus();if(typeof refreshSuggestions==='function')refreshSuggestions()}
 $('cancel').onclick=()=>{resetBooking();showPage('bookings')};$('removeReceipt').onclick=()=>{if(attachment?.length)receiptList(attachment,true)};for(let k of ['catfilter','from','to'])$(k).onchange=()=>render('filter');
 

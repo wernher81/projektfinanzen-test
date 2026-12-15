@@ -264,7 +264,7 @@ async function newPage(suffix, fn) {
   await p.evaluate(()=>{$('date').value='2027-01-02';});
   assert.equal(await p.evaluate(()=>hasBookingDraft()),true);
   await p.locator('#applyUpdate').click();
-  await p.waitForFunction(()=>/offene Eingaben/.test($('checkStatus').textContent));
+  await p.waitForFunction(()=>$('updateBlock')&&!$('updateBlock').hidden&&/Entwurf/.test($('updateBlock').textContent));
   await expectVersion(p,V.target);
   assert.equal(await p.locator('#date').inputValue(),'2027-01-02');
   await compare(p,previous);
@@ -333,7 +333,7 @@ async function newPage(suffix, fn) {
   await p.locator('#desc').fill('Entwurf schützen');
   await check(p);
   await p.locator('#applyUpdate').click();
-  await p.waitForFunction(()=>/offene Eingaben/.test($('checkStatus').textContent));
+  await p.waitForFunction(()=>$('updateBlock')&&!$('updateBlock').hidden&&/Entwurf/.test($('updateBlock').textContent));
   assert.equal(await p.locator('#desc').inputValue(),'Entwurf schützen');
   await compare(p,snapshot);
  }));

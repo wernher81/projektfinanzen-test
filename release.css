@@ -1424,3 +1424,8 @@ body > #demoBanner:not([hidden]) { margin-block-start: 12px; }
 .pf-bulk-undo > span{flex:1 1 0;min-inline-size:0}
 .pf-bulk-undo > button{flex:0 0 auto;min-block-size:44px;margin:0}
 .pf-bulk-undo > button[aria-label="Hinweis schließen"]{min-inline-size:44px;padding-inline:0}
+
+/* 0.8.27 Update-Sperrmeldung */
+#updateBlock{margin-block:12px;padding:10px 12px;border:1px solid var(--accent);border-radius:12px}
+#updateBlock > p{margin-block:0 8px}
+#updateBlock > button{min-block-size:44px}
