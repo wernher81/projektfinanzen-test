@@ -4,6 +4,7 @@ import {existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync} from 'n
 import {dirname, extname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {Script} from 'node:vm';
+import {rewriteIconLinks} from './package-icons.mjs';
 
 const [channel, original, candidate, destination, ...options] = process.argv.slice(2);
 const deployment=options[0]==='--deployment';
@@ -71,12 +72,9 @@ function build(folder, label, base = false) {
  let html = str(folder,'index.html');
  // In a virtual version directory the manifest must retain the original app-relative identity.
  html = html.replace('href="manifest.json"','href="../../manifest.json"');
- // The router serves pf-app/<id>/ virtually. iOS fetches the home-screen icon from the network, so the
- // icon links of a new release must point to the real files in the site root (the baseline stays untouched).
  if (!base) {
   const rootIcons = new Set(JSON.parse(str(folder,'manifest.json')).icons.map(icon=>icon.src.split('?')[0]));
-  html = html.replace(/(<link rel="(?:icon|apple-touch-icon)"[^>]*? href=")([^"?]+)([^"]*")/g,
-   (all,start,file,end)=>rootIcons.has(file)?start+'../../'+file+end:all);
+  html = rewriteIconLinks(html, rootIcons); // the baseline stays untouched
  }
  html = html.replace('<script src="display-preflight.js">','<script src="update-start.js"></script><script src="display-preflight.js">');
  // Some older LIVE builds do not have a preflight script.
