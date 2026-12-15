@@ -3,12 +3,21 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "live-0.8.22",
+      "version": "0.8.22",
+      "date": "2026-12-15",
+      "type": "Update",
+      "title": "Version 0.8.22 – Belege, Netto und Feinschliff",
+      "text": "Belege an Buchungen zeigen eine Büroklammer in der Buchungsliste, und exakt gleiche Belege werden erkannt und nicht doppelt gespeichert. Aus „Nettokosten“ wird „Netto“ (Erträge minus Ausgaben, grün bei Überschuss, rot bei Mehrausgaben), auch im Export. Bei einem aktiven Filter werden Projekte ohne Treffer ausgeblendet (abschaltbar). Der Demomodus hat einen neuen, realistischen Beispieldatenbestand mit Hinweis bei Buchungen. Der Dialog „Beleg bearbeiten“ und die Zurück-Knöpfe sind übersichtlicher."
+    },
+    {
       "id": "live-0.8.16",
       "version": "0.8.16",
       "date": "2026-12-14",
       "type": "Update",
       "title": "Version 0.8.16 – Updates mit Sicherung, Excel-Import und Belege verkleinern",
-      "text": "Neue App-Versionen werden nur nach deiner Zustimmung installiert; davor wird eine vollständige interne Sicherung angelegt und geprüft („Nach Updates suchen“ unter Mehr → App-Aktualisierung). Der Excel-Import funktioniert auch bei großem Bestand, ohne eine zweite Sicherheitskopie, wenn eine bestätigte externe Sicherung vorliegt. Neue Foto-Belege werden verkleinert; vorhandene Belege lassen sich unter Mehr → Belegverwaltung → Belegspeicher nach Vorschau verkleinern. Davor legt die App eine geschützte Sicherung mit allen Originalen an, die nie automatisch gelöscht wird. Überzählige alte interne Sicherungen werden nach einem Update entfernt."
+      "text": "Neue App-Versionen werden nur nach deiner Zustimmung installiert; davor wird eine vollständige interne Sicherung angelegt und geprüft („Nach Updates suchen“ unter Mehr → App-Aktualisierung). Der Excel-Import funktioniert auch bei großem Bestand, ohne eine zweite Sicherheitskopie, wenn eine bestätigte externe Sicherung vorliegt. Neue Foto-Belege werden verkleinert; vorhandene Belege lassen sich unter Mehr → Belegverwaltung → Belegspeicher nach Vorschau verkleinern. Davor legt die App eine geschützte Sicherung mit allen Originalen an, die nie automatisch gelöscht wird. Überzählige alte interne Sicherungen werden nach einem Update entfernt.",
+      "sourceCommit": "dd8bdb90544c17ed970616032bfd2a82e00a8e1f"
     },
     {
       "id": "live-0.8.5",
