@@ -1363,3 +1363,7 @@ dialog.pf-form-dialog form > .pf-dialog-actions {
   background: var(--surface);
 }
 dialog.pf-form-dialog h2 { margin-block-end: var(--pf-space-sm); }
+
+/* 0.8.19: Demo-Balken mit mehr Abstand zur Statusleiste/Dynamic Island */
+body > #demoBanner:not([hidden]) { margin-block-start: 12px; }
+.hidden-projects-hint { margin-block: 4px; width: 100%; }

@@ -3,6 +3,14 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.8.19",
+      "version": "0.8.19",
+      "date": "2026-12-15",
+      "type": "Update",
+      "title": "Version 0.8.19 – Filter und Demomodus",
+      "text": "Bei einem aktiven Filter in der Projektübersicht werden Projekte ohne Treffer ausgeblendet; ein Hinweis zeigt, wie viele es sind, und lässt sie wieder einblenden. Das lässt sich unter „Leere Projekte bei Filter ausblenden“ abschalten. Der Demo-Hinweis oben hat mehr Abstand zum Bildschirmrand."
+    },
+    {
       "id": "test-0.8.18",
       "version": "0.8.18",
       "date": "2026-12-15",

@@ -337,7 +337,13 @@ function refreshDashboard(entries){
   reset.onclick=()=>{$('filter').value='';render('filter')};
   return reset;
  });
+ const filterActive=Boolean($('catfilter').value||$('from').value||$('to').value);
+ const hideEmpty=filterActive&&hideEmptyToggle.checked&&!showHiddenProjects;
+ const matching=new Set();
+ if(hideEmpty)for(const x of entries){for(let id=x.project,seen=new Set();id&&!seen.has(id);id=projects.get(id)?.parent){seen.add(id);matching.add(id)}}
+ let hiddenCount=0;
  function add(p,depth){
+  if(hideEmpty&&!matching.has(p.id)&&!(selected&&depth===0&&p.id===selected)){hiddenCount++;return}
   const children=s.projects.filter(q=>q.parent===p.id).sort(projectCompare);
   const expanded=expandedProjects.has(p.id),color=projectColor(p.id),value=net.get(p.id)||0n;
   const period=p.budget?.period, annual=period==='month'&&p.budget.repeat==='year';
@@ -385,6 +391,10 @@ function refreshDashboard(entries){
   if(expanded)children.forEach(child=>add(child,depth+1));
  }
  s.projects.filter(p=>selected?p.id===selected:!p.parent).sort(projectCompare).forEach(p=>add(p,0));
+ if(filterActive&&hideEmptyToggle.checked&&(hiddenCount||showHiddenProjects)){
+  const label=showHiddenProjects?'Leere Projekte wieder ausblenden':hiddenCount+(hiddenCount===1?' Projekt':' Projekte')+' ohne Treffer ausgeblendet · anzeigen';
+  cached('hidden-hint',label,()=>{const hint=action(label,()=>{showHiddenProjects=!showHiddenProjects;refreshDashboard(overviewEntries())});hint.classList.add('hidden-projects-hint');return hint});
+ }
  const unassigned=entries.filter(x=>!x.project);
  if(unassigned.length){
   const [a,e]=totals(unassigned),label='Nicht zugeordnet · '+money(a-e);
@@ -680,6 +690,9 @@ $('multiMove').onclick=()=>{
 
 const budgetToggle=$('showBudgets');
 try{budgetToggle.checked=localStorage.getItem((RELEASE_PROFILE.settingsPrefix+'show-budgets'))!=='false'}catch(e){}
+const hideEmptyToggle=$('hideEmptyProjects');let showHiddenProjects=false;
+try{hideEmptyToggle.checked=localStorage.getItem((RELEASE_PROFILE.settingsPrefix+'hide-empty-projects'))!=='false'}catch(e){}
+hideEmptyToggle.onchange=()=>{try{localStorage.setItem((RELEASE_PROFILE.settingsPrefix+'hide-empty-projects'),String(hideEmptyToggle.checked))}catch(e){}showHiddenProjects=false;refreshDashboard(overviewEntries())};
 budgetToggle.onchange=()=>{try{localStorage.setItem((RELEASE_PROFILE.settingsPrefix+'show-budgets'),String(budgetToggle.checked))}catch(e){}viewDirty.add('projectDetail');render('overview')};
 function budgetLimit(p,period,seen=new Set(),date=new Date().toLocaleDateString('sv-SE')){
  if(seen.has(p.id))return null;seen=new Set(seen);seen.add(p.id);
