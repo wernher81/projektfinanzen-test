@@ -1378,3 +1378,5 @@ body > #demoBanner:not([hidden]) { margin-block-start: 12px; }
   position:relative;
   inset-block-start:14px;
 }
+/* Projektdetail: Überschrift sitzt direkt darunter, daher nur Abstand nach oben (≈ gleich groß wie nach unten) */
+:root[data-palette] #detailBack:not([hidden]) {margin-block-start:6px}

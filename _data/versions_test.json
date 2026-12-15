@@ -8,7 +8,7 @@
       "date": "2026-12-15",
       "type": "Update",
       "title": "Version 0.8.21 – Zurück-Knopf",
-      "text": "Der Zurück-Knopf „← Mehr“ sitzt jetzt mittig zwischen Logo und Überschrift. Außerdem zeigen Buchungsgruppen und Projektdetail „Netto“ mit der neuen Regel (Erträge minus Ausgaben, grün/rot)."
+      "text": "Die Zurück-Knöpfe „← Mehr“ und „← Projekte“ sitzen jetzt mittig zwischen Logo und Überschrift. Außerdem zeigen Buchungsgruppen und Projektdetail „Netto“ mit der neuen Regel (Erträge minus Ausgaben, grün/rot)."
     },
     {
       "id": "test-0.8.20",

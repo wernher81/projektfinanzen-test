@@ -13,7 +13,7 @@ const exe = process.env.CHROMIUM_EXECUTABLE;
   if(await p.locator('#welcomeStart').isVisible().catch(()=>false))await p.locator('#welcomeStart').click();
   const measure=()=>p.evaluate(()=>{
    const vis=e=>e&&e.offsetParent!==null,r=e=>e.getBoundingClientRect();
-   const back=[...document.querySelectorAll('#moreBack,#messagesBack,#reportBack')].find(vis);if(!back)return null;
+   const back=[...document.querySelectorAll('#moreBack,#messagesBack,#reportBack,#detailBack')].find(vis);if(!back)return null;
    const logo=document.querySelector('body > h1 .pf-brand-word')||document.querySelector('body > h1');
    const h=[...document.querySelectorAll('.page:not([hidden]) h2')].filter(vis).find(e=>r(e).top>r(back).top-1);
    // sichtbarer Abstand: Logo-Unterkante → Knopf, Knopf → Überschrift-Text
@@ -28,7 +28,8 @@ const exe = process.env.CHROMIUM_EXECUTABLE;
   }
   await p.evaluate(()=>{reportSelectionIds=null;setupReportScope();viewDirty.add('reports');showPage('reports')});seen.push(await measure());
   await p.evaluate(()=>showPage('messagesPage'));seen.push(await measure());
-  for(const m of seen){assert(m,'Messung');assert(Math.abs(m.below-m.above)<=16,m.id+': Abstände oben '+m.above+' / unten '+m.below+' nicht ausgeglichen');assert(m.above>=14,m.id+': mindestens 14 px unter dem Logo ('+m.above+')')}
+  await p.evaluate(()=>openProject(s.projects.find(x=>!x.parent&&s.entries.some(e=>e.project===x.id)).id));seen.push(await measure());
+  for(const m of seen){assert(m,'Messung');assert(Math.abs(m.below-m.above)<=(m.id==='detailBack'?10:16),m.id+': Abstände oben '+m.above+' / unten '+m.below+' nicht ausgeglichen');assert(m.above>=14,m.id+': mindestens 14 px unter dem Logo ('+m.above+')')}
   assert.deepEqual(errors,[]);
   console.log('PASS PFNAV-01: '+seen.length+' Seiten, Abstand oben/unten '+[...new Set(seen.map(m=>Math.round(m.above)+'/'+Math.round(m.below)))].join(', '));
  }finally{await b.close()}
