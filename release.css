@@ -1372,3 +1372,9 @@ body > #demoBanner:not([hidden]) { margin-block-start: 12px; }
 #net[data-amount-tone=income]{color:var(--income)}
 #net[data-amount-tone=expense]{color:var(--expense)}
 #net[data-amount-tone=neutral]{color:var(--pf-ink-muted)}
+
+/* 0.8.21: Zurück-Knopf (← Mehr / ← Projekte) mittig zwischen Logo und Überschrift (optisch verschoben, Layout bleibt) */
+:root[data-palette] :is(#moreBack,.pf-more-return):not([hidden]) {
+  position:relative;
+  inset-block-start:14px;
+}

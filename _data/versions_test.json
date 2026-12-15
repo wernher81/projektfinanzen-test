@@ -3,6 +3,14 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.8.21",
+      "version": "0.8.21",
+      "date": "2026-12-15",
+      "type": "Update",
+      "title": "Version 0.8.21 – Zurück-Knopf",
+      "text": "Der Zurück-Knopf „← Mehr“ sitzt jetzt mittig zwischen Logo und Überschrift. Außerdem zeigen Buchungsgruppen und Projektdetail „Netto“ mit der neuen Regel (Erträge minus Ausgaben, grün/rot)."
+    },
+    {
       "id": "test-0.8.20",
       "version": "0.8.20",
       "date": "2026-12-15",

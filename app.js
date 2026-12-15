@@ -581,8 +581,8 @@ function renderEntries(target,entries,mode){
     if(group.label!==label||group.color!==color||group.a!==a||group.e!==e){
      const summary=el('summary',label),subtotal=el('small',undefined,'group-totals');
      if(color){summary.classList.add('project-mark');summary.style.setProperty('--project-color',color)}
-     for(const [text,value,cls] of [['Ausgaben',a,'expense'],['Erträge',e,'income'],['Netto',a-e,'']]){
-      const item=el('span',text+' ');item.append(el('b',money(value),cls));subtotal.append(item);
+     for(const [text,value,cls] of [['Ausgaben',a,'expense'],['Erträge',e,'income'],['Netto',e-a,e>a?'income':e<a?'expense':'']]){
+      const item=el('span',text+' ');item.append(el('b',text==='Netto'?netMoney(value):money(value),cls));subtotal.append(item);
      }
      summary.append(subtotal);
      if(group.summary)group.summary.replaceWith(summary);else node.append(summary);
@@ -607,7 +607,7 @@ function renderEntries(target,entries,mode){
  draw(target,view,sorted,0,target.id);
 }
 function openProject(id){if(detailProject!==id)listScroll.delete('projectDetail');detailProject=id;viewDirty.add('projectDetail');showPage('projectDetail')}
-function renderProjectDetail(filtered=s.entries){if(!detailProject)return;const p=s.projects.find(x=>x.id===detailProject);if(!p){detailProject=null;return} $('detailTitle').textContent=path(p.id);markColor($('detailTitle'),p.id);const entries=filtered.filter(x=>$('detailChildren').checked?within(x.project,p.id):x.project===p.id);const [a,e]=totals(entries);$('detailTotals').textContent='Ausgaben '+money(a)+' · Erträge '+money(e)+' · Netto '+money(a-e);$('detailBudget').replaceChildren();const budget=budgetView(p);if(budget)$('detailBudget').append(budget);renderEntries($('detailEntries'),entries,$('detailGrouping').value)}
+function renderProjectDetail(filtered=s.entries){if(!detailProject)return;const p=s.projects.find(x=>x.id===detailProject);if(!p){detailProject=null;return} $('detailTitle').textContent=path(p.id);markColor($('detailTitle'),p.id);const entries=filtered.filter(x=>$('detailChildren').checked?within(x.project,p.id):x.project===p.id);const [a,e]=totals(entries);$('detailTotals').textContent='Ausgaben '+money(a)+' · Erträge '+money(e)+' · Netto '+netMoney(e-a);$('detailBudget').replaceChildren();const budget=budgetView(p);if(budget)$('detailBudget').append(budget);renderEntries($('detailEntries'),entries,$('detailGrouping').value)}
 for(const k of ['sortDate','grouping','detailGrouping']){try{const v=localStorage.getItem(RELEASE_PROFILE.settingsPrefix+k);if(v&&[...$(k).options].some(o=>o.value===v))$(k).value=v}catch{}$(k).onchange=()=>{try{localStorage.setItem(RELEASE_PROFILE.settingsPrefix+k,$(k).value)}catch{}if(k==='sortDate'){viewDirty.add('bookings');render('projectDetail')}else render(k==='grouping'?'bookings':'projectDetail')}}
 $('bookingPeriod').onchange=()=>{const p=$('bookingPeriod').value,n=new Date(),y=n.getFullYear(),m=n.getMonth(),fmt=d=>d.toLocaleDateString('sv-SE');$('bookingDates').hidden=p!=='custom';if(p!=='custom'){const start=p==='year'?new Date(y,0,1):p==='lastYear'?new Date(y-1,0,1):new Date(y,m-(p==='lastMonth'?1:0),1);const end=p==='year'?new Date(y,12,0):p==='lastYear'?new Date(y,0,0):new Date(y,m+(p==='lastMonth'?0:1),0);$('bookingFrom').value=p==='all'?'':fmt(start);$('bookingTo').value=p==='all'?'':fmt(end)}render('bookings')};$('bookingFrom').onchange=$('bookingTo').onchange=()=>render('bookings');$('bookingProject').onchange=()=>render('bookings');$('bookingCategory').onchange=()=>render('bookings');$('detailChildren').onchange=()=>render('projectDetail');$('detailBack').onclick=()=>showPage('overview');
 

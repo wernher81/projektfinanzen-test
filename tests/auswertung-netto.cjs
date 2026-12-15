@@ -40,6 +40,11 @@ const exe = process.env.CHROMIUM_EXECUTABLE;
   const x=await p.evaluate(async()=>{const sheets=await readXlsx(await pfExcelBuild(s.entries,false).arrayBuffer());const [a,i]=totals(s.entries);return {rows:sheets[1].rows,exp:decimalMoney(i-a)}});
   const row=x.rows.find(r=>r[0]==='Netto');assert(row&&!x.rows.some(r=>r[0]==='Nettokosten'),'Excel: Zeile Netto');
   assert.equal(String(row[1]),x.exp,'Excel: Netto = Erträge − Ausgaben');
+  // Projektdetail und Buchungsgruppen: gleiche Regel
+  const det=await p.evaluate(id=>{openProject(id);return $('detailTotals').textContent},pid);
+  assert(/Netto\s*[-−]/.test(det),'Projektdetail: nur Ausgaben → Minus '+det);
+  const inc=await p.evaluate(()=>{const pr=s.projects.find(x=>{const es=s.entries.filter(e=>e.project===x.id);return es.length&&totals(es)[0]===0n&&totals(es)[1]>0n});openProject(pr.id);return $('detailTotals').textContent});
+  assert(/Netto\s*\+/.test(inc),'Projektdetail: nur Erträge → Plus '+inc);
   assert.deepEqual(errors,[]);
   console.log('PASS PFRPT-01: Netto '+tot.net+' grün, '+neg.net+' rot, Auswertung und Excel konsistent');
  }finally{await b.close()}
