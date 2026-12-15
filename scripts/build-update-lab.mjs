@@ -45,6 +45,7 @@ assert(ordered.every((value,i)=>value === targetMajor+'.'+targetMinor+'.'+(targe
 const releaseNotes = {
  '0.8.12':'Einheitliche Schaltflächen, aktualisiertes Homescreen-Icon und neue Sicherungsprüfung vor der Installation.',
  '0.8.16':'In der Belegliste ist der Öffnen-Knopf auch bei langen Dateinamen vollständig sichtbar.',
+ '0.8.25':'Buchungskarten mit Symbol (Aufteilung, Serie) sind nicht mehr höher als andere; die Tippfläche der Symbole bleibt groß.',
  '0.8.24':'PDF-Belege lassen sich in der Vorschau zoomen (Knöpfe + / − / 100 %, Doppeltippen).',
  '0.8.23':'PDF-Belege werden in der Vorschau seitenbreit angezeigt und nicht mehr rechts abgeschnitten.',
  '0.8.22':'Projektkarten mit Überschuss zeigen +Betrag in Grün; die Hinweiszeile zu ausgeblendeten Projekten ist ein Link; das Häkchen „Budgets anzeigen“ hat eine klare Umrandung.',

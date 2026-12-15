@@ -1404,3 +1404,15 @@ body > #demoBanner:not([hidden]) { margin-block-start: 12px; }
 .pf-receipt-preview .pf-pdf-zoom-btn {min-inline-size:48px;min-block-size:44px}
 .pf-receipt-preview .pf-pdf-pages.pf-zoomed {overflow:auto;-webkit-overflow-scrolling:touch}
 .pf-receipt-preview .pf-pdf-pages.pf-zoomed .pf-pdf-page {inline-size:auto;max-inline-size:none}
+
+/* 0.8.25: Symbole (Aufteilung ⑂, Serie ↻) in der Titelzeile machen Buchungskarten nicht mehr höher; Tippfläche bleibt 44 px */
+:root[data-palette] :is(#entries,#projectDetail,#reportDrillRows) .entry-line b :is(.split-branch,.entry-repeat) {
+  position:relative;
+  min-block-size:0;block-size:1.35em;
+  min-inline-size:0;inline-size:1.6em;
+  padding:0;margin-block:-.2em;margin-inline-start:.35em;
+  vertical-align:middle;line-height:1;
+}
+:root[data-palette] :is(#entries,#projectDetail,#reportDrillRows) .entry-line b :is(.split-branch,.entry-repeat)::after {
+  content:"";position:absolute;inset:-12px -8px;
+}
