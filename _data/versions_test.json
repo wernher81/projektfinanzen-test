@@ -3,6 +3,14 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.8.22",
+      "version": "0.8.22",
+      "date": "2026-12-15",
+      "type": "Update",
+      "title": "Version 0.8.22 – Feinschliff Projektübersicht",
+      "text": "Projekte mit Überschuss (z. B. Einkommen) zeigen den Betrag mit Plus in Grün. Die Hinweiszeile zu ausgeblendeten Projekten ist kürzer und als Link dargestellt. Das Häkchen „Budgets anzeigen“ hat eine klare Umrandung."
+    },
+    {
       "id": "test-0.8.21",
       "version": "0.8.21",
       "date": "2026-12-15",

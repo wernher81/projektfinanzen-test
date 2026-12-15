@@ -40,6 +40,10 @@ const exe = process.env.CHROMIUM_EXECUTABLE;
   const x=await p.evaluate(async()=>{const sheets=await readXlsx(await pfExcelBuild(s.entries,false).arrayBuffer());const [a,i]=totals(s.entries);return {rows:sheets[1].rows,exp:decimalMoney(i-a)}});
   const row=x.rows.find(r=>r[0]==='Netto');assert(row&&!x.rows.some(r=>r[0]==='Nettokosten'),'Excel: Zeile Netto');
   assert.equal(String(row[1]),x.exp,'Excel: Netto = Erträge − Ausgaben');
+  // Projektkarte mit Überschuss: +Betrag in Grün (wie Erträge)
+  await p.evaluate(()=>showPage('overview'));
+  const gain=await p.evaluate(()=>{const g=document.querySelector('#dashboard .tree-gain');return g&&{t:g.textContent,c:getComputedStyle(g).color,i:getComputedStyle($('inc')).color}});
+  assert(gain&&/^\+/.test(gain.t)&&gain.c===gain.i,'Projektkarte mit Überschuss: +Betrag grün '+JSON.stringify(gain));
   // Projektdetail und Buchungsgruppen: gleiche Regel
   const det=await p.evaluate(id=>{openProject(id);return $('detailTotals').textContent},pid);
   assert(/Netto\s*[-−]/.test(det),'Projektdetail: nur Ausgaben → Minus '+det);

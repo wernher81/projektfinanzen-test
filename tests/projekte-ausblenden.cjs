@@ -21,7 +21,7 @@ const exe = process.env.CHROMIUM_EXECUTABLE;
   const f=await state();
   assert(f.names.length<all.names.length&&f.names.length>=1,'Filter blendet leere Projekte aus ('+f.names.length+' von '+all.names.length+')');
   const n=all.names.length-f.names.length;
-  assert.match(f.hint,new RegExp('^'+n+' Projekte? ohne Treffer ausgeblendet'),'Hinweiszeile mit Anzahl: '+f.hint);
+  assert.match(f.hint,new RegExp('^'+n+' Projekte? ausgeblendet'),'Hinweiszeile mit Anzahl: '+f.hint);
   // Tippen zeigt alle wieder an, erneutes Tippen blendet aus
   await p.locator('#dashboard .hidden-projects-hint').click();
   const shown=await state();

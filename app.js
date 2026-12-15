@@ -359,7 +359,7 @@ function refreshDashboard(entries){
    line.style.marginLeft=Math.min(depth,5)*10+'px';line.dataset.depth=String(Math.min(depth,3));
    const b=el('button',undefined,'tree-project'),wrap=el('div',undefined,'tree-card'),head=el('div',undefined,'tree-head');
    markColor(wrap,p.id);
-   b.append(el('span',p.name+(p.archived?' (archiviert)':'')),el('span',money(value),'tree-cost'));
+   b.append(el('span',p.name+(p.archived?' (archiviert)':'')),value<0n?el('span','+'+money(-value),'tree-cost tree-gain'):el('span',money(value),'tree-cost'));
    if(selected===p.id)b.setAttribute('aria-current','true');
    const bar=el('progress');
    bar.style.accentColor=color;bar.style.setProperty('--bar-color',color);
@@ -393,7 +393,7 @@ function refreshDashboard(entries){
  }
  s.projects.filter(p=>selected?p.id===selected:!p.parent).sort(projectCompare).forEach(p=>add(p,0));
  if(filterActive&&hideEmptyToggle.checked&&(hiddenCount||showHiddenProjects)){
-  const label=showHiddenProjects?'Leere Projekte wieder ausblenden':hiddenCount+(hiddenCount===1?' Projekt':' Projekte')+' ohne Treffer ausgeblendet · anzeigen';
+  const label=showHiddenProjects?'Leere Projekte wieder ausblenden':hiddenCount+(hiddenCount===1?' Projekt':' Projekte')+' ausgeblendet · anzeigen';
   cached('hidden-hint',label,()=>{const hint=action(label,()=>{showHiddenProjects=!showHiddenProjects;refreshDashboard(overviewEntries())});hint.classList.add('hidden-projects-hint');return hint});
  }
  const unassigned=entries.filter(x=>!x.project);

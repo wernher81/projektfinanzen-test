@@ -31,7 +31,7 @@ async function main(){
   for(const [id,key] of [['out','expenses'],['inc','income']])await checkText(p.locator('#'+id),cases[key].local);
   await checkText(p.locator('#net'),'-'+cases.net.local);
   const root=p.locator('.tree-card').filter({hasText:'Grenzbudget'}).first();
-  await checkText(root,cases.root_net.local);
+  await checkText(root,'+€ 0,02'); // 0.8.22: Überschuss auf der Projektkarte mit Plus (Kosten -0,02 €)
   await checkText(root,cases.monthly.local);
   await checkText(root,cases.root_rest.local);
   const exceeded=p.locator('.tree-card').filter({hasText:'Großausgaben'}).first();

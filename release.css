@@ -1380,3 +1380,16 @@ body > #demoBanner:not([hidden]) { margin-block-start: 12px; }
 }
 /* Projektdetail: Überschrift sitzt direkt darunter, daher nur Abstand nach oben (≈ gleich groß wie nach unten) */
 :root[data-palette] #detailBack:not([hidden]) {margin-block-start:6px}
+
+/* 0.8.22: Projektkarten mit Überschuss (+, grün), Hinweiszeile als Link, Häkchen-Optik in der Übersicht */
+:root[data-palette] #dashboard .tree-project .tree-cost.tree-gain { color: var(--income); }
+.hidden-projects-hint {
+  background: none; border: 0; box-shadow: none; color: var(--accent);
+  text-decoration: underline; text-align: start; min-block-size: 44px; padding-inline: 0;
+}
+#overview .budget-switch > input[type=checkbox]:not(:checked) {
+  -webkit-appearance: none; appearance: none;
+  inline-size: 1.25em !important; block-size: 1.25em; border: 2px solid var(--muted);
+  border-radius: 6px; background: transparent;
+}
+#overview .budget-switch > input[type=checkbox]:checked { inline-size: 1.25em !important; block-size: 1.25em; }
