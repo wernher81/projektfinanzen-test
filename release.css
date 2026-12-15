@@ -1416,3 +1416,11 @@ body > #demoBanner:not([hidden]) { margin-block-start: 12px; }
 :root[data-palette] :is(#entries,#projectDetail,#reportDrillRows) .entry-line b :is(.split-branch,.entry-repeat)::after {
   content:"";position:absolute;inset:-12px -8px;
 }
+
+/* 0.8.26 Sammelbearbeitung */
+.pf-bulk-summary{margin-block:12px;color:var(--ink)}
+.pf-form-dialog .budget-switch{display:flex;align-items:center;gap:10px;margin-block:12px}
+.pf-bulk-undo{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-block:12px;padding:8px 8px 8px 12px;border:1px solid var(--accent);border-radius:12px}
+.pf-bulk-undo > span{flex:1 1 0;min-inline-size:0}
+.pf-bulk-undo > button{flex:0 0 auto;min-block-size:44px;margin:0}
+.pf-bulk-undo > button[aria-label="Hinweis schließen"]{min-inline-size:44px;padding-inline:0}

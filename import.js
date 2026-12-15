@@ -157,7 +157,7 @@ const importFields=[
  ['date','Belegdatum',['datum','belegdatum','date','buchungsdatum','rechnungsdatum','zahlungsdatum','ladedatum','ladebeginn','startzeit','beginn','startdatum','zeitpunkt','start']],
  ['amount','Betrag',['betrag','amount','summe','zahlbetrag','preis','kosten','ladekosten','gesamtbetrag','gesamtpreis','gesamt','brutto','bruttobetrag','belastung','kosten gesamt','gesamtpreis inkl mwst']],
  ['kind','Art',['art','buchungsart','typ','kind']],
- ['desc','Beschreibung',['beschreibung','text','verwendungszweck','description','bezeichnung','buchungstext','ladestation','ladestandort','ladepunkt','ladestation adresse','standort','adresse','ort']],
+ ['desc','Bezeichnung',['bezeichnung','beschreibung','text','verwendungszweck','description','buchungstext','ladestation','ladestandort','ladepunkt','ladestation adresse','standort','adresse','ort']],
  ['project','Projekt',['projekt','kostenstelle','project']],
  ['cat','Kategorie',['kategorie','category']],
  ['company','Geschäft / Firma',['geschäft firma','firma','geschäft','company','anbieter','betreiber']]
@@ -257,7 +257,7 @@ function previewImport() {
  const map=Object.fromEntries(importFields.map(([key])=>[key,$('map_'+key).value]));
  const commonDesc=$('importDescription').value.trim();
  if (sheet.rows.length>sheet.headerIndex+1&&(map.date===''||map.amount===''||(map.desc===''&&!commonDesc))) {
-  text('Bitte Datum und Betrag zuordnen und eine Beschreibung zuordnen oder vorgeben.');return;
+  text('Bitte Datum und Betrag zuordnen und eine Bezeichnung zuordnen oder vorgeben.');return;
  }
  const next=structuredClone(s), added=[], errors=[], keys=new Set(s.entries.map(importKey));
  const get=(row,key)=>map[key]===''?'':String(row[Number(map[key])]??'').trim();
@@ -286,7 +286,7 @@ function previewImport() {
    const kind=['ausgabe','expense','soll'].includes(rawKind.toLowerCase())?'Ausgabe':
     ['ertrag','einnahme','income','haben'].includes(rawKind.toLowerCase())?'Ertrag':'';
    if (!kind) throw Error('Art unbekannt');
-   if (!desc) throw Error('Beschreibung fehlt');
+   if (!desc) throw Error('Bezeichnung fehlt');
    const cat=commonCategory||get(row,'cat'), known=knownCategories.get(catKey(cat));
    if (known?.archived) throw Error('Kategorie archiviert');
    const company=commonCompany||get(row,'company');

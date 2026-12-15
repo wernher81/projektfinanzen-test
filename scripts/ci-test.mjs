@@ -38,6 +38,7 @@ const steps = [
   ['PFNAV-01 Zurück-Knopf mittig', process.execPath, ['tests/zurueck-knopf.cjs'], { PF_STATIC_URL: url + 'index.html' }],
   ['PFPDF-01 PDF-Beleg seitenbreit', process.execPath, ['tests/pdf-beleg.cjs'], { PF_STATIC_URL: url + 'index.html' }],
   ['PFCRD-01 Buchungskarten gleich hoch', process.execPath, ['tests/buchungskarten-hoehe.cjs'], { PF_STATIC_URL: url + 'index.html' }],
+  ['PFBLK-01 Sammelbearbeitung mit Rückgängig', process.execPath, ['tests/sammelbearbeitung.cjs'], { PF_STATIC_URL: url + 'index.html' }],
   ['PFDLG-01 Dialog Beleg bearbeiten', process.execPath, ['tests/dialog-layout.cjs'], { PF_STATIC_URL: url + 'index.html' }],
   ['R01-R07 Regression', process.execPath, ['tests/regression.cjs'], { TEST_URL: url, NODE_OPTIONS: harness }],
   ['G01-G07 Grenzwerte', process.execPath, ['tests/grenzwerte.cjs'], { TEST_URL: url, NODE_OPTIONS: harness }],

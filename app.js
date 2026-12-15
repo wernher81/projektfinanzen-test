@@ -223,7 +223,7 @@ $('newproject').onsubmit=async ev=>{
  }finally{button.disabled=false}
 };
 function download(name,content,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=demoExportName(name);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-function exportBookingsCsv(entries,name){let q=x=>'"'+String(x).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"';download(name,exportCsv('Datum;Projekt;Kategorie;Beschreibung;Art;Betrag;Geschäft / Firma\n'+entries.map(x=>[x.date,path(x.project),x.cat,x.desc,x.kind,decimalMoney(x.cents).replace('.',','),x.company||''].map(q).join(';')).join('\n')),'text/csv')}
+function exportBookingsCsv(entries,name){let q=x=>'"'+String(x).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"';download(name,exportCsv('Datum;Projekt;Kategorie;Bezeichnung;Art;Betrag;Geschäft / Firma\n'+entries.map(x=>[x.date,path(x.project),x.cat,x.desc,x.kind,decimalMoney(x.cents).replace('.',','),x.company||''].map(q).join(';')).join('\n')),'text/csv')}
 $('csv').onclick=()=>exportBookingsCsv(s.entries,'Buchungen.csv');
 
 function receiptsOf(x){return Array.isArray(x.receipts)?x.receipts:x.receipt?[x.receipt]:[]}
@@ -653,41 +653,137 @@ $('multiReport').onclick=()=>{
  showPage('reports');
 };
 $('multiToggle').onclick=()=>{multiMode=!multiMode;chosen.clear();render('bookings')};$('multiAll').onclick=()=>{chosen=new Set(visibleEntries.map(x=>x.id));render('bookings')};$('multiNone').onclick=()=>{chosen.clear();render('bookings')};
+let bulkUndo=null;
+function bulkClearUndo(){bulkUndo?.bar.remove();bulkUndo=null}
+function bulkPlan(entries,input){
+ // Berechnet pro Buchung die Zielwerte; nur geänderte Felder erscheinen im Plan.
+ const plan=[];
+ for(const entry of entries){
+  const next={};
+  if(input.project!==null&&(entry.project||'')!==input.project)next.project=input.project;
+  if(input.cat&&(!input.onlyEmpty||!entry.cat)&&(entry.cat||'')!==input.cat)next.cat=input.cat;
+  if(input.company&&(!input.onlyEmpty||!entry.company)&&(entry.company||'')!==input.company)next.company=input.company;
+  if(Object.keys(next).length)plan.push({entry,next});
+ }
+ return plan;
+}
+function bulkSummary(total,plan){
+ const count=key=>plan.filter(item=>Object.hasOwn(item.next,key)).length;
+ const parts=[];
+ if(count('project'))parts.push('Projekt: '+count('project'));
+ if(count('cat'))parts.push('Kategorie: '+count('cat'));
+ if(count('company'))parts.push('Firma: '+count('company'));
+ return plan.length
+  ?plan.length+' von '+total+' Buchungen werden geändert ('+parts.join(' · ')+').'
+  :'Keine Änderung: Alle Buchungen haben die Werte bereits oder die Felder bleiben unverändert.';
+}
 $('multiMove').onclick=()=>{
  const entries=selectedBookings();
  if(!entries.length)return;
  const source=new Map(entries.map(entry=>[entry.id,JSON.stringify(entry)]));
- const dialog=el('dialog'),select=el('select');
- select.setAttribute('aria-label','Zielprojekt');
- select.add(new Option('Nicht zugeordnet',''));
- for(const {p} of projectTree())if(!p.archived)select.add(new Option(path(p.id),p.id));
- const move=action('Zuordnen',async()=>{
-  move.disabled=true;
+ const dialog=el('dialog');dialog.className='pf-form-dialog';
+ const form=el('form');
+ const field=(label,control)=>{const wrap=el('label',label);wrap.append(control);return wrap};
+ const project=el('select');project.id='bulkProject';
+ project.add(new Option('Nicht ändern','__keep'));
+ project.add(new Option('Nicht zugeordnet',''));
+ for(const {p} of projectTree())if(!p.archived)project.add(new Option(path(p.id),p.id));
+ const cat=el('input');cat.id='bulkCat';cat.setAttribute('list','bulkCatList');cat.placeholder='Nicht ändern';cat.autocomplete='off';
+ const catList=el('datalist');catList.id='bulkCatList';
+ for(const c of categoryList())if(!c.archived)catList.append(new Option(c.name,c.name));
+ const company=el('input');company.id='bulkCompany';company.setAttribute('list','bulkCompanyList');company.placeholder='Nicht ändern';company.maxLength=160;company.autocomplete='off';
+ const companyList=el('datalist');companyList.id='bulkCompanyList';
+ for(const name of companyOptions())companyList.append(new Option(name,name));
+ const only=el('input');only.type='checkbox';only.id='bulkOnlyEmpty';only.checked=true;only.style.width='auto';
+ const onlyLabel=el('label');onlyLabel.className='budget-switch';onlyLabel.append(only,' Vorhandene Kategorie und Firma nicht überschreiben');
+ const summary=el('p',undefined,'pf-bulk-summary');summary.setAttribute('role','status');summary.setAttribute('aria-live','polite');
+ const seriesCount=entries.filter(entry=>entry.recId).length;
+ const note=seriesCount?el('p',seriesCount+' Buchung'+(seriesCount===1?'':'en')+' stammen aus einer Serie. Geändert werden nur die ausgewählten Buchungen, nicht die Serie.'):null;
+ const apply=el('button','Übernehmen');apply.type='submit';
+ const cancel=action('Abbrechen',()=>dialog.close());
+ const actions=el('div',undefined,'pf-dialog-actions');actions.append(cancel,apply);
+ const read=()=>{
+  const typedCat=cat.value.trim(),known=categoryList().find(c=>catKey(c.name)===catKey(typedCat));
+  return {project:project.value==='__keep'?null:project.value,
+   cat:known?known.name:typedCat,knownCat:known,
+   company:company.value.trim()?canonicalCompany(company.value):'',onlyEmpty:only.checked};
+ };
+ const refresh=()=>{
+  const plan=bulkPlan(selectedBookings().filter(entry=>source.has(entry.id)),read());
+  summary.textContent=bulkSummary(source.size,plan);
+  apply.disabled=!plan.length;
+ };
+ for(const control of [project,cat,company,only]){control.oninput=refresh;control.onchange=refresh}
+ form.append(el('h2','Auswahl bearbeiten'),el('p',source.size+' Buchungen ausgewählt. Leere Felder bleiben unverändert.'),
+  field('Projekt',project),field('Kategorie',cat),catList,field('Geschäft / Firma',company),companyList,onlyLabel,...(note?[note]:[]),summary,actions);
+ dialog.append(form);document.body.append(dialog);
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  if(apply.disabled)return;
+  apply.disabled=true;
   try{
-   const target=select.value;
-   if(!await pfConfirm(source.size+' Buchungen nach „'+path(target)+'“ verschieben?'))return;
+   const input=read();
+   if(input.knownCat?.archived)return pfAlert('Kategorie ist archiviert.');
+   if(input.project&&!s.projects.some(item=>item.id===input.project&&!item.archived))return pfAlert('Zielprojekt nicht gefunden.');
    const current=selectedBookings().filter(entry=>source.has(entry.id));
-   if(current.length!==source.size||current.some(entry=>JSON.stringify(entry)!==source.get(entry.id))||
-      (target&&!s.projects.some(project=>project.id===target&&!project.archived))){
-    await pfAlert('Buchungen oder Zielprojekt wurden inzwischen geändert. Bitte Auswahl erneut öffnen.');
+   if(current.length!==source.size||current.some(entry=>JSON.stringify(entry)!==source.get(entry.id))){
+    await pfAlert('Buchungen wurden inzwischen geändert. Bitte Auswahl erneut öffnen.');
     return;
    }
-   for(const entry of current){const next={...entry,project:target};Object.assign(entry,next,pfStamp(entry,next));}
-   if(await save()){
-    chosen.clear();
-    multiMode=false;
-    dialog.close();
-    render('bookings');
+   const plan=bulkPlan(current,input);
+   if(!plan.length)return;
+   const text=bulkSummary(source.size,plan);
+   const targets=[];
+   if(input.project!==null)targets.push('Projekt „'+path(input.project)+'“');
+   if(input.cat)targets.push('Kategorie „'+input.cat+'“');
+   if(input.company)targets.push('Firma „'+input.company+'“');
+   if(!await pfConfirm(text+'\n'+targets.join(' · ')+'\nDas lässt sich direkt danach rückgängig machen.'))return;
+   const fields=['project','cat','company'],undo=[];
+   for(const {entry,next} of plan){
+    const before={};
+    for(const key of fields)before[key]=Object.hasOwn(entry,key)?{value:entry[key]}:null;
+    const meta={};
+    for(const key of ['updatedAt','updatedBy'])meta[key]=Object.hasOwn(entry,key)?{value:entry[key]}:null;
+    const merged={...entry,...next};
+    Object.assign(entry,merged,pfStamp(entry,merged));
+    undo.push({id:entry.id,before,meta,after:JSON.stringify(entry)});
    }
-  }finally{move.disabled=false}
- });
- const actions=el('div',undefined,'pf-dialog-actions');
- actions.append(action('Abbrechen',()=>dialog.close()),move);
- dialog.append(el('h2',source.size+' Buchungen zuordnen'),select,actions);
- document.body.append(dialog);
- dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+   if(!await save())return;
+   chosen.clear();multiMode=false;
+   dialog.close();
+   render('bookings');
+   bulkShowUndo(undo,plan.length);
+  }finally{apply.disabled=false}
+ };
+ refresh();
  openDialog(dialog);
 };
+function bulkShowUndo(undo,count){
+ bulkClearUndo();
+ const bar=el('div',undefined,'pf-bulk-undo');bar.setAttribute('role','status');
+ const message=el('span',count+(count===1?' Buchung':' Buchungen')+' geändert.');
+ const undoButton=action('Rückgängig',async()=>{
+  undoButton.disabled=true;
+  let restored=0,skipped=0;
+  for(const item of undo){
+   const entry=s.entries.find(candidate=>candidate.id===item.id);
+   if(!entry||JSON.stringify(entry)!==item.after){skipped++;continue}
+   for(const [key,saved] of Object.entries({...item.before,...item.meta})){
+    if(saved)entry[key]=saved.value;else delete entry[key];
+   }
+   restored++;
+  }
+  if(restored&&!await save()){undoButton.disabled=false;return}
+  bulkClearUndo();
+  render('bookings');
+  if(skipped)pfAlert(restored+' Buchungen zurückgesetzt. '+skipped+' wurden inzwischen geändert und blieben unverändert.');
+ });
+ const close=action('Schließen',bulkClearUndo);close.textContent='×';close.setAttribute('aria-label','Hinweis schließen');
+ bar.append(message,undoButton,close);
+ $('multiTools').before(bar);
+ bulkUndo={bar,undo};
+}
 
 const budgetToggle=$('showBudgets');
 try{budgetToggle.checked=localStorage.getItem((RELEASE_PROFILE.settingsPrefix+'show-budgets'))!=='false'}catch(e){}
@@ -765,7 +861,7 @@ function reportTone(value,metric){return value===0n?'neutral':metric==='inc'||(m
 function reportBars(root,rows){root.replaceChildren();const compare=reportComparison(),max=maxAbsCents(rows.flatMap(r=>[reportValue(r.es),compare?reportValue(r.prev):0n]));for(const r of rows){const v=reportValue(r.es),b=el('button',undefined,'report-bar');const head=el('div',undefined,'report-bar-head');head.append(el('span',r.name),el('strong',$('reportMetric').value==='net'?netMoney(v):money(v)),el('span','⌄'));b.append(head);b.setAttribute('aria-expanded','false');const bar=el('div',undefined,'report-bar-track'),fill=el('div',undefined,'report-bar-fill');fill.style.width=Number(absCents(v))/Number(max)*100+'%';b.dataset.amountTone=reportTone(v,$('reportMetric').value);bar.append(fill);b.append(bar);if(compare)b.append(el('small','Vorjahr: '+($('reportMetric').value==='net'?netMoney(reportValue(r.prev)):money(reportValue(r.prev)))));b.onclick=()=>{const was=b.getAttribute('aria-expanded')==='true'&&!$('reportDrill').hidden;document.querySelectorAll('.report-bar').forEach(q=>q.setAttribute('aria-expanded','false'));if(was){$('reportDrill').hidden=true;return}b.setAttribute('aria-expanded','true');reportDrill(r.name+' · '+r.es.length+' Buchungen',r.es)};root.append(b);}}
 function renderReports(){if(!s)return;syncReportRange();updateFilterCount('reportFilterCount',[Boolean($('reportCategory').value),Boolean($('reportCompany').value)]);const d=reportData();$('reportDrill').hidden=true;const [a,e]=totals(d.current),[pa,pe]=totals(d.previous);$('reportTotals').replaceChildren();for(const [n,v,p] of [['Ausgaben',a,pa],['Erträge',e,pe],['Netto',e-a,pe-pa]]){const b=el('div',n);const value=el('strong',n==='Netto'?netMoney(v):money(v));value.dataset.amountTone=reportTone(v,n==='Erträge'?'inc':n==='Netto'?'net':'out');b.append(value);if(reportComparison())b.append(el('small','Vorjahr: '+(n==='Netto'?netMoney(p):money(p))));$('reportTotals').append(b);}$('reportSelectionCount').textContent=reportSelectionIds?d.current.length+' ausgewählte Buchungen':'';
 reportBars($('reportMonths'),reportMonthRows(d));const cats=[...new Set([...d.current,...d.previous].map(x=>x.cat||''))].sort();reportBars($('reportCats'),cats.map(c=>({name:c||'Ohne Kategorie',es:d.current.filter(x=>(x.cat||'')===c),prev:d.previous.filter(x=>(x.cat||'')===c)})));const companies=[...new Set([...d.current,...d.previous].map(x=>x.company||''))].sort();reportBars($('reportCompanies'),companies.map(name=>({name:name||'Ohne Firma',es:d.current.filter(x=>(x.company||'')===name),prev:d.previous.filter(x=>(x.company||'')===name)})));const root=$('reportBudgets');root.replaceChildren();if(reportSelectionIds)return;if(d.cat||d.company){root.append(el('small','Projektbudgets sind nach Projekten erfasst.'));return;}for(const {p} of projectTree()){if(!p.budget||(d.project&&!within(p.id,d.project)))continue;let limit=null;if(d.p==='year')limit=budgetLimit(p,'year',new Set(),d.year+'-01-01');else if(p.budget.period==='month') {const vals=d.months.map(m=>budgetLimit(p,'month',new Set(),d.year+'-'+String(m+1).padStart(2,'0')+'-01')).filter(v=>v!==null);if(vals.length)limit=vals.reduce((a,b)=>a+b,0n);}if(limit===null)continue;const es=d.current.filter(x=>within(x.project,p.id)),[a,e]=totals(es),net=a-e,b=el('div',undefined,'report-budget');b.append(el('b',path(p.id)),el('div',money(net)+' / '+money(limit)),el('small',money(absCents(limit-net))+(net>limit?' überschritten':' verfügbar')));root.append(b);}if(!root.children.length)root.append(el('small','Keine zum Zeitraum passenden Budgets.'));}
-$('openReports').onclick=()=>{if(!s)return;reportSelectionIds=null;setupReportScope();viewDirty.add('reports');showPage('reports')};$('reportBack').onclick=()=>showPage('settings');$('reportDrillClose').onclick=()=>{$('reportDrill').hidden=true};for(const id of ['reportYear','reportPart','reportProject','reportCategory','reportMetric','reportCompare'])$(id).onchange=renderReports;$('reportPeriod').onchange=()=>{reportParts();renderReports()};$('reportExport').onclick=()=>{const d=reportData();if(reportSelectionIds)return exportBookingsCsv(d.current,'Buchungsauswahl.csv');const q=x=>'"'+String(x).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"',num=x=>decimalMoney(x).replace('.',',');const rows=[['Zeitraum','Ausgaben','Erträge','Netto']];for(const m of d.months){for(const [y,es] of [[d.year,d.current],...( $('reportCompare').checked?[[d.year-1,d.previous]]:[])]){const [a,e]=totals(es.filter(x=>Number(x.date.slice(5,7))===m+1));rows.push([y+'-'+String(m+1).padStart(2,'0'),num(a),num(e),num(e-a)]);}}rows.push([],['Datum','Projekt','Kategorie','Beschreibung','Art','Betrag']);for(const x of d.current)rows.push([x.date,path(x.project),x.cat,x.desc,x.kind,num(x.cents)]);download('Auswertung-'+d.year+'.csv',exportCsv(rows.map(r=>r.map(q).join(';')).join('\n')),'text/csv');};
+$('openReports').onclick=()=>{if(!s)return;reportSelectionIds=null;setupReportScope();viewDirty.add('reports');showPage('reports')};$('reportBack').onclick=()=>showPage('settings');$('reportDrillClose').onclick=()=>{$('reportDrill').hidden=true};for(const id of ['reportYear','reportPart','reportProject','reportCategory','reportMetric','reportCompare'])$(id).onchange=renderReports;$('reportPeriod').onchange=()=>{reportParts();renderReports()};$('reportExport').onclick=()=>{const d=reportData();if(reportSelectionIds)return exportBookingsCsv(d.current,'Buchungsauswahl.csv');const q=x=>'"'+String(x).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"',num=x=>decimalMoney(x).replace('.',',');const rows=[['Zeitraum','Ausgaben','Erträge','Netto']];for(const m of d.months){for(const [y,es] of [[d.year,d.current],...( $('reportCompare').checked?[[d.year-1,d.previous]]:[])]){const [a,e]=totals(es.filter(x=>Number(x.date.slice(5,7))===m+1));rows.push([y+'-'+String(m+1).padStart(2,'0'),num(a),num(e),num(e-a)]);}}rows.push([],['Datum','Projekt','Kategorie','Bezeichnung','Art','Betrag']);for(const x of d.current)rows.push([x.date,path(x.project),x.cat,x.desc,x.kind,num(x.cents)]);download('Auswertung-'+d.year+'.csv',exportCsv(rows.map(r=>r.map(q).join(';')).join('\n')),'text/csv');};
 
 let splitActive=false, splitEditing=null;
 function splitToggleLabel(active){const b=$('splitToggle');b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h6l10-8M10 12l10 8M14 4h6v6M14 20h6v-6"/></svg><span></span>';b.querySelector('span').textContent=active?'Aufheben':'Aufteilen';b.setAttribute('aria-pressed',String(active));}
