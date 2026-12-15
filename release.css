@@ -1398,3 +1398,9 @@ body > #demoBanner:not([hidden]) { margin-block-start: 12px; }
 .pf-receipt-preview .pf-pdf-pages {display:block;max-block-size:60dvh;overflow:auto;background:#fff}
 .pf-receipt-preview .pf-pdf-page {display:block;inline-size:100%;block-size:auto;margin:0 0 8px;background:#fff}
 .pf-receipt-preview .pf-pdf-pages > p {margin:8px;color:#111;font-size:.9rem}
+
+/* 0.8.24: Zoom für PDF-Belege */
+.pf-receipt-preview .pf-pdf-zoom {display:flex;gap:8px;align-items:center;justify-content:center;margin:8px 0}
+.pf-receipt-preview .pf-pdf-zoom-btn {min-inline-size:48px;min-block-size:44px}
+.pf-receipt-preview .pf-pdf-pages.pf-zoomed {overflow:auto;-webkit-overflow-scrolling:touch}
+.pf-receipt-preview .pf-pdf-pages.pf-zoomed .pf-pdf-page {inline-size:auto;max-inline-size:none}

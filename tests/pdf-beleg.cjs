@@ -1,4 +1,4 @@
-// Test PFPDF-01 (0.8.23): PDF-Belege werden seitenbreit angezeigt (nicht abgeschnitten); defekte PDF fällt auf den Rahmen zurück.
+// Test PFPDF-01 (0.8.23): PDF-Belege werden seitenbreit angezeigt (nicht abgeschnitten); defekte PDF fällt auf den Rahmen zurück. PFPDF-02 (0.8.24): Zoom.
 // Nur erfundene Demodaten und eine selbst erzeugte Test-PDF.
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
@@ -35,12 +35,24 @@ function pdf(width,height,pages){
   assert(Math.abs(m.canvas-m.box)<=2,'Seite füllt die Fensterbreite: '+m.canvas+' / '+m.box);
   assert(m.dark>200,'Seite wurde gezeichnet (dunkle Pixel '+m.dark+')');
   assert(!m.frame,'kein Rahmen bei funktionierender PDF');
+  // Zoom (PFPDF-02): + vergrößert, Inhalt wird breiter als das Fenster (waagrecht scrollbar), Mitte-Knopf setzt zurück, Doppeltippen wechselt
+  const zs=()=>p.evaluate(()=>{const box=document.querySelector('.pf-pdf-pages'),c=box.querySelector('canvas');return {label:document.querySelector('.pf-pdf-zoom-btn:nth-child(2)').textContent,cw:Math.round(c.getBoundingClientRect().width),box:box.clientWidth,scroll:box.scrollWidth,pxw:c.width,n:box.querySelectorAll('canvas').length}});
+  assert.equal(await p.locator('.pf-pdf-zoom-btn').count(),3,'Zoom-Knöpfe vorhanden');
+  await p.locator('.pf-pdf-zoom-btn[aria-label=Vergrößern]').click();
+  await p.waitForFunction(()=>document.querySelector('.pf-pdf-pages canvas').width>800,{},{timeout:20_000}).catch(()=>{});
+  let z=await zs();assert.equal(z.label,'150 %');assert(Math.abs(z.cw-z.box*1.5)<=3,'150 %: Seitenbreite '+z.cw+' vs '+z.box*1.5);assert(z.scroll>z.box+50,'waagrecht scrollbar');assert.equal(z.n,2,'weiterhin 2 Seiten');
+  await p.locator('.pf-pdf-zoom-btn[aria-label^="Auf Seitenbreite"]').click();
+  await p.waitForFunction(b=>[...document.querySelectorAll('.pf-pdf-pages canvas')].every(c=>c.getBoundingClientRect().width<=b+2),m.box,{timeout:20_000});
+  z=await zs();assert.equal(z.label,'100 %');assert(z.scroll<=z.box+1,'zurück auf Seitenbreite');
+  await p.locator('.pf-pdf-pages').dblclick({position:{x:40,y:40}});
+  await p.waitForFunction(()=>document.querySelector('.pf-pdf-zoom-btn:nth-child(2)').textContent==='200 %',{},{timeout:20_000});
+  assert.equal((await zs()).n,2);
   await p.evaluate(()=>document.querySelector('.pf-receipt-preview').close());
   // defekte Datei: Rückfall auf den eingebetteten Rahmen
   await p.evaluate(()=>showReceipt({name:'defekt.pdf',type:'application/pdf',data:'data:application/pdf;base64,'+btoa('das ist keine pdf')}));
   await p.waitForSelector('.pf-receipt-preview iframe',{timeout:20_000});
   assert.equal(await p.locator('.pf-receipt-preview .pf-pdf-pages').count(),0,'defekte PDF: Seitenbereich entfernt');
   assert.deepEqual(errors.filter(e=>!/defekt|Invalid PDF|keine pdf/i.test(e)),[]);
-  console.log('PASS PFPDF-01: Seite '+m.canvas+'/'+m.box+' px, '+m.n+' Seiten, Rückfall bei defekter Datei');
+  console.log('PASS PFPDF-02 Zoom (+, zurücksetzen, Doppeltippen)');console.log('PASS PFPDF-01: Seite '+m.canvas+'/'+m.box+' px, '+m.n+' Seiten, Rückfall bei defekter Datei');
  }finally{await b.close()}
 })().catch(e=>{console.error('FAIL',e.message);process.exit(1)});

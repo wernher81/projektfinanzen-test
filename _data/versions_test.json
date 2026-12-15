@@ -3,6 +3,14 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.8.24",
+      "version": "0.8.24",
+      "date": "2026-12-15",
+      "type": "Update",
+      "title": "Version 0.8.24 – Zoom für PDF-Belege",
+      "text": "PDF-Belege lassen sich in der Vorschau zoomen: mit den Knöpfen + und −, mit „100 %“ zurück auf Seitenbreite oder durch Doppeltippen. Beim Zoomen wird die Seite scharf neu gezeichnet."
+    },
+    {
       "id": "test-0.8.23",
       "version": "0.8.23",
       "date": "2026-12-15",

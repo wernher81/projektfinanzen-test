@@ -160,30 +160,55 @@ document.addEventListener('pf-state-ready', async () => {
 }, {once: true});
 document.getElementById('receiptShrink')?.addEventListener('click', () => openReceiptShrink());
 
-/* 0.8.23: PDF-Belege seitenbreit statt in Originalbreite anzeigen (pdf.js, Ausweichlösung: eingebetteter Rahmen) */
+/* 0.8.23/0.8.24: PDF-Belege seitenbreit anzeigen, mit Zoom (Knöpfe, Doppeltippen); Ausweichlösung: eingebetteter Rahmen */
 async function renderPdfPages(bytes,box){
   const pdfjs=await import('./vendor/pdfjs/pdf.min.mjs');
   pdfjs.GlobalWorkerOptions.workerSrc='./vendor/pdfjs/pdf.worker.min.mjs';
   const doc=await pdfjs.getDocument({data:bytes.slice(),isEvalSupported:false}).promise;
-  let stopped=false;
+  let stopped=false,zoom=1,job=0,bar=null;
+  const steps=[1,1.5,2,3,4];
   const stop=()=>{stopped=true;doc.destroy().catch(()=>{})};
-  try{
-    const ratio=Math.min(window.devicePixelRatio||1,2);
-    const pages=Math.min(doc.numPages,30);
-    for(let i=1;i<=pages&&!stopped;i++){
-      const page=await doc.getPage(i);
-      const cssWidth=box.clientWidth||Math.max(240,Math.min(window.innerWidth*.94,720)-40);
-      const base=page.getViewport({scale:1});
-      const viewport=page.getViewport({scale:cssWidth/base.width*ratio});
+  const pages=Math.min(doc.numPages,30);
+  const fitWidth=()=>box.clientWidth||Math.max(240,Math.min(window.innerWidth*.94,720)-40);
+  const draw=async(first)=>{
+    const mine=++job,ratio=Math.min(window.devicePixelRatio||1,2),cssWidth=fitWidth();
+    const scrollRatio=box.scrollWidth?box.scrollLeft/box.scrollWidth:0;
+    for(let i=1;i<=pages&&!stopped&&mine===job;i++){
+      const page=await doc.getPage(i),base=page.getViewport({scale:1});
+      let scale=cssWidth*zoom/base.width*ratio;
+      const maxSide=4096;if(base.width*scale>maxSide)scale=maxSide/base.width;
+      const viewport=page.getViewport({scale});
       const canvas=document.createElement('canvas');
       canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
       canvas.className='pf-pdf-page';canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Seite '+i+' von '+doc.numPages);
+      canvas.style.width=Math.round(cssWidth*zoom)+'px';
       await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
-      if(stopped)break;
-      box.append(canvas);
+      if(stopped||mine!==job)return;
+      const old=box.querySelectorAll('canvas')[i-1];
+      if(old)old.replaceWith(canvas);else box.append(canvas);
     }
-    if(doc.numPages>pages)box.append(el('p','Es werden die ersten '+pages+' von '+doc.numPages+' Seiten angezeigt. Die ganze Datei öffnest du mit „Teilen / Öffnen“.'));
-    if(!box.querySelector('canvas'))throw Error('keine Seite');
-  }catch(e){stop();throw e}
+    if(first&&mine===job){
+      if(doc.numPages>pages)box.append(el('p','Es werden die ersten '+pages+' von '+doc.numPages+' Seiten angezeigt. Die ganze Datei öffnest du mit „Teilen / Öffnen“.'));
+      if(!box.querySelector('canvas'))throw Error('keine Seite');
+    }
+    box.scrollLeft=scrollRatio*box.scrollWidth;
+  };
+  const setZoom=z=>{
+    zoom=Math.max(steps[0],Math.min(steps[steps.length-1],z));
+    if(bar){bar.label.textContent=Math.round(zoom*100)+' %';bar.minus.disabled=zoom<=steps[0];bar.plus.disabled=zoom>=steps[steps.length-1]}
+    box.classList.toggle('pf-zoomed',zoom>1);
+    return draw(false).catch(()=>{});
+  };
+  const next=dir=>{const i=steps.findIndex(s=>Math.abs(s-zoom)<.01);return steps[Math.max(0,Math.min(steps.length-1,(i<0?0:i)+dir))]};
+  try{
+    await draw(true);
+    const mk=(text,label,fn)=>{const b=el('button',text,'pf-pdf-zoom-btn');b.type='button';b.setAttribute('aria-label',label);b.onclick=fn;return b};
+    const minus=mk('−','Verkleinern',()=>setZoom(next(-1))),plus=mk('+','Vergrößern',()=>setZoom(next(1)));
+    const label=mk('100 %','Auf Seitenbreite zurücksetzen',()=>setZoom(1));
+    bar=el('div',undefined,'pf-pdf-zoom');bar.setAttribute('role','group');bar.setAttribute('aria-label','Zoom');bar.append(minus,label,plus);
+    bar.minus=minus;bar.plus=plus;bar.label=label;minus.disabled=true;
+    box.before(bar);
+    let last=0;box.addEventListener('click',()=>{const now=Date.now();if(now-last<350){setZoom(zoom>1?1:2);last=0}else last=now});
+  }catch(e){stop();bar?.remove();throw e}
   return stop;
 }
