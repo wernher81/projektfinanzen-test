@@ -45,6 +45,7 @@ assert(ordered.every((value,i)=>value === targetMajor+'.'+targetMinor+'.'+(targe
 const releaseNotes = {
  '0.8.12':'Einheitliche Schaltflächen, aktualisiertes Homescreen-Icon und neue Sicherungsprüfung vor der Installation.',
  '0.8.16':'In der Belegliste ist der Öffnen-Knopf auch bei langen Dateinamen vollständig sichtbar.',
+ '0.8.28':'Neu angelegte Home-Bildschirm-Symbole zeigen das App-Icon statt eines Platzhalter-Buchstabens.',
  '0.8.27':'Wenn ein Update wegen eines offenen Entwurfs nicht startet, nennt die App den Grund und führt mit einem Knopf zum Entwurf.',
  '0.8.26':'Neu: Mehrere Buchungen gemeinsam bearbeiten (Projekt, Kategorie, Firma) mit Rückgängig. Das Feld „Beschreibung“ heißt jetzt „Bezeichnung“.',
  '0.8.25':'Buchungskarten mit Symbol (Aufteilung, Serie) sind nicht mehr höher als andere; die Tippfläche der Symbole bleibt groß.',
@@ -70,6 +71,13 @@ function build(folder, label, base = false) {
  let html = str(folder,'index.html');
  // In a virtual version directory the manifest must retain the original app-relative identity.
  html = html.replace('href="manifest.json"','href="../../manifest.json"');
+ // The router serves pf-app/<id>/ virtually. iOS fetches the home-screen icon from the network, so the
+ // icon links of a new release must point to the real files in the site root (the baseline stays untouched).
+ if (!base) {
+  const rootIcons = new Set(JSON.parse(str(folder,'manifest.json')).icons.map(icon=>icon.src.split('?')[0]));
+  html = html.replace(/(<link rel="(?:icon|apple-touch-icon)"[^>]*? href=")([^"?]+)([^"]*")/g,
+   (all,start,file,end)=>rootIcons.has(file)?start+'../../'+file+end:all);
+ }
  html = html.replace('<script src="display-preflight.js">','<script src="update-start.js"></script><script src="display-preflight.js">');
  // Some older LIVE builds do not have a preflight script.
  if (!html.includes('src="update-start.js"')) html = html.replace('<script src="release.js">','<script src="update-start.js"></script><script src="release.js">');
