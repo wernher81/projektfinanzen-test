@@ -1470,3 +1470,15 @@ body > #demoBanner:not([hidden]) { margin-block-start: 12px; }
 /* 0.8.44 Auswertungen: Netto, Ausgaben, Erträge in einer Reihe */
 :root[data-palette] .pf-segments#reportMetrics,#reportMetrics{grid-template-columns:repeat(3,minmax(0,1fr))}
 #reportMetrics > button{padding-inline:4px}
+
+/* Auswertungszeilen: gleicher Pfeil wie überall, klappt die Buchungen direkt unter der Zeile auf. */
+.report-bar-head .pf-chevron {
+  inline-size:7px;
+  block-size:7px;
+  border:solid var(--accent);
+  border-width:0 2px 2px 0;
+  transform:translateY(-3px) rotate(45deg);
+  margin-inline:5px;
+  flex:none;
+}
+.report-bar[aria-expanded="true"] .report-bar-head .pf-chevron {transform:translateY(3px) rotate(225deg)}

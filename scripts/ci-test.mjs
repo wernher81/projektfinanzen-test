@@ -60,6 +60,7 @@ const steps = [
   ['PFSRC-01 Suche ignoriert Leerzeichen', process.execPath, ['tests/suche-leerzeichen.cjs'], {}],
   ['PFARW-01 Aufklapp-Pfeile rechts', process.execPath, ['tests/pfeile-rechts.cjs'], {}],
   ['PFBUD-01 Budget verbraucht von gesamt', process.execPath, ['tests/budget-verbraucht.cjs'], {}],
+  ['PFRPT-01 Auswertung klappt auf', process.execPath, ['tests/auswertung-aufklappen.cjs'], {}],
   ['PFDLG-01 Dialog Beleg bearbeiten', process.execPath, ['tests/dialog-layout.cjs'], { PF_STATIC_URL: url + 'index.html' }],
   ['R01-R07 Regression', process.execPath, ['tests/regression.cjs'], { TEST_URL: url, NODE_OPTIONS: harness }],
   ['G01-G07 Grenzwerte', process.execPath, ['tests/grenzwerte.cjs'], { TEST_URL: url, NODE_OPTIONS: harness }],
