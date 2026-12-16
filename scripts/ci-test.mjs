@@ -48,6 +48,7 @@ const steps = [
   ['PFMEN-01 Mehr-Menü ohne Doppelungen', process.execPath, ['tests/mehr-menue.cjs'], {}],
   ['PFBLK-04 Vorschläge bei Auswahl bearbeiten', process.execPath, ['tests/sammel-vorschlaege.cjs'], {}],
   ['PFEXP-01 Gemeinsamer Export-Dialog', process.execPath, ['tests/export-dialog.cjs'], {}],
+  ['PFSHF-01 Gemeinsame Filter', process.execPath, ['tests/gemeinsame-filter.cjs'], {}],
   ['PFDLG-01 Dialog Beleg bearbeiten', process.execPath, ['tests/dialog-layout.cjs'], { PF_STATIC_URL: url + 'index.html' }],
   ['R01-R07 Regression', process.execPath, ['tests/regression.cjs'], { TEST_URL: url, NODE_OPTIONS: harness }],
   ['G01-G07 Grenzwerte', process.execPath, ['tests/grenzwerte.cjs'], { TEST_URL: url, NODE_OPTIONS: harness }],

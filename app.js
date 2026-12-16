@@ -347,7 +347,7 @@ function refreshDashboard(entries){
  }
  if(selected)cached('reset','',()=>{
   const reset=el('button','← Alle Projekte');
-  reset.onclick=()=>{$('filter').value='';render('filter')};
+  reset.onclick=()=>{$('filter').value='';render('filter');window.pfShareSync?.('filter')};
   return reset;
  });
  const filterActive=Boolean($('catfilter').value||$('from').value||$('to').value);
@@ -411,7 +411,7 @@ function refreshDashboard(entries){
  const unassigned=entries.filter(x=>!x.project);
  if(unassigned.length){
   const [a,e]=totals(unassigned),label='Nicht zugeordnet · '+money(a-e);
-  cached('unassigned',label,()=>action(label,()=>{$('bookingProject').value=UNASSIGNED;viewDirty.add('bookings');showPage('bookings')}));
+  cached('unassigned',label,()=>action(label,()=>{$('bookingProject').value=UNASSIGNED;window.pfShareSync?.('bookingProject');viewDirty.add('bookings');showPage('bookings')}));
  }
  dashboardCards=nextCards;
  syncChildren(dashboard,nodes);
