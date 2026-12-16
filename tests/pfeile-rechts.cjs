@@ -5,8 +5,8 @@ const url=process.env.TEST_URL||'http://127.0.0.1:3870/index.html?demo=1';
 (async()=>{
  const html=fs.readFileSync(require('node:path').join(__dirname,'..','index.html'),'utf8');
  assert.ok(!/details>summary::before\{[^}]*left:/.test(html),'Der allgemeine Aufklapp-Pfeil darf nicht mit left positioniert sein');
- assert.ok(html.includes('Budget Ist / Soll')&&!html.includes('Budget Soll / Ist'),'Überschrift Budget Ist / Soll');
- console.log('PASS PFARW-01a: Überschrift heißt „Budget Ist / Soll“, Aufklapp-Pfeil nicht mehr links positioniert');
+ assert.ok(html.includes('Budget: verbraucht / gesamt')&&!html.includes('Budget Soll / Ist')&&!html.includes('Budget Ist / Soll'),'Überschrift Budget: verbraucht / gesamt');
+ console.log('PASS PFARW-01a: Überschrift heißt „Budget: verbraucht / gesamt“, Aufklapp-Pfeil nicht mehr links positioniert');
  const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--no-sandbox']});
  try{
   const p=await (await b.newContext({serviceWorkers:'block',viewport:{width:390,height:800}})).newPage();p.setDefaultTimeout(15000);
