@@ -222,7 +222,20 @@ $('newproject').onsubmit=async ev=>{
   }
  }finally{button.disabled=false}
 };
-function download(name,content,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=demoExportName(name);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+/* 0.8.39 iPhone/iPad: Dateien über das Teilen-Menü anbieten (Speichern in Dateien/iCloud) statt über die Dateivorschau.
+   Rückgabe: false, wenn das Teilen-Menü abgebrochen wurde; sonst true. Ohne Teilen-Menü oder bei Fehlern wie bisher als Download. */
+const pfIsIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+async function download(name,content,type){
+ const fileName=demoExportName(name);
+ if(pfIsIOS()){
+  try{
+   const file=new File([content],fileName,{type});
+   if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'ProjektFinanzen'});return true}
+  }catch(error){if(error?.name==='AbortError')return false}
+ }
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=fileName;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ return true;
+}
 function exportBookingsCsv(entries,name){let q=x=>'"'+String(x).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"';download(name,exportCsv('Datum;Projekt;Kategorie;Bezeichnung;Art;Betrag;Geschäft / Firma\n'+entries.map(x=>[x.date,path(x.project),x.cat,x.desc,x.kind,decimalMoney(x.cents).replace('.',','),x.company||''].map(q).join(';')).join('\n')),'text/csv')}
 
 function receiptsOf(x){return Array.isArray(x.receipts)?x.receipts:x.receipt?[x.receipt]:[]}

@@ -24,7 +24,7 @@ function storageStatus(text, snapshots=[]){
     button.type='button';
     button.textContent='Sicherung exportieren · '+key;
     button.onclick=async()=>{
-      try{download(backupFilename('Lokaler-Wiederherstellungspunkt'),await backupPack(data),'application/json')}
+      try{await download(backupFilename('Lokaler-Wiederherstellungspunkt'),await backupPack(data),'application/json')}
       catch{pfAlert('Lokale Sicherung konnte nicht exportiert werden. Bitte vorhandene Sicherungen behalten.')}
     };
     recovery.append(button);

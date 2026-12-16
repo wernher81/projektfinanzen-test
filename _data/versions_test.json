@@ -3,6 +3,14 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.8.39",
+      "version": "0.8.39",
+      "date": "2026-12-16",
+      "type": "Update",
+      "title": "Version 0.8.39 – Speichern über das Teilen-Menü auf dem iPhone",
+      "text": "Auf iPhone und iPad werden Sicherheitskopien, lokale Sicherungen, CSV und Kalenderdateien über das Teilen-Menü angeboten (In Dateien sichern). Die Dateivorschau, die den Ablauf unterbrach, entfällt. Wenn das Teilen-Menü nicht geht, wird wie bisher heruntergeladen. Auf Windows ändert sich nichts."
+    },
+    {
       "id": "test-0.8.38",
       "version": "0.8.38",
       "date": "2026-12-16",

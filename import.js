@@ -383,7 +383,7 @@ $('importConfirm').onclick=async()=>{
   if (!covered) {
    const safety=await backupPack(old);
    await backupRead(safety);
-   download(backupFilename('Vor-Tabellenimport'),safety,'application/json');
+   await download(backupFilename('Vor-Tabellenimport'),safety,'application/json');
    if (!await pfConfirm('Sicherheitskopie in Dateien/iCloud speichern. Danach Import bestätigen.')) return;
   }
   if (JSON.stringify(s)!==JSON.stringify(old)) throw Error('Daten inzwischen geändert. Bitte Import erneut starten.');
