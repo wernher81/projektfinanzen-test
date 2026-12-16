@@ -71,7 +71,7 @@ async function pfReadEnvelope(e,expected){
  return {v:backupValidate(parsed),verified:true,info};
 }
 async function backupRead(text){const e=JSON.parse(text);if(e&&e.format!==undefined)return pfReadEnvelope(e,'ProjektFinanzen-backup');return {v:backupValidate(e),verified:false,info:'Absenderversion: unbekannt\nEigene Version: '+pfDataAppVersion+'\nÄlteres Rohformat 1 · Struktur kompatibel, keine Prüfsumme'};}
-function backupSummary(v){return `${v.projects.length} Projekte, ${v.entries.length} Buchungen, ${[...v.entries,...(v.documents||[])].reduce((n,x)=>n+receiptsOf(x).length,0)} Belege, ${(v.series||[]).length} Buchungsserien`}
+function backupSummary(v){return `${pfCount(v.projects.length,'Projekt','Projekte')}, ${pfCount(v.entries.length,'Buchung','Buchungen')}, ${pfCount([...v.entries,...(v.documents||[])].reduce((n,x)=>n+receiptsOf(x).length,0),'Beleg','Belege')}, ${pfCount((v.series||[]).length,'Buchungsserie','Buchungsserien')}`}
 let backupPending=null;
 function backupStatus(){if(!s)return;const b=backupSettings(),days=b.days??7;const overdue=days>0&&(!b.confirmed||Date.now()-Date.parse(b.confirmed)>=days*86400000);$('backupStatus').textContent=(b.confirmed?'Letzte bestätigte Sicherung: '+new Date(b.confirmed).toLocaleString('de-AT'):'Noch keine bestätigte Sicherung')+(overdue?' · Backup empfohlen':'')+(b.exported?' · Letzter Export: '+new Date(b.exported).toLocaleString('de-AT'):'');$('backupDays').value=String(days);$('backupConfirm').hidden=!backupPending;}
 $('backupDays').onchange=()=>{backupSet({...backupSettings(),days:Number($('backupDays').value)});backupStatus()};

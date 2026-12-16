@@ -1467,3 +1467,6 @@ body > #demoBanner:not([hidden]) { margin-block-start: 12px; }
 .pf-backup-kinds li{margin:0 0 8px}
 /* 0.8.42 Dialog „Backup erkannt“: alle drei Knöpfe gleich breit */
 #readDialog form > button{width:100%;margin:0 !important;box-sizing:border-box}
+/* 0.8.44 Auswertungen: Netto, Ausgaben, Erträge in einer Reihe */
+:root[data-palette] .pf-segments#reportMetrics,#reportMetrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+#reportMetrics > button{padding-inline:4px}

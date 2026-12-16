@@ -378,7 +378,7 @@ $('importConfirm').onclick=async()=>{
  $('importConfirm').disabled=true;
  try {
   const covered=await backupCurrent();
-  if (!await pfConfirm(plan.added.length+' Buchungen übernehmen? '+plan.errors.length+' fehlerhafte Zeilen werden ausgelassen.'+(covered?' Die bestätigte externe Sicherung entspricht dem aktuellen Bestand; keine weitere Sicherheitskopie nötig.':''))) return;
+  if (!await pfConfirm(pfCount(plan.added.length,'Buchung','Buchungen')+' übernehmen? '+pfCount(plan.errors.length,'fehlerhafte Zeile wird','fehlerhafte Zeilen werden')+' ausgelassen.'+(covered?' Die bestätigte externe Sicherung entspricht dem aktuellen Bestand; keine weitere Sicherheitskopie nötig.':''))) return;
   backupValidate(plan.next);
   if (!covered) {
    const safety=await backupPack(old);
@@ -391,7 +391,7 @@ $('importConfirm').onclick=async()=>{
   $('importDialog').close();
   render();
   backupStatus();
-  pfAlert(plan.added.length+' Buchungen importiert. '+plan.errors.length+' Fehler. '+plan.dupes+' mögliche Dubletten.');
+  pfAlert(pfCount(plan.added.length,'Buchung','Buchungen')+' importiert. '+plan.errors.length+' Fehler. '+plan.dupes+' mögliche Dubletten.');
  } catch (error) {pfAlert('Import fehlgeschlagen: '+error.message)}
  finally {
   importBusy=false;

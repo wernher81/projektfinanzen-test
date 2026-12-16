@@ -46,6 +46,7 @@ assert(ordered.every((value,i)=>value === targetMajor+'.'+targetMinor+'.'+(targe
 const releaseNotes = {
  '0.8.12':'Einheitliche Schaltflächen, aktualisiertes Homescreen-Icon und neue Sicherungsprüfung vor der Installation.',
  '0.8.16':'In der Belegliste ist der Öffnen-Knopf auch bei langen Dateinamen vollständig sichtbar.',
+ '0.8.44':'Kleine Korrekturen: Einzahl/Mehrzahl bei Zahlen, Kennzahl-Knöpfe in einer Reihe.',
  '0.8.43':'Interne Bereinigung: Teilen und Speichern von Dateien über einen gemeinsamen Baustein.',
  '0.8.42':'Kleine Korrekturen: Knopfbreite im Dialog Backup erkannt, Text Speichern statt Download.',
  '0.8.41':'Datensicherung als Ablauf: Sichern, Prüfen, Wiederherstellen.',

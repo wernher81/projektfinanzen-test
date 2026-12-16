@@ -128,7 +128,7 @@ async function openReceiptShrink() {
     const go = el('button', 'Ausgewählte verkleinern'); go.type = 'button'; go.className = 'receipt-shrink-go'; go.disabled = !sel.length;
     go.onclick = async () => {
       const covered = await backupCurrent();
-      if (!await pfConfirm(`${sel.length} Belege verkleinern?${covered ? '' : ' Es gibt keine aktuelle externe Sicherung; die interne Sicherung mit den Originalen wird trotzdem angelegt.'}`)) return;
+      if (!await pfConfirm(`${pfCount(sel.length,'Beleg','Belege')} verkleinern?${covered ? '' : ' Es gibt keine aktuelle externe Sicherung; die interne Sicherung mit den Originalen wird trotzdem angelegt.'}`)) return;
       go.disabled = true;
       try {
         if (JSON.stringify(s) !== stamp) throw Error('Daten inzwischen geändert. Bitte erneut starten.');
@@ -136,7 +136,7 @@ async function openReceiptShrink() {
         backupValidate(next);
         await replaceState(next, old, 'beforeReceiptShrink');
         d.close(); await refreshInternalBackups(); render?.('all');
-        pfAlert(`${sel.length} Belege verkleinert. Die Originale liegen in der geschützten Sicherung „Vor Beleg-Verkleinerung“.`);
+        pfAlert(`${pfCount(sel.length,'Beleg','Belege')} verkleinert. Die Originale liegen in der geschützten Sicherung „Vor Beleg-Verkleinerung“.`);
       } catch (e) { go.disabled = false; pfAlert('Verkleinern fehlgeschlagen. Bestand unverändert. ' + e.message); }
     };
     d.append(go); dialogCloseX(d);

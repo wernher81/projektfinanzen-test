@@ -205,7 +205,7 @@ async function refreshInternalBackups() {
     automatic?date(Date.parse(automatic.createdAt)+(config.interval==='weekly'?7:1)*86400000):'bei der nächsten Nutzung mit Daten';
   $('internalBackupStatus').textContent =
     'Letzte automatische Sicherung: '+(automatic?date(automatic.createdAt):'keine')+
-    '\nNächste automatische Sicherung: '+due+'\n'+rows.length+' Sicherungen · '+size(rows.reduce((n,row)=>n+row.bytes,0));
+    '\nNächste automatische Sicherung: '+due+'\n'+pfCount(rows.length,'Sicherung','Sicherungen')+' · '+size(rows.reduce((n,row)=>n+row.bytes,0));
   $('backupHistory').hidden=rows.length<=3;
   $('backupHistory').textContent=showBackupHistory?'Weniger anzeigen':'Alle anzeigen';
   $('backupHistory').setAttribute('aria-expanded',String(showBackupHistory));
