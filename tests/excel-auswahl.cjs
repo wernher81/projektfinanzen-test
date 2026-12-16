@@ -23,7 +23,7 @@ const expected=PF_VERSION;
    {...base,id:'c',desc:'Außerhalb der Auswahl',cents:2222}]},s);
  });
  const unpack=async(id,name)=>{
-  const event=page.waitForEvent('download');await loc(id).click();const file=await event;
+  const event=page.waitForEvent('download');await loc(id).click();await page.locator('#ex-exFormat-xlsx').check();await loc('exportGo').click();const file=await event;
   assert.equal(file.suggestedFilename(),name);
   const path=await file.path(),bytes=(await fs.readFile(path)).toString('base64');
   const parts=await page.evaluate(async encoded=>Object.fromEntries(await unzipXlsx(Uint8Array.from(atob(encoded),x=>x.charCodeAt(0)).buffer)),bytes);
@@ -32,10 +32,10 @@ const expected=PF_VERSION;
  };
  const clickTab=id=>page.locator('nav [data-page='+id+']').click();
  await clickTab('bookings');await loc('multiToggle').click();
- assert.equal(await loc('multiExcel').isDisabled(),true);
+ assert.equal(await loc('multiExport').isDisabled(),true);
  await loc('search').fill('Montage');await loc('multiAll').click();
- assert.equal(await loc('multiExcel').isDisabled(),false);
- const selected=await unpack('multiExcel','Buchungsauswahl.xlsx');
+ assert.equal(await loc('multiExport').isDisabled(),false);
+ const selected=await unpack('multiExport','Buchungsauswahl.xlsx');
  const sheet=selected['xl/worksheets/sheet1.xml'],totals=selected['xl/worksheets/sheet2.xml'];
  assert.match(sheet,/Montage A/);assert.match(sheet,/Montage B/);assert.doesNotMatch(sheet,/Außerhalb der Auswahl/);
  assert.match(sheet,/90071992547409\.91/);assert.match(sheet,/<v>12\.5<\/v>/);
@@ -47,20 +47,20 @@ const expected=PF_VERSION;
  if(await loc('unreadNotice').isVisible())await loc('unreadLater').click();
  await page.evaluate(()=>document.querySelectorAll('#moreMenu .moreGroup').forEach(group=>group.open=true));
  await page.locator('#moreMenu .moreGroup').getByRole('button',{name:'Excel / CSV',exact:true}).click();
- const general=await unpack('excelExport','Buchungen.xlsx');
+ const general=await unpack('exportOpen','Buchungen.xlsx');
  for(const key of ['xl/media/logo.png','xl/styles.xml','xl/drawings/drawing1.xml','xl/workbook.xml']){
   assert(selected[key]);assert.equal(selected[key],general[key]);
  }
  assert.match(general['xl/worksheets/sheet1.xml'],/Außerhalb der Auswahl/);
  console.log('PASS Logo, Farb- und Zellformate, Druck- und Arbeitsmappenstruktur entsprechen dem regulären XLSX-Export.');
  await clickTab('bookings');
- assert.equal(await loc('multiExcel').isDisabled(),false);
+ assert.equal(await loc('multiExport').isDisabled(),false);
  await context.setOffline(true);
- const offline=await unpack('multiExcel','Buchungsauswahl.xlsx');
+ const offline=await unpack('multiExport','Buchungsauswahl.xlsx');
  assert.equal(offline['xl/styles.xml'],selected['xl/styles.xml']);
  assert.doesNotMatch(offline['xl/worksheets/sheet1.xml'],/Außerhalb der Auswahl/);
  await context.setOffline(false);
- await loc('multiNone').click();assert.equal(await loc('multiExcel').isDisabled(),true);
+ await loc('multiNone').click();assert.equal(await loc('multiExport').isDisabled(),true);
  console.log('PASS Export arbeitet offline und ist ohne Auswahl gesperrt.');
  }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exit(1)});

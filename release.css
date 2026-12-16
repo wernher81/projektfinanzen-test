@@ -1443,3 +1443,10 @@ body > #demoBanner:not([hidden]) { margin-block-start: 12px; }
 .pf-suggest-chips{display:flex;flex-wrap:wrap;gap:6px}
 .pf-suggest-chips .pf-chip{margin:0!important;min-height:36px;padding:4px 12px;border-radius:999px;font-size:calc(14px * var(--font-scale,1));width:auto;max-width:100%;overflow-wrap:anywhere}
 .pf-suggest-chips .pf-chip[aria-pressed=true]{background:var(--active);border-color:var(--accent,currentColor)}
+
+/* 0.8.35 Export-Dialog */
+#exportDialog fieldset{border:0;padding:0;margin:0 0 6px;min-width:0}
+#exportDialog legend{font-weight:700;padding:0;margin-bottom:2px}
+#exportDialog .pf-radio-row{display:flex!important;flex-direction:row;align-items:center;gap:10px;margin:0!important;min-height:40px;padding:0}
+#exportDialog .pf-radio-row input{width:22px;height:22px;flex:none;margin:0!important}
+#exportDialog fieldset[hidden],#exportDialog .pf-radio-row[hidden]{display:none!important}

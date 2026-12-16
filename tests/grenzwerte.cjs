@@ -80,7 +80,7 @@ async function main(){
   const budget=id(p,'reportBudgets').locator('.report-budget').filter({hasText:'Grenzbudget'}).first();
   await checkText(budget,cases.annual.local);
   await checkText(budget,cases.root_net.local);
-  const download=p.waitForEvent('download');await id(p,'reportExport').click();
+  const download=p.waitForEvent('download');await id(p,'reportExport').click();await id(p,'exportGo').click();
   const csv=await fs.readFile(await (await download).path(),'utf8');
   assert.match(csv,/90071992547409,91/);
   assert(csv.includes('-'+cases.net.decimal.replace('.',',')));
@@ -96,7 +96,7 @@ async function main(){
   assert(result.summary.some(r=>r[0]==='Ausgaben'&&r[1]===cases.expenses.decimal));
   assert(result.summary.some(r=>r[0]==='Netto'&&r[1]==='-'+cases.net.decimal));
   await settings(p,'Excel / CSV');
-  const download=p.waitForEvent('download');await id(p,'excelExport').click();
+  const download=p.waitForEvent('download');await id(p,'exportOpen').click();await id(p,'exportGo').click();
   const xlsx=await fs.readFile(await (await download).path());
   await file(p,'importcsv','Grenzwerte.xlsx',xlsx,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   await id(p,'importPreview').getByText(/0 importierbar · 6 mögliche Dubletten · 0 Fehler/).waitFor();

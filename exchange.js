@@ -58,10 +58,10 @@ function pfExcelBuild(entries,meta){
  const styles='<styleSheet xmlns="'+ns+'"><fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FF26243B"/><sz val="11"/><name val="Calibri"/></font><font><color rgb="FFC00000"/><sz val="11"/><name val="Calibri"/></font><font><color rgb="FF008000"/><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FF000000"/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDEDEE1"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF1F5F3"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="medium"><color rgb="FF92F51A"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" applyBorder="1" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="4" fontId="2" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="4" fontId="3" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="3" borderId="0" xfId="0" applyFill="1"/><xf numFmtId="4" fontId="4" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
  return pfExcelZip({'[Content_Types].xml':'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/><Override PartName="/xl/drawings/drawing2.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+[1,2].map(n=>'<Override PartName="/xl/worksheets/sheet'+n+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>','_rels/.rels':'<Relationships xmlns="'+pkg+'"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="xl/workbook.xml"/></Relationships>','xl/workbook.xml':'<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><sheets><sheet name="Buchungen" sheetId="1" r:id="rId1"/><sheet name="Zusammenfassung" sheetId="2" r:id="rId2"/></sheets><definedNames><definedName name="_xlnm.Print_Titles" localSheetId="0">Buchungen!$1:$4</definedName><definedName name="_xlnm.Print_Titles" localSheetId="1">Zusammenfassung!$1:$4</definedName></definedNames></workbook>','xl/_rels/workbook.xml.rels':'<Relationships xmlns="'+pkg+'"><Relationship Id="rId1" Type="'+rel+'/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="'+rel+'/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="'+rel+'/styles" Target="styles.xml"/></Relationships>','xl/styles.xml':styles,'xl/media/logo.png':logo,...Object.fromEntries([1,2].flatMap(n=>[['xl/drawings/drawing'+n+'.xml',drawing],['xl/drawings/_rels/drawing'+n+'.xml.rels','<Relationships xmlns="'+pkg+'"><Relationship Id="rId1" Type="'+rel+'/image" Target="../media/logo.png"/></Relationships>'],['xl/worksheets/_rels/sheet'+n+'.xml.rels','<Relationships xmlns="'+pkg+'"><Relationship Id="rId1" Type="'+rel+'/drawing" Target="../drawings/drawing'+n+'.xml"/></Relationships>']])),'xl/worksheets/sheet1.xml':sheet(rows,true),'xl/worksheets/sheet2.xml':sheet(summary,false)});
 }
-async function exportBookingsExcel(rows,filename){
+async function exportBookingsExcel(rows,filename,withMeta=false){
  try{
   if(!rows)throw Error('Ungültige Filter');
-  const blob=pfExcelBuild(rows,$('excelMeta').checked);
+  const blob=pfExcelBuild(rows,withMeta);
   const name=demoExportName(filename);
   const file=new File([blob],name,{type:blob.type});
   if(navigator.canShare?.({files:[file]})){
@@ -81,11 +81,69 @@ async function exportBookingsExcel(rows,filename){
   setTimeout(()=>URL.revokeObjectURL(url),60000);
  }catch(error){pfAlert('Excel-Export fehlgeschlagen: '+error.message)}
 }
-$('excelExport').onclick=()=>{
- if(s)exportBookingsExcel($('excelFiltered').checked?exRefresh():s.entries,'Buchungen.xlsx');
-};
-$('multiExcel').onclick=()=>{
- if(!s||!multiMode)return;
- const entries=selectedBookings();
- if(entries.length)exportBookingsExcel(entries,'Buchungsauswahl.xlsx');
-};
+/* 0.8.35 Gemeinsamer Export-Dialog */
+const reportCsvRun=$('reportExport').onclick;
+function openExportDialog(pre={}){
+ if(!s)return;
+ const picked=typeof multiMode!=='undefined'&&multiMode?selectedBookings():[];
+ const dialog=el('dialog');dialog.className='pf-form-dialog';dialog.id='exportDialog';
+ const form=el('form');
+ const group=(title,name,items)=>{
+  const set=el('fieldset');set.append(el('legend',title));
+  for(const [value,label] of items){
+   const row=el('label',undefined,'pf-radio-row');
+   const input=el('input');input.type='radio';input.name=name;input.value=value;input.id='ex-'+name+'-'+value;
+   row.append(input,document.createTextNode(' '+label));set.append(row);
+  }
+  return set;
+ };
+ const what=group('Was','exWhat',[['buchungen','Buchungen'],['auswertung','Auswertung (aktuell angezeigte Zahlen)']]);
+ const format=group('Format','exFormat',[['xlsx','Excel (.xlsx)'],['csv','CSV (.csv)'],['austausch','Austauschdatei (.json)']]);
+ const scope=group('Welche Buchungen','exScope',[['alle','Alle Buchungen'],['filter','Mit den Filtern aus „Datenaustausch“'],['auswahl','Nur die Auswahl ('+picked.length+')']]);
+ const metaLabel=el('label',undefined,'pf-radio-row');
+ const meta=el('input');meta.type='checkbox';meta.id='excelMeta';
+ metaLabel.append(meta,document.createTextNode(' Erstellungsdetails exportieren'));
+ const hint=el('p',undefined,'pf-suggest-note');hint.id='exportHint';hint.setAttribute('role','status');
+ const cancel=el('button','Abbrechen');cancel.type='button';cancel.onclick=()=>dialog.close();
+ const go=el('button','Exportieren','pf-primary');go.type='submit';go.id='exportGo';
+ const actions=el('div',undefined,'pf-dialog-actions');actions.append(cancel,go);
+ form.append(el('h2','Exportieren'),what,format,scope,metaLabel,hint,actions);
+ dialog.append(form);document.body.append(dialog);
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ const radio=(n,v)=>form.querySelector('#ex-'+n+'-'+v);
+ const val=n=>form.querySelector('input[name='+n+']:checked')?.value;
+ radio('exScope','auswahl').disabled=!picked.length;
+ radio('exWhat',pre.what||'buchungen').checked=true;
+ radio('exFormat',pre.format||'xlsx').checked=true;
+ radio('exScope',pre.scope&&(pre.scope!=='auswahl'||picked.length)?pre.scope:(picked.length&&pre.scope==='auswahl'?'auswahl':'alle')).checked=true;
+ const refresh=()=>{
+  const rep=val('exWhat')==='auswertung',ex=!rep&&val('exFormat')==='austausch';
+  for(const r of form.querySelectorAll('input[name=exFormat]'))r.disabled=rep&&r.value!=='csv';
+  if(rep)radio('exFormat','csv').checked=true;
+  radio('exScope','alle').disabled=ex;
+  radio('exScope','auswahl').disabled=ex||!picked.length;
+  if(ex)radio('exScope','filter').checked=true;
+  scope.hidden=rep;meta.disabled=rep||val('exFormat')!=='xlsx';metaLabel.hidden=rep||val('exFormat')!=='xlsx';
+  hint.textContent=rep?(reportSelectionIds?'Exportiert die Buchungen der Auswahl aus der Auswertung als CSV.':'Exportiert die aktuell angezeigte Auswertung als CSV.')
+   :ex?'Die Austauschdatei verwendet die Filter und Belegoptionen im Bereich Datenaustausch.'
+   :val('exScope')==='filter'?'Es gelten die Filter im Bereich Datenaustausch.':picked.length?'':'Für „Nur die Auswahl“ zuerst unter Buchungen „Auswählen“ benutzen.';
+ };
+ form.addEventListener('change',refresh);refresh();
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  const w=val('exWhat'),f=val('exFormat'),sc=val('exScope'),withMeta=meta.checked&&!meta.disabled;
+  dialog.close();
+  if(w==='auswertung')return reportCsvRun();
+  if(f==='austausch')return $('exchangeExport').click();
+  const rows=sc==='filter'?exRefresh():sc==='auswahl'?selectedBookings():s.entries;
+  const name=sc==='auswahl'?'Buchungsauswahl':'Buchungen';
+  if(!rows)return pfAlert('Ungültige Filter');
+  if(!rows.length)return pfAlert('Keine Buchungen zum Exportieren.');
+  if(f==='xlsx')return exportBookingsExcel(rows,name+'.xlsx',withMeta);
+  return exportBookingsCsv(rows,name+'.csv');
+ };
+ dialog.showModal();
+}
+$('exportOpen').onclick=()=>openExportDialog();
+$('multiExport').onclick=()=>openExportDialog({scope:'auswahl'});
+$('reportExport').onclick=()=>openExportDialog({what:'auswertung'});

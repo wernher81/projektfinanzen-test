@@ -3,6 +3,14 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.8.35",
+      "version": "0.8.35",
+      "date": "2026-12-16",
+      "type": "Update",
+      "title": "Version 0.8.35 – Ein Export-Dialog",
+      "text": "Alle Exporte laufen jetzt über einen Dialog „Exportieren“: Buchungen oder Auswertung, als Excel, CSV oder Austauschdatei, für alle Buchungen, die Datenaustausch-Filter oder die Auswahl. Die einzelnen Excel- und CSV-Knöpfe entfallen. Die Datensicherung bleibt unverändert."
+    },
+    {
       "id": "test-0.8.34",
       "version": "0.8.34",
       "date": "2026-12-16",

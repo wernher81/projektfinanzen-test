@@ -224,7 +224,6 @@ $('newproject').onsubmit=async ev=>{
 };
 function download(name,content,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=demoExportName(name);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function exportBookingsCsv(entries,name){let q=x=>'"'+String(x).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"';download(name,exportCsv('Datum;Projekt;Kategorie;Bezeichnung;Art;Betrag;Geschäft / Firma\n'+entries.map(x=>[x.date,path(x.project),x.cat,x.desc,x.kind,decimalMoney(x.cents).replace('.',','),x.company||''].map(q).join(';')).join('\n')),'text/csv')}
-$('csv').onclick=()=>exportBookingsCsv(s.entries,'Buchungen.csv');
 
 function receiptsOf(x){return Array.isArray(x.receipts)?x.receipts:x.receipt?[x.receipt]:[]}
 function bookingReceipts(x){return [...receiptsOf(x),...(s.documents||[]).filter(d=>d.bookingId===x.id).flatMap(d=>Array.isArray(d.receipts)?d.receipts:[])]}
@@ -654,9 +653,8 @@ function updateMulti(){
  $('multiCount').textContent=entries.length
   ?entries.length+' ausgewählt · Ausgaben '+money(out)+' · Erträge '+money(income)+' · Netto '+netMoney(income-out)
   :'Keine Buchungen ausgewählt';
- for(const id of ['multiMove','multiReport','multiExcel','multiExport'])$(id).disabled=!entries.length;
+ for(const id of ['multiMove','multiReport','multiExport'])$(id).disabled=!entries.length;
 }
-$('multiExport').onclick=()=>{const entries=selectedBookings();if(entries.length)exportBookingsCsv(entries,'Buchungsauswahl.csv')};
 $('multiReport').onclick=()=>{
  const entries=selectedBookings();
  if(!entries.length)return;
