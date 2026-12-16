@@ -3,6 +3,14 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.8.37",
+      "version": "0.8.37",
+      "date": "2026-12-16",
+      "type": "Update",
+      "title": "Version 0.8.37 – Filter im Datenaustausch und Export",
+      "text": "Der Datenaustausch übernimmt Projekt, Kategorie und Zeitraum aus den gemeinsamen Filtern und zeigt das oben an. Änderungen dort wirken nicht zurück. Ein Firmenfilter wird ausdrücklich als nicht anwendbar genannt. Im Export-Dialog heißt der Umfang für Excel und CSV „Mit den aktuellen Filtern“."
+    },
+    {
       "id": "test-0.8.36",
       "version": "0.8.36",
       "date": "2026-12-16",

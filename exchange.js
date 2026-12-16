@@ -99,7 +99,7 @@ function openExportDialog(pre={}){
  };
  const what=group('Was','exWhat',[['buchungen','Buchungen'],['auswertung','Auswertung (aktuell angezeigte Zahlen)']]);
  const format=group('Format','exFormat',[['xlsx','Excel (.xlsx)'],['csv','CSV (.csv)'],['austausch','Austauschdatei (.json)']]);
- const scope=group('Welche Buchungen','exScope',[['alle','Alle Buchungen'],['filter','Mit den Filtern aus „Datenaustausch“'],['auswahl','Nur die Auswahl ('+picked.length+')']]);
+ const scope=group('Welche Buchungen','exScope',[['alle','Alle Buchungen'],['filter','Mit den aktuellen Filtern'],['auswahl','Nur die Auswahl ('+picked.length+')']]);
  const metaLabel=el('label',undefined,'pf-radio-row');
  const meta=el('input');meta.type='checkbox';meta.id='excelMeta';
  metaLabel.append(meta,document.createTextNode(' Erstellungsdetails exportieren'));
@@ -123,10 +123,11 @@ function openExportDialog(pre={}){
   radio('exScope','alle').disabled=ex;
   radio('exScope','auswahl').disabled=ex||!picked.length;
   if(ex)radio('exScope','filter').checked=true;
+  radio('exScope','filter').parentNode.lastChild.textContent=' '+(ex?'Mit den Filtern aus „Datenaustausch“':'Mit den aktuellen Filtern');
   scope.hidden=rep;meta.disabled=rep||val('exFormat')!=='xlsx';metaLabel.hidden=rep||val('exFormat')!=='xlsx';
   hint.textContent=rep?(reportSelectionIds?'Exportiert die Buchungen der Auswahl aus der Auswertung als CSV.':'Exportiert die aktuell angezeigte Auswertung als CSV.')
    :ex?'Die Austauschdatei verwendet die Filter und Belegoptionen im Bereich Datenaustausch.'
-   :val('exScope')==='filter'?'Es gelten die Filter im Bereich Datenaustausch.':picked.length?'':'Für „Nur die Auswahl“ zuerst unter Buchungen „Auswählen“ benutzen.';
+   :val('exScope')==='filter'?(()=>{const n=window.pfCurrentFilter?.parts()||[];return (n.length?'Es gelten: '+n.join(' · ')+'.':'Es sind keine Filter gesetzt, es werden alle Buchungen exportiert.')+' ('+(window.pfCurrentFilter?.rows().length??0)+' Buchungen)'})():picked.length?'':'Für „Nur die Auswahl“ zuerst unter Buchungen „Auswählen“ benutzen.';
  };
  form.addEventListener('change',refresh);refresh();
  form.onsubmit=async event=>{
@@ -135,7 +136,7 @@ function openExportDialog(pre={}){
   dialog.close();
   if(w==='auswertung')return reportCsvRun();
   if(f==='austausch')return $('exchangeExport').click();
-  const rows=sc==='filter'?exRefresh():sc==='auswahl'?selectedBookings():s.entries;
+  const rows=sc==='filter'?window.pfCurrentFilter.rows():sc==='auswahl'?selectedBookings():s.entries;
   const name=sc==='auswahl'?'Buchungsauswahl':'Buchungen';
   if(!rows)return pfAlert('Ungültige Filter');
   if(!rows.length)return pfAlert('Keine Buchungen zum Exportieren.');

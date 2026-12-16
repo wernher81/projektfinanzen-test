@@ -97,5 +97,51 @@
   viewDirty.add('reports');note();
  });
  window.pfShareSync=id=>{syncSelect(id)};
+
+ /* 0.8.37 Aktuelle Filter für Export und Datenaustausch (Quelle: Filter der Buchungsseite, die bei Gleichhalten allen Seiten entsprechen) */
+ const current=()=>({project:$('bookingProject').value,cat:$('bookingCategory').value,company:$('bookingCompany').value,from:$('bookingFrom').value,to:$('bookingTo').value});
+ const currentParts=()=>{
+  const c=current(),parts=[];
+  if(c.project)parts.push('Projekt '+($('bookingProject').selectedOptions[0]?.textContent||''));
+  if(c.cat)parts.push('Kategorie '+c.cat);
+  if(c.company)parts.push('Firma '+c.company);
+  if(c.from||c.to)parts.push('Zeitraum '+(c.from||'…')+' bis '+(c.to||'…'));
+  return parts;
+ };
+ const currentRows=()=>{
+  const c=current();
+  const ids=c.project?new Set(s.projects.filter(p=>within(p.id,c.project)).map(p=>p.id)):null;
+  return s.entries.filter(x=>(!c.from||x.date>=c.from)&&(!c.to||x.date<=c.to)&&(!c.cat||x.cat===c.cat)
+   &&(!c.company||catKey(x.company||'')===catKey(c.company))
+   &&(!c.project||(c.project===UNASSIGNED?!x.project:x.project===c.project||ids.has(x.project))));
+ };
+ window.pfCurrentFilter={parts:currentParts,rows:currentRows};
+ let exSig=null;
+ const exNote=(()=>{
+  const anchor=$('exchangePreview');if(!anchor)return null;
+  const wrap=document.createElement('div');wrap.id='exchangeSharedBox';wrap.hidden=true;
+  const p=document.createElement('p');p.id='exchangeSharedNote';p.className='pf-shared-note';p.setAttribute('role','status');
+  const b=document.createElement('button');b.type='button';b.id='exchangeSharedReset';b.className='compact';b.textContent='Übernommene Filter entfernen';
+  wrap.append(p,b);anchor.before(wrap);
+  b.onclick=()=>{$('exchangeReset').click();wrap.hidden=true};
+  return {wrap,p};
+ })();
+ function applyToExchange(){
+  if(!exNote||!on||typeof s==='undefined'||!s||!$('exchangeOpen').open)return;
+  const c=current(),sig=JSON.stringify(c);
+  if(sig===exSig)return;
+  exSig=sig;
+  const parts=[];
+  const tick=(id,value)=>{for(const i of $(id).querySelectorAll('input'))i.checked=i.value===value};
+  if(c.project){tick('exchangeProjects',c.project===UNASSIGNED?'':c.project);parts.push('Projekt '+($('bookingProject').selectedOptions[0]?.textContent||''))}
+  if(c.cat){tick('exchangeCats',c.cat);parts.push('Kategorie '+c.cat)}
+  if(c.from||c.to){$('exchangeFrom').value=c.from;$('exchangeTo').value=c.to;parts.push('Zeitraum '+(c.from||'…')+' bis '+(c.to||'…'))}
+  exNote.wrap.hidden=!parts.length&&!c.company;
+  exNote.p.textContent=parts.length||c.company?'Aus den gemeinsamen Filtern übernommen: '+parts.join(' · ')+(parts.length?'. ':'')+(c.company?'Der Filter Firma ('+c.company+') kann hier nicht angewendet werden. ':'')+'Die Vorschau unten zeigt, was gesendet wird.':'';
+  exRefresh();
+ }
+ $('exchangeOpen')?.addEventListener('toggle',applyToExchange);
+ const baseShow=typeof showPage==='function'?showPage:null;
+ if(baseShow)showPage=function(){const r=baseShow.apply(this,arguments);try{applyToExchange()}catch{}return r};
  note();
 })();

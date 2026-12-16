@@ -26,10 +26,12 @@ const url=process.env.TEST_URL||'http://127.0.0.1:3870/index.html?demo=1';
   assert.equal(r.name,'DEMO-Buchungen.csv');assert.match(r.data.toString(),/Datum;Projekt/);
   console.log('PASS PFEXP-01c: CSV-Format');
   // d: Filter-Scope wirkt (Datenaustausch-Filter: Rückgabe von exRefresh)
-  const filt=await p.evaluate(()=>{const r=exRefresh();return r?r.length:-1});
-  r=await run(()=>L('exportOpen').click(),async()=>{await p.locator('#ex-exFormat-csv').check();await p.locator('#ex-exScope-filter').check();assert.match(await L('exportHint').innerText(),/Filter/)});
+  await p.evaluate(()=>{const c=[...document.querySelectorAll('#bookingCategory option')].map(o=>o.value).filter(Boolean)[0];const sel=document.getElementById('bookingCategory');sel.value=c;sel.dispatchEvent(new Event('change'))});
+  const filt=await p.evaluate(()=>pfCurrentFilter.rows().length);
+  assert(filt>0&&filt<await p.evaluate(()=>s.entries.length),'Kategorie-Filter schränkt ein');
+  r=await run(()=>L('exportOpen').click(),async()=>{await p.locator('#ex-exFormat-csv').check();await p.locator('#ex-exScope-filter').check();assert.match(await L('exportHint').innerText(),/Kategorie/)});
   const lines=r.data.toString().trim().split('\n'),head=lines.findIndex(l=>l.startsWith('Datum;'));assert(head>=0);assert.equal(lines.length-head-1,filt);
-  console.log('PASS PFEXP-01d: „Mit Filtern“ exportiert die gefilterten Buchungen');
+  console.log('PASS PFEXP-01d: „Mit den aktuellen Filtern“ exportiert die gefilterten Buchungen');
   // e: Auswahl nur mit Mehrfachauswahl
   await p.evaluate(()=>showPage('bookings'));
   await L('multiToggle').click();
