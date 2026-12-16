@@ -3,12 +3,39 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "live-0.8.50",
+      "version": "0.8.50",
+      "date": "2026-12-16",
+      "type": "Update",
+      "title": "Version 0.8.50 – Viele Verbesserungen seit 0.8.22",
+      "text": "PDF-Belege werden seitenbreit gezeigt und lassen sich zoomen. Buchungskarten sind gleichmäßiger, mehrere Buchungen lassen sich gemeinsam bearbeiten. Filter und Suche gelten auf allen Seiten gleich, auch im Datenaustausch und Export; die Suche ignoriert Leerzeichen. Backups lassen sich auch in eine leere App einspielen, „Datei einlesen“ und „Datensicherung“ führen Schritt für Schritt, und Dateien werden auf dem iPhone über das Teilen-Menü gespeichert. Netto steht groß auf der Projekte-Seite, das Mehr-Menü ist übersichtlicher, und Budgets zeigen „verbraucht von gesamt“. Alle Auf- und Zuklapp-Pfeile stehen rechts; in den Auswertungen öffnen sich Buchungen direkt unter der Zeile, und Doppelpfeile klappen alles gemeinsam auf oder zu.",
+      "sourceCommit": "05c080a8c5d438ebdded53383b0e8c08ce8af71b"
+    },
+    {
+      "id": "live-0.8.22",
+      "version": "0.8.22",
+      "date": "2026-12-15",
+      "type": "Update",
+      "title": "Version 0.8.22 – Belege, Netto und Feinschliff",
+      "text": "Belege an Buchungen zeigen eine Büroklammer in der Buchungsliste, und exakt gleiche Belege werden erkannt und nicht doppelt gespeichert. Aus „Nettokosten“ wird „Netto“ (Erträge minus Ausgaben, grün bei Überschuss, rot bei Mehrausgaben), auch im Export. Bei einem aktiven Filter werden Projekte ohne Treffer ausgeblendet (abschaltbar). Der Demomodus hat einen neuen, realistischen Beispieldatenbestand mit Hinweis bei Buchungen. Der Dialog „Beleg bearbeiten“ und die Zurück-Knöpfe sind übersichtlicher."
+    },
+    {
+      "id": "live-0.8.16",
+      "version": "0.8.16",
+      "date": "2026-12-14",
+      "type": "Update",
+      "title": "Version 0.8.16 – Updates mit Sicherung, Excel-Import und Belege verkleinern",
+      "text": "Neue App-Versionen werden nur nach deiner Zustimmung installiert; davor wird eine vollständige interne Sicherung angelegt und geprüft („Nach Updates suchen“ unter Mehr → App-Aktualisierung). Der Excel-Import funktioniert auch bei großem Bestand, ohne eine zweite Sicherheitskopie, wenn eine bestätigte externe Sicherung vorliegt. Neue Foto-Belege werden verkleinert; vorhandene Belege lassen sich unter Mehr → Belegverwaltung → Belegspeicher nach Vorschau verkleinern. Davor legt die App eine geschützte Sicherung mit allen Originalen an, die nie automatisch gelöscht wird. Überzählige alte interne Sicherungen werden nach einem Update entfernt.",
+      "sourceCommit": "dd8bdb90544c17ed970616032bfd2a82e00a8e1f"
+    },
+    {
       "id": "live-0.8.5",
       "version": "0.8.5",
       "date": "2026-12-11",
       "type": "Update",
       "title": "Version 0.8.5 – Verlässliche Versionsanzeige und klarer Kopfbereich",
-      "text": "Die installierte Version wird aus der laufenden App gelesen. Das Logo und der obere Sicherheitsabstand wurden vereinheitlicht. Ein automatischer Vergleich prüft künftig beide App-Varianten vor der Veröffentlichung."
+      "text": "Die installierte Version wird aus der laufenden App gelesen. Das Logo und der obere Sicherheitsabstand wurden vereinheitlicht. Ein automatischer Vergleich prüft künftig beide App-Varianten vor der Veröffentlichung.",
+      "sourceCommit": "24b5245ed346e739aa43d7f405ef98189ecab067"
     },
     {
       "id": "live-0.8.0",
