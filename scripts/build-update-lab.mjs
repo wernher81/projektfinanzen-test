@@ -46,6 +46,7 @@ assert(ordered.every((value,i)=>value === targetMajor+'.'+targetMinor+'.'+(targe
 const releaseNotes = {
  '0.8.12':'Einheitliche Schaltflächen, aktualisiertes Homescreen-Icon und neue Sicherungsprüfung vor der Installation.',
  '0.8.16':'In der Belegliste ist der Öffnen-Knopf auch bei langen Dateinamen vollständig sichtbar.',
+ '0.8.34':'Auswahl bearbeiten zeigt vorhandene Kategorien und Firmen als antippbare Vorschläge.',
  '0.8.33':'Das Mehr-Menü zeigt Schnellzugriff-Einträge nur einmal, Installation und Hilfe sind eine Seite Hilfe und Start, Netto etwas kleiner.',
  '0.8.32':'Auf der Projekte-Seite steht Netto zuerst und groß, Ausgaben und Erträge darunter.',
  '0.8.31':'Beträge werden im Formular wie beim Import gelesen, Austauschdatei lässt sich in eine leere App mit einer Bestätigung einlesen, der doppelte Versionsnachrichten-Knopf entfällt.',

@@ -1435,3 +1435,11 @@ body > #demoBanner:not([hidden]) { margin-block-start: 12px; }
 #overview .stats.pf-project-totals:not(#summaryTop)>div:last-child{grid-column:auto;display:block;background:linear-gradient(145deg,var(--card-top),var(--surface))}
 #overview .stats.pf-project-totals:not(#summaryTop)>div:first-child strong{display:block;font-size:calc(clamp(26px,7.4vw,32px) * var(--font-scale,1));line-height:1.15;letter-spacing:-.5px}
 #overview .stats.pf-project-totals:not(#summaryTop)>div:not(:first-child) strong{display:block;font-size:calc(clamp(16px,4.6vw,21px) * var(--font-scale,1))}
+
+/* 0.8.34 Vorschlagsliste im Dialog Auswahl bearbeiten */
+.pf-suggest[hidden]{display:none}
+:root[data-palette] dialog.pf-form-dialog form > .pf-dialog-actions{background:var(--surface)}
+.pf-suggest-note{display:block;font-size:calc(13px * var(--font-scale,1));color:var(--pf-ink-muted,var(--muted));margin:0 0 6px}
+.pf-suggest-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pf-suggest-chips .pf-chip{margin:0!important;min-height:36px;padding:4px 12px;border-radius:999px;font-size:calc(14px * var(--font-scale,1));width:auto;max-width:100%;overflow-wrap:anywhere}
+.pf-suggest-chips .pf-chip[aria-pressed=true]{background:var(--active);border-color:var(--accent,currentColor)}

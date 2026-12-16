@@ -701,12 +701,38 @@ $('multiMove').onclick=()=>{
  project.add(new Option('Nicht ändern','__keep'));
  project.add(new Option('Nicht zugeordnet',''));
  for(const {p} of projectTree())if(!p.archived)project.add(new Option(path(p.id),p.id));
- const cat=el('input');cat.id='bulkCat';cat.setAttribute('list','bulkCatList');cat.placeholder='Nicht ändern';cat.autocomplete='off';
- const catList=el('datalist');catList.id='bulkCatList';
- for(const c of categoryList())if(!c.archived)catList.append(new Option(c.name,c.name));
- const company=el('input');company.id='bulkCompany';company.setAttribute('list','bulkCompanyList');company.placeholder='Nicht ändern';company.maxLength=160;company.autocomplete='off';
- const companyList=el('datalist');companyList.id='bulkCompanyList';
- for(const name of companyOptions())companyList.append(new Option(name,name));
+ const cat=el('input');cat.id='bulkCat';cat.placeholder='Nicht ändern';cat.autocomplete='off';
+ const company=el('input');company.id='bulkCompany';company.placeholder='Nicht ändern';company.maxLength=160;company.autocomplete='off';
+ const suggest=(input,names,key,id,plural,single)=>{
+  // Sichtbare Vorschlagsliste unter dem Feld: vorhandene Werte nach Häufigkeit, gefiltert nach Eingabe, antippen übernimmt.
+  const used=new Map();for(const x of s.entries)if(x[key]){const k=catKey(x[key]);used.set(k,(used.get(k)||0)+1)}
+  const box=el('div',undefined,'pf-suggest');box.id=id;
+  const note=el('small',undefined,'pf-suggest-note');note.setAttribute('role','status');
+  const chips=el('div',undefined,'pf-suggest-chips');chips.setAttribute('role','group');chips.setAttribute('aria-label','Vorhandene '+plural);
+  box.append(note,chips);
+  const ranked=[...new Map(names.map(n=>[catKey(n),n])).values()].sort((a,b)=>(used.get(catKey(b))||0)-(used.get(catKey(a))||0)||a.localeCompare(b,'de'));
+  const draw=()=>{
+   const typed=input.value.trim(),k=catKey(typed);
+   const list=ranked.filter(n=>!k||catKey(n).includes(k));
+   const exact=k&&ranked.some(n=>catKey(n)===k);
+   chips.replaceChildren();box.hidden=!typed&&document.activeElement!==input;
+   for(const name of list.slice(0,8)){
+    const b=el('button',name);b.type='button';b.className='pf-chip';b.setAttribute('aria-pressed',String(catKey(name)===k));
+    b.onclick=()=>{input.value=name;input.dispatchEvent(new Event('input',{bubbles:true}));input.blur()};
+    chips.append(b);
+   }
+   note.textContent=!ranked.length?'Noch keine '+plural+' vorhanden.'
+    :!typed?'Vorhandene '+plural+' ('+ranked.length+'), antippen zum Übernehmen:'
+    :exact?'Vorhandene '+single+'.'
+    :list.length?list.length+' passende '+(list.length===1?single:plural)+', antippen zum Übernehmen:'
+    :'Neue '+single+' „'+typed+'“ wird beim Übernehmen angelegt.';
+   if(list.length>8&&!exact)note.textContent+=' (erste 8 von '+list.length+')';
+  };
+  input.addEventListener('input',draw);input.addEventListener('focus',draw);input.addEventListener('blur',()=>setTimeout(draw,250));draw();
+  return box;
+ };
+ const catBox=suggest(cat,categoryList().filter(c=>!c.archived).map(c=>c.name),'cat','bulkCatSuggest','Kategorien','Kategorie');
+ const companyBox=suggest(company,companyOptions(),'company','bulkCompanySuggest','Firmen','Firma');
  const only=el('input');only.type='checkbox';only.id='bulkOnlyEmpty';only.checked=true;only.style.width='auto';
  const onlyLabel=el('label');onlyLabel.className='budget-switch';onlyLabel.append(only,' Vorhandene Kategorie und Firma nicht überschreiben');
  const summary=el('p',undefined,'pf-bulk-summary');summary.setAttribute('role','status');summary.setAttribute('aria-live','polite');
@@ -728,7 +754,7 @@ $('multiMove').onclick=()=>{
  };
  for(const control of [project,cat,company,only]){control.oninput=refresh;control.onchange=refresh}
  form.append(el('h2','Auswahl bearbeiten'),el('p',source.size+' Buchungen ausgewählt. Leere Felder bleiben unverändert.'),
-  field('Projekt',project),field('Kategorie',cat),catList,field('Geschäft / Firma',company),companyList,onlyLabel,...(note?[note]:[]),summary,actions);
+  field('Projekt',project),field('Kategorie',cat),catBox,field('Geschäft / Firma',company),companyBox,onlyLabel,...(note?[note]:[]),summary,actions);
  dialog.append(form);document.body.append(dialog);
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
  form.onsubmit=async event=>{
