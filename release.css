@@ -1465,3 +1465,5 @@ body > #demoBanner:not([hidden]) { margin-block-start: 12px; }
 .pf-backup-kinds{margin-top:var(--pf-space-md,16px)}
 .pf-backup-kinds ol{margin:8px 0 0;padding-left:1.3em}
 .pf-backup-kinds li{margin:0 0 8px}
+/* 0.8.42 Dialog „Backup erkannt“: alle drei Knöpfe gleich breit */
+#readDialog form > button{width:100%;margin:0 !important;box-sizing:border-box}

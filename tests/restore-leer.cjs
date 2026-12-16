@@ -30,7 +30,7 @@ const exe=process.env.CHROMIUM_EXECUTABLE;
  // B mit Daten
  await reset(true);assert.equal(await p.evaluate(()=>backupHasData()),true);
  await load();await top().getByText(/Alle aktuellen Daten werden ersetzt/).waitFor({timeout:10000});await ok();
- await top().getByText(/Sicherheitskopie wurde zum Download angeboten/).waitFor({timeout:10000});
+ await top().getByText(/Sicherheitskopie wurde zum Speichern angeboten/).waitFor({timeout:10000});
  assert.equal(downloads.length,1);assert.match(downloads[0],/Vor-Wiederherstellung/);assert.deepEqual(await names(),['Vorhanden']);
  await top().getByRole('button',{name:'Abbrechen'}).click();assert.deepEqual(await names(),['Vorhanden']);
  console.log('PASS PFRST-01b vorhandene Daten: Sicherheitskopie und zweite Bestätigung, Abbruch ändert nichts');

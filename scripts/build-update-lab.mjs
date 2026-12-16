@@ -46,6 +46,7 @@ assert(ordered.every((value,i)=>value === targetMajor+'.'+targetMinor+'.'+(targe
 const releaseNotes = {
  '0.8.12':'Einheitliche Schaltflächen, aktualisiertes Homescreen-Icon und neue Sicherungsprüfung vor der Installation.',
  '0.8.16':'In der Belegliste ist der Öffnen-Knopf auch bei langen Dateinamen vollständig sichtbar.',
+ '0.8.42':'Kleine Korrekturen: Knopfbreite im Dialog Backup erkannt, Text Speichern statt Download.',
  '0.8.41':'Datensicherung als Ablauf: Sichern, Prüfen, Wiederherstellen.',
  '0.8.40':'Ein Knopf Datei einlesen erkennt Backup, Austauschdatei und Excel / CSV.',
  '0.8.39':'iPhone: Sicherungen und CSV über das Teilen-Menü statt Dateivorschau.',
