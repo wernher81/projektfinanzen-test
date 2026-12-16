@@ -1,0 +1,1484 @@
+h1:has(.pf-brand-icon) { gap: 5px }
+h1 .pf-brand-icon { background: #18271b; border-radius: 7px; color: #92f51a }
+h1 .pf-brand-word {
+  background: #18271b;
+  color: #92f51a;
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+h1 .pf-brand-word strong { color: inherit }
+h1 .pf-brand-word strong { border: 0; text-decoration: none; }
+h1 .pf-test-badge {
+  font-size: .55em;
+  color: var(--ink);
+  background: var(--soft);
+  border: 1px solid var(--accent);
+  padding: 2px 5px;
+  border-radius: 6px;
+}
+#new .booking-actions { position: static }
+#booking input, #booking select { min-width: 0; max-width: 100%; box-sizing: border-box }
+#dashboard .tree-card .tree-head .tree-project span { overflow-wrap: break-word }
+#dashboard .tree-head { flex-wrap: wrap }
+#dashboard .tree-card .tree-head .tree-project { flex-basis: 130px }
+#moreHome footer {
+  border-top: 1px solid var(--line);
+  padding: 1rem .5rem;
+  text-align: center;
+  color: var(--muted);
+  line-height: 1.5;
+}
+#moreHome footer p { margin: .5em 0 }
+.install-platforms { display: flex; flex-wrap: wrap; gap: .5rem }
+.install-platforms button { flex: 1 1 auto; margin: 0 }
+.install-platforms button[aria-pressed=true] {
+  box-shadow: inset 0 0 0 2px var(--accent);
+  font-weight: 700;
+}
+#installSteps { list-style: none; padding: 0; display: grid; gap: .65rem }
+#installSteps li {
+  display: grid;
+  grid-template-columns: 2.4em minmax(0, 1fr);
+  align-items: start;
+  gap: .65em;
+  padding: .65em;
+  background: var(--soft);
+  border-radius: .7em;
+}
+#installSteps svg { width: 1.45em; height: 1.45em; margin: .1em auto; color: var(--accent) }
+#installSteps strong { display: block }
+@media (max-width: 390px) {
+  #new .booking-grid { grid-template-columns: minmax(0, 1fr) }
+  #new .booking-extras { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  #booking .split-row { grid-template-columns: minmax(0, 1fr) }
+  #dashboard .tree-line[data-depth="0"] .tree-project > span:first-child { font-size: calc(18px * var(--font-scale, 1)) }
+}
+@media (max-width: 440px) {
+  :root[data-font=xl] #new .booking-grid { grid-template-columns: minmax(0, 1fr) }
+}
+@media (max-width: 350px) {
+  h1:has(.pf-brand-icon) { flex-wrap: wrap }
+}
+
+body:has(#welcome:not([hidden])) {
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+}
+body:has(#welcome:not([hidden])) > h1 {
+  justify-content: center;
+  margin-bottom: 0;
+}
+body:has(#welcome:not([hidden])) > nav { display: none }
+#welcome.page:not([hidden]) {
+  max-width: 470px;
+  margin: clamp(14px, 4vh, 30px) auto 0;
+}
+.welcome-intro { text-align: center; margin-bottom: clamp(12px, 3vh, 22px) }
+.welcome-intro p:first-child {
+  font-size: calc(22px * var(--font-scale, 1));
+  font-weight: 700;
+  line-height: 1.24;
+  margin: 0;
+}
+.welcome-intro p:last-child {
+  color: var(--accent);
+  font-weight: 600;
+  margin: 9px 0 0;
+}
+.welcome-features {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.welcome-features li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  padding: 9px 10px;
+}
+.welcome-features li + li { border-top: 1px solid var(--line) }
+.welcome-symbol {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+.welcome-symbol svg { width: 19px; height: 19px }
+.welcome-features p {
+  color: var(--muted);
+  margin: 2px 0 0;
+  line-height: 1.32;
+  font-size: .92em;
+}
+.welcome-actions { display: grid; gap: 6px; margin-top: 12px }
+.welcome-actions button {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.welcome-actions #welcomeStart {
+  font-weight: 700;
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+}
+.welcome-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+#welcome footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: .8em;
+  margin-top: 10px;
+}
+.welcome-features strong {
+  display: block;
+  font-size: calc(16px * var(--font-scale, 1));
+  line-height: 1.25;
+}
+@media (max-height: 640px) {
+  #welcome.page:not([hidden]) { margin-top: 12px }
+  .welcome-intro { margin-bottom: 12px }
+  .welcome-intro p:first-child { font-size: calc(19px * var(--font-scale, 1)) }
+  .welcome-intro p:last-child { margin-top: 6px }
+  .welcome-features li { padding-block: 7px }
+  .welcome-features p { font-size: .82em }
+  .welcome-actions { margin-top: 8px }
+  #welcome footer { margin-top: 7px }
+}
+
+@media (min-height: 700px) {
+  #welcome.page:not([hidden]) { margin-top: clamp(36px, 5vh, 52px) }
+  .welcome-intro { margin-bottom: 28px }
+  .welcome-actions { margin-top: 20px; gap: 10px }
+  #welcome footer { margin-top: 16px }
+}
+
+#demoBanner {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  padding: 5px 8px;
+  margin-bottom: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: calc(13px * var(--font-scale, 1));
+}
+#demoBanner strong { font-size: inherit }
+#demoBanner > div { display: flex; flex-wrap: wrap; gap: 6px }
+#demoBanner button { width: auto; margin: 0; min-height: 40px; padding: 5px 8px; font-size: inherit }
+.welcome-actions:has(#welcomeDemo:not([hidden])) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 8px;
+}
+.welcome-actions:has(#welcomeDemo:not([hidden])) .welcome-links { grid-column: 1 / -1 }
+.welcome-actions #welcomeDemo { font-size: .9em; line-height: 1.15; padding: 5px 8px }
+
+/* WebKit includes the invisible category select's native contents in page overflow. */
+#booking .category-picker { overflow: hidden }
+#booking .category-picker:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+:root[data-palette] #new .booking-extras label:has(input:disabled),
+:root[data-palette] button:disabled {
+  color: var(--muted) !important;
+  opacity: .65;
+}
+:root[data-palette] nav button {
+  background: transparent !important;
+}
+:root[data-palette] nav button:not(.active) {
+  color: var(--accent);
+  box-shadow: none;
+}
+:root[data-palette] button:is(.action-menu-trigger,.tree-menu,.tree-toggle,.split-branch),
+:root[data-palette] .entry-receipt-slot button {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Shared spacing scale; preserve existing compact controls and hidden states. */
+:root {
+  --pf-space-xs: 8px;
+  --pf-space-sm: 12px;
+  --pf-space-md: 16px;
+  --pf-space-lg: 24px;
+}
+.page h2, dialog h2, .settings-card h2 {
+  margin-block: 0 var(--pf-space-sm);
+}
+.page h3, dialog h3 { margin-block: var(--pf-space-md) var(--pf-space-sm); }
+.page label:has(> input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden])),
+.page label:has(> select), .page label:has(> textarea),
+dialog label:has(> input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden])),
+dialog label:has(> select), dialog label:has(> textarea) {
+  display: block;
+  margin-block: 0 var(--pf-space-md);
+}
+.page label > :is(select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden])),
+dialog label > :is(select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden])) {
+  margin-block: var(--pf-space-xs) 0;
+}
+.page :is(.booking-grid,.filter-grid,.filter-actions,.booking-actions),
+dialog .pf-dialog-actions { gap: var(--pf-space-xs); }
+.page .settings-card { padding: var(--pf-space-sm); margin-block: var(--pf-space-md); }
+#new .booking-extras { gap: var(--pf-space-xs); }
+#new .booking-extras > div { display: contents; }
+#new .booking-extras :is(#splitRows,#recFields):not([hidden]) {
+  grid-column: 1 / -1;
+  padding-top: var(--pf-space-sm);
+  border-top: 1px solid var(--line);
+  margin-top: var(--pf-space-xs);
+}
+#new .booking-extras #recFields:not([hidden])::before {
+  content: "Serienbuchung";
+  display: block;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: var(--pf-space-sm);
+}
+#new .booking-extras :is(#ocrStatus,#receiptstatus):not(:empty) { grid-column: 1 / -1; overflow-wrap: anywhere; }
+#new .booking-extras :is(#ocrStatus,#receiptstatus):empty { display: none; }
+#new .booking-extras #removeReceipt:not([hidden]) { grid-column: 1 / -1; }
+#new .booking-actions { margin-top: var(--pf-space-md); }
+/* Brand: contrast-aware wordmark, no separate background. */
+h1 .pf-brand-icon,h1 .pf-brand-word{background:transparent;color:var(--pf-brand-ink);padding:0} h1 .pf-brand-word strong{color:var(--pf-brand-fin)} :root[data-theme=dark] h1 .pf-brand-word strong{color:#92f51a} h1 .pf-brand-icon{color:#92f51a} :root[data-palette] button:is(.action-menu-trigger,.tree-menu,.tree-toggle,.split-branch) svg,:root[data-palette] .entry-receipt-slot button svg{fill:none;stroke:currentColor;stroke-width:1.6}
+
+/* More: grouped navigation and quick access */
+#moreMenu{display:grid;gap:12px}
+#moreMenu .moreQuickHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#moreMenu .moreQuickHead h3{margin:0;font-size:1em}
+#moreMenu .moreQuickHead button{width:auto;min-height:44px;padding:6px 12px;margin:0;font-size:.85em}
+#moreMenu .moreTiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#moreMenu .moreTiles button{display:flex;flex-direction:column;justify-content:center;text-align:center;gap:6px;min-height:76px;margin:0;white-space:normal;overflow-wrap:anywhere;font-size:.9em}
+#moreMenu svg{width:22px;height:22px;flex:none}
+#moreMenu .moreGroup{border:1px solid var(--line);border-radius:12px;padding:0 10px;min-width:0}
+#moreMenu .moreGroup summary{display:flex;align-items:center;gap:8px;min-height:54px;cursor:pointer;list-style:none;font-weight:600;flex-wrap:wrap}
+#moreMenu .moreGroup summary::-webkit-details-marker{display:none}
+#moreMenu .moreGroup summary svg{color:var(--accent)}
+#moreMenu .moreGroup summary small{margin-left:auto;font-weight:400;font-size:.75em}
+#moreMenu .moreGroup summary::after{content:'';width:7px;height:7px;border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(45deg);margin:0 4px 4px}
+#moreMenu .moreGroup[open] summary::after{transform:rotate(225deg);margin-bottom:0}
+:root[data-palette] #moreMenu .moreGroup button{border:0!important;border-top:1px solid var(--line)!important;border-radius:0;margin:0;padding:8px 2px;color:var(--ink);min-height:48px}
+#moreMenu .moreGroup .moreIcon{display:grid;place-items:center}
+.moreFavDialog{max-width:min(420px,90vw);max-height:85dvh;overflow:auto;box-sizing:border-box}
+.moreFavDialog label{display:flex;align-items:center;gap:10px;min-height:44px}
+.moreFavDialog input[type=checkbox]{width:20px;flex:none;accent-color:var(--accent)}
+.moreFavDialog button{margin:8px 8px 0 0}
+
+/* More groups: only the trailing disclosure arrow. */
+#moreMenu .moreGroup>summary::before{content:none!important;display:none!important}
+#moreMenu .moreGroup>summary{padding:10px 0;box-sizing:border-box}
+
+/* More group previews: full-width function names below the heading. */
+#moreMenu .moreGroup>summary{display:grid;grid-template-columns:22px minmax(0,1fr) 12px;gap:6px 8px;align-items:center;padding:12px 0;min-height:54px}
+#moreMenu .moreGroup>summary .moreGroupPreview{grid-column:1/-1;grid-row:2;margin:0;color:var(--muted);font-size:.75em;font-weight:400;line-height:1.45;overflow-wrap:anywhere}
+#moreMenu .moreGroup>summary::after{grid-column:3;grid-row:1;justify-self:center}
+#moreMenu .moreGroup[open]>summary .moreGroupPreview{display:none}
+#moreMenu .moreGroup{margin:0}
+#moreMenu{gap:10px}
+
+/* Compact More home; larger fonts and expanded groups remain scrollable. */
+#moreHome .moreHeadingRow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+#moreHome .moreHeadingRow h2{margin:0}
+#moreHome .moreToggleAll{font-size:.75em;min-height:44px;padding:5px 8px;margin:0;white-space:normal}
+#moreMenu{gap:7px}
+#moreMenu .moreQuickHead{margin-bottom:4px}
+#moreMenu .moreQuickHead button{border:0!important;color:var(--accent);min-height:44px;padding:4px 8px}
+#moreMenu .moreTiles{gap:6px}
+#moreMenu .moreTiles button{min-height:54px;padding:5px;gap:3px;font-size:.85em}
+#moreMenu .moreTiles svg{width:19px;height:19px}
+#moreMenu .moreGroup>summary{padding:7px 0;min-height:44px;gap:3px 7px}
+#moreMenu .moreGroup>summary .moreGroupPreview{line-height:1.3}
+#moreHome footer{padding:8px 0;margin:8px 0 0;font-size:.72em;line-height:1.35}
+#moreHome footer p{margin:3px 0}
+
+/* More: paired disclosure controls and prominent motto */
+#moreHome .moreGroupControls{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none}
+:root[data-palette] #moreHome .moreGroupControls button{display:grid;place-items:center;width:44px;min-height:44px;padding:0;margin:0;border:0!important;border-radius:0;color:var(--accent);box-shadow:none}
+:root[data-palette] #moreHome .moreGroupControls button+button{border-left:1px solid var(--line)!important}
+#moreHome .moreGroupControls button[aria-pressed=true]{background:var(--active)!important}
+#moreHome .moreGroupControls svg{width:23px;height:23px}
+#moreHome footer{font-size:.85em;line-height:1.4;padding:9px 0}
+#moreHome footer p:first-child{color:var(--ink);font-weight:500}
+#moreHome footer p:last-child{color:var(--accent);font-weight:600;font-size:1.08em}
+
+/* Compact visual controls; preserve 44px touch height. */
+#moreHome .moreGroupControls{border:0;overflow:visible;border-radius:8px;position:relative}
+:root[data-palette] #moreHome .moreGroupControls button{width:44px;min-height:44px;position:relative;background:transparent!important;isolation:isolate}
+:root[data-palette] #moreHome .moreGroupControls button+button{border:0!important}
+#moreHome .moreGroupControls button::before{content:'';position:absolute;inset:7px 0;border:1px solid var(--line);border-radius:8px 0 0 8px;z-index:-1;pointer-events:none}
+#moreHome .moreGroupControls button+button::before{border-left:0;border-radius:0 8px 8px 0}
+#moreHome .moreGroupControls button[aria-pressed=true]::before{background:var(--active)}
+#moreHome .moreGroupControls svg{width:17px;height:17px}
+:root[data-palette] #moreMenu .moreQuickHead button{position:relative;isolation:isolate;border:0!important;background:transparent!important;min-height:44px;padding:4px 10px;font-size:.72em;box-shadow:none}
+#moreMenu .moreQuickHead button::before{content:'';position:absolute;inset:7px 0;border:1px solid var(--accent);border-radius:8px;pointer-events:none;z-index:-1}
+#moreMenu .moreGroup>summary::after{width:5px;height:5px;border-width:2px}
+
+#privacyCard details{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0} #privacyCard summary{cursor:pointer;font-weight:600} #privacyCard p{line-height:1.5} #welcomePrivacy{white-space:normal;overflow-wrap:normal}
+
+#messagesPage .messages-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-block: .75rem 1rem;
+}
+#messagesPage .messages-actions button {
+  min-height: 44px;
+  margin: 0;
+  white-space: normal;
+}
+#messagesStatus {
+  flex: 0 0 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: .9em;
+}
+#messagesList {
+  display: grid;
+  gap: .75rem;
+  margin-block: .75rem;
+  overflow-wrap: anywhere;
+}
+#messagesList :is(.message-current,.message-history,.message-version) {
+  border: 1px solid var(--input-border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: none;
+  margin: 0;
+}
+#messagesList .message-current {
+  border-color: var(--accent);
+  padding: .8rem;
+}
+#messagesList .message-current h3 {
+  margin: 0 0 .4rem;
+  line-height: 1.3;
+}
+#messagesList :is(.message-history,.message-version) > summary {
+  padding: .7rem;
+  min-height: 44px;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+#messagesList .message-archive,
+#messagesList .message-version > .message-content {
+  padding: 0 .7rem .7rem;
+}
+#messagesList .message-archive { display: grid; gap: .5rem }
+#messagesList .message-version .message-version { margin: 0 .5rem .5rem }
+#messagesList .message-content p { margin: .4rem 0 0; white-space: pre-wrap }
+#messagesList .message-content button { margin: .6rem 0 0; min-height: 44px }
+#messagesFeedback { margin: 0; min-height: 44px }
+#messagesList :is(.message-history,.message-version) > summary {
+  padding-inline: .7rem 2rem;
+}
+
+body:not([data-storage-pending]) #storageStatus,
+body[data-storage-pending] :is(.page,nav,#demoBanner) { display: none !important }
+#storageRecovery { display: flex; flex-wrap: wrap; gap: .5rem }
+#storageStatus p { overflow-wrap: anywhere }
+
+h1 .pf-brand-icon, h1 .pf-brand-word strong { color: #92f51a }
+#internalBackupList .settings-card,
+#documentRows .project-card,
+#deadlineRows section { overflow-wrap: anywhere }
+#documentRows .row, #deadlineRows .row { flex-wrap: wrap }
+#companyDialog .row { flex-wrap: wrap; gap: .5rem }
+#internalBackupStatus, #internalBackupError { overflow-wrap: anywhere }
+
+#new .booking-extras {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  grid-template-rows: repeat(2, minmax(56px,4em));
+}
+#new .booking-extras #receiptMenuOpen {grid-column:1;grid-row:1}
+#new .booking-extras label:has(#recActive) { position:relative;grid-column:2;grid-row:1 }
+#new .booking-extras #splitToggle {grid-column:3;grid-row:1}
+#bookingWarranty { grid-column:1; grid-row:2 }
+#bookingDeposit { grid-column:2; grid-row:2 }
+:root[data-palette] #new .booking-extras :is(#receiptMenuOpen,#splitToggle,#bookingWarranty,#bookingDeposit,label:has(#recActive)) {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  min-height:0;
+  box-sizing:border-box;
+  width:100%;
+  height:100%;
+  font-size:calc(13px * var(--font-scale,1));
+  margin:0;
+  padding:4px 2px;
+  background:transparent!important;
+  color:var(--accent)!important;
+  border:0!important;
+  box-shadow:none!important;
+  line-height:1.15;
+  text-align:center;
+}
+#new .booking-extras > :is(button,label) svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.8; }
+#new .booking-extras :is(#bookingWarranty,#bookingDeposit)[data-active="true"] span,
+#new .booking-extras label:has(#recActive:checked) span,
+#new .booking-extras:has(#splitRows:not([hidden])) #splitToggle span {
+  text-decoration:underline;
+  text-underline-offset:.18em;
+}
+#new .booking-extras #splitRows:not([hidden]) {grid-row:3}
+#new .booking-extras #recFields:not([hidden]) {grid-row:4}
+#new .booking-extras .receipt-line > :is(small,#removeReceipt):not([hidden]) {grid-column:1/-1}
+.pf-more-return:not([hidden]) {display:block; margin-block:var(--pf-space-xs);}
+.budget-dialog .pf-dialog-actions {display:flex;flex-wrap:wrap;margin-top:var(--pf-space-sm);}
+.pf-more-return:not([hidden]) {margin-block-end:18px;}
+.pf-more-return + h2 {margin-block-start:0;}
+#moreBack:not([hidden]) {margin-block-end:5px;}
+#moreBack:not([hidden]) ~ .settings-card:not([hidden]) {margin-block-start:0;}
+
+:root {
+  --pf-control-height:44px;
+  --pf-modal-radius:18px;
+  --pf-modal-padding:clamp(12px,4vw,20px);
+}
+dialog.pf-modal {
+  box-sizing:border-box;
+  width:min(92vw,480px)!important;
+  max-width:calc(100vw - 24px);
+  max-height:calc(100dvh - max(24px,env(safe-area-inset-top)) - max(24px,env(safe-area-inset-bottom)))!important;
+  padding:var(--pf-modal-padding)!important;
+  border:1px solid var(--line)!important;
+  border-radius:var(--pf-modal-radius)!important;
+  background:var(--surface);
+  color:var(--ink);
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+dialog.pf-modal :is(h2,h3) {overflow-wrap:anywhere}
+dialog.pf-modal :is(input:not([type=checkbox],[type=radio],[type=file]),select,textarea) {
+  box-sizing:border-box;
+  min-height:var(--pf-control-height);
+  width:100%;
+}
+dialog.pf-modal textarea {min-height:5em;resize:vertical}
+dialog.pf-modal label:has(> input:is([type=checkbox],[type=radio])) input {
+  width:auto;
+  margin-inline:0 .4em;
+}
+dialog.pf-modal:focus,
+dialog.pf-modal .pf-initial-focus:focus {outline:none;box-shadow:none}
+#dashboard .tree-card .tree-project {
+  border:0!important;
+  border-radius:var(--pf-space-xs);
+  box-shadow:none!important;
+}
+#dashboard .tree-card .tree-project:focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:-3px;
+}
+.category-line.pf-company-line {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) var(--pf-control-height);
+  gap:var(--pf-space-xs);
+  align-items:stretch;
+}
+.pf-company-line .category-picker {
+  position:relative;
+  display:grid;
+  place-items:center;
+  min-height:var(--pf-control-height);
+  overflow:hidden;
+  color:var(--accent);
+}
+.pf-company-line .category-picker select {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  opacity:0;
+  cursor:pointer;
+}
+.pf-company-line .category-picker:has(select:focus-visible),
+#new .booking-extras label:has(#recActive:focus-visible) {
+  outline:2px solid var(--accent);
+  outline-offset:-2px;
+}
+
+/* Shared compact form, filter and list components. */
+.pf-page-toolbar,
+#overview .projects-toolbar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:var(--pf-space-xs);
+  margin-block:0 var(--pf-space-xs);
+}
+.pf-page-toolbar > h2,
+#overview .projects-toolbar > h2,
+.pf-page-toolbar > button,
+#overview .projects-toolbar > button {margin:0}
+.pf-page-toolbar > button,
+#overview .projects-toolbar > button {min-height:var(--pf-control-height)}
+.pf-filter-pair {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--pf-space-xs);
+  align-items:end;
+}
+.pf-filter-pair > label {min-width:0;margin-block:0 var(--pf-space-xs)}
+.pf-filter-pair select {min-height:var(--pf-control-height);padding-inline-start:8px}
+.pf-filter-disclosure {
+  padding:0;
+  border:0;
+  border-block:1px solid var(--line);
+  border-radius:0;
+  background:transparent;
+  margin-block:var(--pf-space-xs);
+}
+.pf-filter-disclosure > summary {
+  display:flex;
+  align-items:center;
+  gap:var(--pf-space-xs);
+  min-height:var(--pf-control-height);
+  padding-inline:var(--pf-space-xs);
+  cursor:pointer;
+  list-style:none;
+}
+.pf-filter-disclosure > summary::-webkit-details-marker {display:none}
+.pf-filter-disclosure > summary::before {content:none!important}
+.pf-filter-disclosure > summary::after,
+#moreMenu .moreGroup > summary::after {
+  content:"";
+  inline-size:6px;
+  block-size:6px;
+  border:solid currentColor;
+  border-width:0 2px 2px 0;
+  transform:rotate(45deg);
+  flex:none;
+}
+.pf-filter-disclosure > summary::after {margin-inline-start:auto}
+.pf-filter-disclosure[open] > summary::after,
+#moreMenu .moreGroup[open] > summary::after {transform:rotate(225deg)}
+.pf-filter-count {
+  color:var(--accent);
+  font-size:.8em;
+  font-weight:normal;
+}
+.pf-filter-content {padding:0 var(--pf-space-xs) var(--pf-space-xs)}
+.pf-filter-content .filter-actions {margin-block:var(--pf-space-xs) 0}
+.pf-filter-content .filter-actions button {min-height:var(--pf-control-height)}
+.pf-search {display:block;position:relative}
+.pf-search > svg {
+  position:absolute;
+  inline-size:18px;
+  block-size:18px;
+  inset-inline-start:var(--pf-space-sm);
+  inset-block-start:50%;
+  transform:translateY(-50%);
+  color:var(--muted);
+  pointer-events:none;
+}
+.pf-search > input {
+  width:100%;
+  min-height:var(--pf-control-height);
+  padding-inline-start:calc(var(--pf-space-sm) + 26px);
+}
+#overview .pf-project-totals {
+  gap:var(--pf-space-xs);
+  margin-block:var(--pf-space-xs);
+}
+#overview .pf-project-totals > div {
+  padding:var(--pf-space-xs);
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+#new .pf-booking-fields {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:start;
+  row-gap:var(--pf-space-xs);
+}
+#new .pf-booking-fields .wide {grid-column:1/-1}
+#new .pf-booking-fields :is(input:not([type=hidden]),select) {min-height:var(--pf-control-height)}
+#new .pf-booking-fields label {margin-block:0;min-width:0}
+#new .pf-booking-fields input[type=date] {width:100%;min-width:0}
+#new .booking-extras {margin-block:var(--pf-space-xs)}
+#new .booking-actions {margin-top:var(--pf-space-xs)}
+#bookings #entries .entry-line {
+  padding-block:var(--pf-space-xs);
+  border-block-end:1px solid var(--line);
+}
+#bookings #entries .entry-line .entry-info {min-width:0}
+#bookings #entries .entry-line :is(b,small) {overflow-wrap:anywhere}
+#moreMenu .moreGroup {
+  background:var(--surface);
+  border-color:var(--line);
+  padding-inline:var(--pf-space-sm);
+}
+#moreMenu .moreGroup[open] {border-color:var(--line)}
+:root[data-palette] #moreMenu .moreGroup > button {
+  min-height:var(--pf-control-height);
+  border:0!important;
+  border-top:1px solid var(--line)!important;
+  background:transparent!important;
+}
+#moreMenu .moreGroup > button .moreText {min-width:0;overflow-wrap:anywhere}
+#moreMenu .moreGroup > button svg {inline-size:20px;block-size:20px;fill:none;stroke-width:1.8}
+#settings .settings-card,
+#messagesPage .message-content {
+  line-height:1.45;
+}
+#settings .settings-card :is(h3,p) {overflow-wrap:anywhere}
+dialog.pf-modal label {overflow-wrap:anywhere}
+
+@media (max-width:390px) {
+  :root[data-font=xl] .pf-filter-pair {grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:330px) {
+  :root[data-font=xl] #new .pf-booking-fields > :is(label:has(#amount),div:has(#cat)) {grid-column:1/-1}
+}
+
+/* Shared controls and presentation surfaces. */
+:root {
+  --pf-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%2326243b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  scroll-padding-block:max(8px,env(safe-area-inset-top)) calc(76px + env(safe-area-inset-bottom));
+}
+:root[data-theme=dark] {
+  --pf-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme:dark) {
+  :root:not([data-theme]) {
+    --pf-chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+}
+.page h2 {
+  overflow-wrap:anywhere;
+  min-inline-size:0;
+  line-height:1.2;
+}
+.page :is(input,select,textarea),dialog :is(input,select,textarea) {
+  min-inline-size:0;
+  max-inline-size:100%;
+  box-sizing:border-box;
+}
+:root[data-palette] select {
+  appearance:none;
+  background-image:var(--pf-chevron);
+  background-repeat:no-repeat;
+  background-position:right .55rem center;
+  background-size:16px;
+  padding-inline-end:1.75rem;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+:root[data-palette] .category-line {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) var(--pf-control-height);
+  inline-size:100%;
+  gap:var(--pf-space-xs);
+}
+:root[data-palette] .category-line > input {width:100%;margin:0}
+:root[data-palette] .category-picker {
+  inline-size:var(--pf-control-height);
+  min-block-size:var(--pf-control-height);
+  background-image:var(--pf-chevron);
+  background-position:center;
+  background-repeat:no-repeat;
+  background-size:16px;
+}
+.category-picker > span {visibility:hidden}
+#new .booking-extras {grid-template-rows:repeat(2,minmax(52px,3.35em))}
+.pf-two,
+.pf-segments {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--pf-space-xs);
+  margin-block:var(--pf-space-xs);
+}
+.pf-two > :is(button,label),.pf-segments > button {min-width:0;margin:0}
+.pf-segments {grid-template-columns:repeat(3,minmax(0,1fr))}
+.pf-two > button,.pf-segments > button {
+  min-block-size:var(--pf-control-height);
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.pf-segments > button[aria-pressed=true],
+.pf-palette-list > button[aria-pressed=true] {
+  font-weight:700;
+  box-shadow:inset 0 0 0 1px var(--accent);
+}
+.pf-status-card,.pf-section {
+  background:var(--surface);
+  padding:var(--pf-space-sm);
+  border-radius:var(--pf-space-sm);
+  margin-block:var(--pf-space-xs);
+}
+.pf-status-card p,.pf-local-note {margin:var(--pf-space-xs) 0}
+.pf-section + .pf-section {border-top:1px solid var(--line)}
+#settings > .settings-card {
+  background:transparent;
+  border:0;
+  box-shadow:none;
+  padding-inline:0;
+}
+#backupHealth[data-error=true] {color:var(--expense)}
+#backupSettingsDialog label {display:block}
+#backupExternal {margin-top:var(--pf-space-md);border-top:1px solid var(--line)}
+.pf-backup-row,.pf-document-row {
+  border-bottom:1px solid var(--line);
+  padding:var(--pf-space-xs);
+  overflow-wrap:anywhere;
+}
+.pf-document-row {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:start;
+  gap:4px var(--pf-space-xs);
+}
+.pf-document-row > p {grid-column:1;grid-row:2;margin:0}
+.pf-document-row > small,.pf-document-row > details {grid-column:1/-1}
+.pf-document-controls {grid-column:2;grid-row:1/3;display:flex}
+:root[data-palette] .pf-document-controls button {
+  display:grid;
+  place-items:center;
+  min-inline-size:var(--pf-control-height);
+  min-block-size:var(--pf-control-height);
+  border:0!important;
+  margin:0;
+  padding:0;
+}
+.pf-document-controls svg {
+  width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+.pf-manager-list {max-height:42dvh;overflow:auto;overscroll-behavior:contain}
+.pf-manager-list > :is(button,.row) {
+  border-bottom:1px solid var(--line)!important;
+  border-top:0!important;
+  border-inline:0!important;
+  border-radius:0;
+  margin:0;
+  min-block-size:var(--pf-control-height);
+  text-align:start;
+  overflow-wrap:anywhere;
+}
+.pf-manager-list > button {display:block;width:100%}
+.pf-manager-list .row > span {min-width:0;cursor:pointer}
+#categoryDialog > .pf-cancel,#companyDialog > .pf-cancel,#backupSettingsClose {display:block;width:auto;margin:var(--pf-space-sm) auto 0}
+.pf-palette-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--pf-space-xs)}
+.pf-palette-list > button {min-height:var(--pf-control-height);margin:0;overflow-wrap:anywhere}
+.pf-swatches {display:flex;justify-content:center;gap:4px;margin-bottom:4px}
+.pf-swatch {width:14px;height:14px;border:1px solid var(--line);border-radius:50%}
+#profileInitials {display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--soft);color:var(--accent);font-weight:700}
+.page label:has(>input[type=checkbox]),dialog label:has(>input[type=checkbox]) {
+  display:flex;
+  align-items:center;
+  gap:var(--pf-space-xs);
+}
+.page label > input[type=file]::file-selector-button,dialog input[type=file]::file-selector-button {
+  background:transparent;color:var(--accent);border:1px solid var(--line);
+  border-radius:var(--pf-space-xs);min-height:var(--pf-control-height);
+}
+#reportTotals {gap:var(--pf-space-xs)}
+#reportTotals > div {min-width:0;overflow-wrap:anywhere}
+#themeChoices > button {display:grid;justify-items:center;gap:4px;padding-inline:4px}
+#themeChoices svg {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+#settings .pf-page-toolbar {margin-bottom:var(--pf-space-xs)}
+#backupExternal .backup-file {overflow-wrap:anywhere}
+
+/* Page chrome, compact forms and disclosures. */
+html {
+  min-block-size:100%;
+  background:linear-gradient(145deg,transparent 58%,var(--pattern) 58%,transparent 86%) top right/100% 220px no-repeat,var(--bg);
+}
+body {
+  padding-block-start:calc(env(safe-area-inset-top, 0px) + 12px);
+  background:none;
+}
+body > h1:has(.pf-brand-icon) {
+  align-items:center;
+  margin-block:0 .45rem;
+  min-height:32px;
+}
+#demoBanner {
+  position:sticky;
+  inset-block-start:env(safe-area-inset-top, 0px);
+  padding:0 .5rem;
+  margin-block:0 .35rem;
+  gap:.25rem;
+  font-size:.8em;
+}
+#demoBanner > div {gap:.125rem}
+#demoBanner button {min-block-size:44px;padding-inline:.35rem}
+#new .pf-booking-fields {gap:.3rem .5rem}
+#new .pf-booking-fields :is(input:not([type=hidden]),select) {margin-block:.15rem 0}
+#new .booking-extras {margin-block:.25rem;gap:.125rem .35rem;grid-template-rows:repeat(2,minmax(44px,2.7em))}
+#new .booking-extras button {min-block-size:44px;padding-block:.1rem;gap:.125rem}
+#new .booking-extras svg {width:20px;height:20px}
+.page label:has(> input[type=checkbox]),dialog label:has(> input[type=checkbox]) {
+  display:flex;
+  align-items:baseline;
+  gap:.55em;
+  min-inline-size:0;
+  overflow-wrap:anywhere;
+}
+label > input[type=checkbox] {
+  flex:0 0 auto;
+  inline-size:1em !important;
+  block-size:1em;
+  margin:0;
+  vertical-align:middle;
+}
+:root[data-palette] dialog > .pf-dialog-close {
+  display:block;
+  inline-size:auto;
+  min-block-size:44px;
+  max-inline-size:100%;
+  margin:.6rem auto 0;
+  padding-inline:1rem;
+}
+.pf-report-group {
+  border-block-end:1px solid var(--line);
+  padding-block:.25rem;
+}
+.pf-report-group > summary {
+  display:flex;
+  align-items:center;
+  min-block-size:44px;
+  font-weight:650;
+  cursor:pointer;
+}
+.pf-report-group > div {padding-block-end:.5rem}
+#multiTools {
+  border-block:1px solid var(--line);
+  margin-block:.45rem;
+  padding-block:.3rem;
+}
+#multiCount,#unreadNoticeText {overflow-wrap:anywhere}
+#multiCount {margin-block:.2rem}
+#internalBackupStatus,#internalBackupError {white-space:pre-line}
+#backupExternal {padding-block-start:.25rem}
+#backupExternal > h3 {margin:.3rem 0}
+@media (max-width:480px) {
+  :root:not([data-font=large]):not([data-font=xl]) #new .pf-booking-fields {
+    padding:.3rem;
+    gap:.25rem .4rem;
+  }
+  :root:not([data-font=large]):not([data-font=xl]) #new .pf-booking-fields label {
+    line-height:1.15;
+  }
+  :root:not([data-font=large]):not([data-font=xl]) #new .booking-extras {
+    padding:.125rem .3rem;
+    grid-template-rows:repeat(2,minmax(44px,auto));
+  }
+  :root:not([data-font=large]):not([data-font=xl]) #new .booking-actions {
+    margin-block-start:.2rem;
+    padding-block:0;
+  }
+}
+@media (max-width:480px) {
+  :root:not([data-font=large]):not([data-font=xl]) #new #booking .booking-extras {
+    padding-block:.125rem;
+    grid-template-rows:repeat(2,minmax(44px,auto));
+  }
+  :root:not([data-font=large]):not([data-font=xl]) #new #booking .booking-extras > :is(button,label) {
+    padding-block:.125rem;
+    gap:.125rem;
+  }
+
+}
+
+/* Keep whole button labels readable as the available width changes. */
+:root[data-palette] :is(button,.category-picker),
+:root[data-palette] button .moreText {
+  overflow-wrap:normal;
+  word-break:normal;
+  hyphens:none;
+}
+:root[data-palette] :is(button,.category-picker) {
+  white-space:normal;
+}
+:root[data-palette] :is(.pf-two,.pf-palette-list,.pf-segments) {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5em),1fr));
+}
+:root[data-palette] :is(.pf-two,.pf-palette-list) {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+:root[data-palette] .pf-segments#themeChoices {
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-auto-rows:1fr;
+  align-items:stretch;
+}
+#themeChoices > button {
+  align-content:center;
+  justify-items:center;
+  row-gap:.25rem;
+  padding:.45rem .2rem;
+  min-block-size:3.3em;
+}
+#demoBanner {
+  padding:.2rem .55rem;
+  column-gap:.65rem;
+  row-gap:0;
+}
+#demoBanner > div {gap:.55rem}
+#demoBanner > div > button {
+  min-block-size:44px;
+  padding:.2rem .5rem;
+}
+@media (max-width:420px) {
+  :root[data-palette][data-font=xl] :is(.pf-two,.pf-palette-list) {
+    grid-template-columns:1fr;
+  }
+  :root[data-palette][data-font=xl] #moreMenu .moreTiles {
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5em),1fr));
+  }
+}
+h1 .pf-brand-lockup {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:2px 4px;
+  border-radius:7px;
+  flex:none;
+}
+h1 .pf-brand-lockup .pf-brand-icon {
+  display:block;
+  inline-size:28px;
+  block-size:28px;
+  flex:none;
+  background:none;
+}
+h1 .pf-brand-lockup .pf-brand-word {
+  color:#fff;
+  background:none;
+}
+:root[data-theme=light] h1 .pf-brand-lockup {background:#202039}
+@media (prefers-color-scheme:light) {
+  :root:not([data-theme]) h1 .pf-brand-lockup {background:#202039}
+}
+:root[data-palette] #moreMenu :is(.moreTiles,.moreGroup) button,
+:root[data-palette] #moreMenu button .moreText {
+  overflow-wrap:normal;
+}
+:root[data-palette] .pf-two:has(#backupRestoreOpen) {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,10em),1fr));
+}
+
+
+/* Shared visual contract. The palette supplies surfaces and the active accent. */
+:root {
+  --pf-stroke:1px;
+  --pf-radius:.65rem;
+  --pf-heading-size:calc(1.35rem * var(--font-scale,1));
+  --pf-heading-gap:.75rem;
+  --pf-symbol-size:20px;
+  --pf-symbol-stroke:1.75;
+  --pf-ink-muted:var(--muted);
+  --pf-coral:light-dark(#a72742,#ff7885);
+  --pf-green:#92f51a;
+  --pf-green-backdrop:#202039;
+}
+html {
+  background:
+    linear-gradient(transparent,var(--bg)) top/100% 220px no-repeat,
+    linear-gradient(145deg,transparent 58%,var(--pattern) 58%,transparent 86%) top/100% 220px no-repeat,
+    var(--bg);
+}
+:root[data-palette] .page :is(h2,.projects-toolbar,.pf-page-toolbar) {
+  scroll-margin-block:var(--pf-heading-gap);
+}
+:root[data-palette] :is(#new,#bookings,#reports,#messagesPage,#projectDetail) > h2,
+:root[data-palette] #overview .projects-toolbar > h2,
+:root[data-palette] #moreHome .moreHeadingRow > h2,
+:root[data-palette] .page > h2,
+:root[data-palette] .page > :is(.projects-toolbar,.pf-page-toolbar) > h2,
+:root[data-palette] #settings :is(#moreHome,.settings-card) > h2,
+:root[data-palette] #settings .settings-card > .pf-page-toolbar > h2 {
+  margin:0;
+  font-size:var(--pf-heading-size);
+  font-weight:700;
+  line-height:1.25;
+}
+:root[data-palette] .page {
+  margin-block-start:var(--pf-heading-gap);
+  scroll-margin-block-start:var(--pf-heading-gap);
+}
+:root[data-palette] .page > :is(h2,.projects-toolbar,.pf-page-toolbar),
+:root[data-palette] #settings :is(#moreHome,.settings-card) > :is(h2,.pf-page-toolbar) {
+  margin-block-end:var(--pf-heading-gap);
+}
+:root[data-palette] #overview .projects-toolbar,
+:root[data-palette] #moreHome .moreHeadingRow,
+:root[data-palette] .page :is(.projects-toolbar,.pf-page-toolbar) {
+  position:static;
+  padding-block:0;
+  margin-block:0 var(--pf-heading-gap);
+  background:none;
+  align-items:start;
+  flex-wrap:wrap;
+  gap:var(--pf-space-xs) var(--pf-space-sm);
+}
+:root[data-palette] :is(#moreBack,.pf-more-return):not([hidden]) {
+  margin-block:0 var(--pf-heading-gap);
+}
+:root[data-palette] :is(.page,dialog) button:not(nav button) {
+  border-radius:var(--pf-radius);
+  overflow-wrap:normal;
+  hyphens:none;
+}
+:root[data-palette] :is(.page,dialog) :is(input:not([type=checkbox],[type=radio]),select,textarea):not([hidden]) {
+  border-radius:var(--pf-radius);
+}
+:root[data-palette] :is(button,a,input,select,summary):focus-visible {
+  outline:2px solid var(--accent);
+  outline-offset:2px;
+}
+:root[data-palette] .action-menu-dialog {padding:var(--pf-space-sm) var(--pf-space-md)!important}
+dialog:has(> .pf-close-x) > :is(h2,h3) {
+  padding-inline-end:var(--pf-control-height);
+  min-block-size:var(--pf-control-height);
+  align-content:center;
+  margin-block-start:0;
+}
+:root[data-palette] dialog.pf-modal > button.pf-close-x {
+  float:inline-end;
+  position:sticky;
+  inset-block-start:0;
+  z-index:1;
+  inline-size:var(--pf-control-height);
+  block-size:var(--pf-control-height);
+  padding:0;
+  margin:0;
+  border:0!important;
+  background:var(--surface)!important;
+  color:var(--accent)!important;
+  font-size:1.4em;
+}
+:root[data-palette] dialog.action-menu-dialog > button.pf-action-row {
+  display:flex;
+  align-items:center;
+  gap:var(--pf-space-sm);
+  text-align:start;
+  min-block-size:var(--pf-control-height);
+  inline-size:100%;
+  margin:0;
+  padding:.55em 0;
+  border:0!important;
+  border-block-start:var(--pf-stroke) solid var(--line)!important;
+  border-radius:0;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:var(--ink)!important;
+}
+:root[data-palette] dialog.action-menu-dialog > button.pf-action-row.pf-danger {color:var(--pf-coral)!important}
+.pf-action-row svg {
+  flex:none;
+  inline-size:var(--pf-symbol-size);
+  block-size:var(--pf-symbol-size);
+  stroke:var(--accent);
+  stroke-width:var(--pf-symbol-stroke);
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  fill:none;
+}
+.pf-action-row.pf-danger svg {stroke:currentColor}
+.pf-information-dialog dl {display:grid;gap:.25rem}
+.pf-information-dialog dt {font-weight:650}
+.pf-information-dialog dd {margin:0 0 .45rem;overflow-wrap:anywhere}
+dialog.pf-receipt-preview.pf-modal {width:min(94vw,720px)!important}
+.pf-preview-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:var(--pf-space-sm);
+  margin-block:var(--pf-space-sm);
+}
+.pf-preview-actions > :is(button,a) {
+  flex:1 1 max-content;
+  min-block-size:var(--pf-control-height);
+  inline-size:auto;
+  margin:0;
+}
+.pf-file-action {
+  display:grid;
+  place-items:center;
+  border:var(--pf-stroke) solid var(--accent);
+  color:var(--accent);
+  border-radius:var(--pf-radius);
+  padding-inline:var(--pf-space-sm);
+  text-decoration:none;
+}
+.pf-receipt-preview img {display:block;max-inline-size:100%;block-size:auto;margin:auto}
+.pf-receipt-preview iframe {display:block;inline-size:100%;block-size:60dvh;border:0}
+:root[data-palette] #dashboard .tree-card .budget-box,
+:root[data-palette] .page .budget-box {
+  background:none;
+  border:0;
+  border-block-start:var(--pf-stroke) solid var(--line);
+  padding:var(--pf-space-xs) 0 0;
+  margin-block:var(--pf-space-xs) 0;
+  border-radius:0;
+  box-shadow:none;
+}
+.budget-box .budget-head,.budget-box .budget-values {
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  align-items:start;
+  gap:.25rem var(--pf-space-sm);
+}
+.budget-box .budget-values > div {margin-inline-start:auto;text-align:end}
+.budget-box progress {block-size:.35rem}
+:root[data-palette] #reports .report-bar {
+  margin:0;
+  padding:.5rem 0;
+  border:0!important;
+  border-block-end:var(--pf-stroke) solid var(--line)!important;
+  border-radius:0;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:var(--ink)!important;
+}
+.report-bar .report-bar-head {grid-template-columns:minmax(0,1fr) auto auto}
+.report-bar-head span:first-child {overflow-wrap:anywhere}
+.report-bar .report-bar-track {height:.3rem}
+[data-amount-tone=expense] {--pf-amount:var(--pf-coral)}
+[data-amount-tone=income] {--pf-amount:var(--pf-green)}
+[data-amount-tone=neutral] {--pf-amount:var(--pf-ink-muted)}
+#reports :is(strong[data-amount-tone],.report-bar-head strong) {color:var(--pf-amount)}
+#reports :is(strong[data-amount-tone=income],[data-amount-tone=income] .report-bar-head strong) {
+  background:var(--pf-green-backdrop);
+  padding-inline:.25em;
+  border-radius:.2em;
+}
+#reports .report-bar-fill {background:var(--pf-amount)}
+#reports .report-bar-head strong {text-align:end}
+.pf-backup-row {display:flex;align-items:center;justify-content:space-between;gap:var(--pf-space-sm)}
+.pf-backup-row > p {margin:0;min-inline-size:0}
+#backupExternal {border-block-start:0}
+#settings #exchangePreview:empty {display:none}
+
+/* Screen geometry is a release contract in CSS pixels. */
+:root {
+  --pf-brand-title-gap:6px;
+  --pf-brand-offset:18px;
+  --pf-heading-content-gap:16px;
+  --pf-button-rule-gap:16px;
+  --pf-card-gap:8px;
+  --pf-action-gap:8px;
+  --pf-heading-row:max(44px,calc(58px * var(--font-scale,1)));
+  --pf-safe-top:env(safe-area-inset-top,0px);
+}
+html {
+  /* Keep the native status-bar background opaque. The diagonal starts below the reading zone. */
+  background:
+    linear-gradient(transparent,var(--bg)) center top calc(var(--pf-safe-top) + 175px)/100% 220px no-repeat,
+    linear-gradient(145deg,transparent 58%,var(--pattern) 58%,transparent 86%) center top calc(var(--pf-safe-top) + 175px)/100% 220px no-repeat,
+    var(--bg);
+}
+body {
+  padding-block-start:calc(var(--pf-safe-top) + 12px);
+}
+body > h1:has(.pf-brand-icon) {
+  margin-block:0;
+  min-block-size:32px;
+  position:relative;
+  inset-block-start:var(--pf-brand-offset);
+}
+body > h1:has(.pf-brand-icon),.pf-brand-lockup,.pf-screen-heading {
+  filter:none;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  text-shadow:none;
+  transform:none;
+}
+.pf-brand-lockup > svg {shape-rendering:geometricPrecision}
+body > #demoBanner:not([hidden]) {
+  position:static;
+  margin-block:0 var(--pf-action-gap);
+}
+:root[data-palette] body > :is(#overview,#new,#bookings,#settings,#reports,#messagesPage,#projectDetail):not([hidden]) {
+  padding-block-start:0;
+  margin-block-start:calc(var(--pf-brand-title-gap) + var(--pf-brand-offset));
+}
+:root[data-palette] .pf-screen-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:var(--pf-action-gap);
+  min-block-size:var(--pf-heading-row);
+  margin:0 0 var(--pf-heading-content-gap);
+  padding:0;
+  position:relative;
+  background:none;
+}
+:root[data-palette] .pf-screen-heading[data-actions] {
+  padding-block-end:var(--pf-button-rule-gap);
+  border-block-end:var(--pf-stroke) solid var(--line);
+}
+:root[data-palette] .pf-screen-heading > h2 {
+  margin:0;
+  padding:0;
+  border:0;
+  min-inline-size:0;
+  color:var(--ink);
+  font-size:var(--pf-heading-size);
+  line-height:1.25;
+  font-weight:700;
+}
+:root[data-palette] .pf-screen-heading > button {
+  flex:0 1 auto;
+  max-inline-size:55%;
+  min-block-size:var(--pf-control-height);
+  margin:0;
+  white-space:normal;
+}
+:root[data-palette] #moreHome .moreGroupControls {display:flex;gap:var(--pf-action-gap)}
+:root[data-palette] #moreHome .moreGroupControls button::before {
+  inset:4px 0;
+  border:1px solid var(--line);
+  border-radius:var(--pf-radius);
+}
+:root[data-palette] #moreHome .moreGroupControls button+button::before {
+  border-inline-start:1px solid var(--line);
+  border-radius:var(--pf-radius);
+}
+:root[data-palette] #dashboard > .tree-line,
+:root[data-palette] :is(#entries,#projectDetail,#reportDrillRows) .entry-line {
+  margin-block:0;
+}
+:root[data-palette] #dashboard > .tree-line+.tree-line,
+:root[data-palette] :is(#entries,#projectDetail,#reportDrillRows) .entry-line+.entry-line {
+  margin-block-start:var(--pf-card-gap);
+}
+:root[data-palette] #overview .budget-switch:has(> input) {align-items:center}
+:root[data-palette] .pf-screen-heading {box-sizing:content-box}
+:root[data-palette] :is(#overview,#new,#bookings,#moreHome) .pf-screen-heading > h2 {
+  flex:1 0 max-content;
+}
+:root[data-palette] .pf-screen-heading > button {
+  min-inline-size:0;
+  padding-inline:.25em;
+}
+
+/* Form actions follow the DOM order for touch, keyboard and assistive technology. */
+:root[data-palette] :is(.pf-dialog-actions,.booking-actions) {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  background:transparent;
+  gap:var(--pf-action-gap);
+}
+:root[data-palette] .pf-dialog-actions {
+  margin-block-start:var(--pf-space-sm);
+}
+:root[data-palette] .pf-action-stack {
+  flex-direction:column;
+  align-items:stretch;
+}
+:root[data-palette] :is(.pf-dialog-actions,.booking-actions) > button {
+  flex:1 1 max-content;
+  inline-size:auto;
+  min-inline-size:0;
+  margin:0;
+  text-align:center;
+}
+:root[data-palette] :is(.pf-dialog-actions,.booking-actions) > button.pf-cancel {
+  flex:0 0 auto;
+}
+:root[data-palette] :is(.pf-dialog-actions > button,.booking-actions > button,button.pf-primary) {
+  box-sizing:border-box;
+  min-block-size:var(--pf-control-height);
+  padding:var(--pf-space-xs) var(--pf-space-sm);
+  border:var(--pf-stroke) solid currentColor;
+  border-radius:var(--pf-radius);
+  background:transparent;
+  color:var(--accent);
+  font-size:calc(16px * var(--font-scale,1));
+  font-weight:600;
+  white-space:normal;
+}
+:root[data-palette] button.pf-cancel:not(.pf-action-row,.pf-close-x) {
+  color:var(--ink);
+  border:0;
+  background:transparent;
+  min-block-size:var(--pf-control-height);
+  box-shadow:none;
+}
+:root[data-palette] button.pf-danger:not(.pf-action-row) {
+  color:var(--pf-coral);
+  background:transparent;
+}
+
+/* Belege verkleinern (0.8.15/0.8.16): Zeilenlayout, nur für diesen Dialog (nicht für die Belegliste), damit der Text nicht Zeichen für Zeichen umbricht */
+.receipt-shrink-dialog .receipt-shrink-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--pf-space-sm,.5rem);align-items:center;padding:.5rem 0;border-bottom:1px solid rgba(148,163,184,.25)}
+.receipt-shrink-dialog .receipt-shrink-item span{min-width:0;overflow-wrap:anywhere}
+.receipt-shrink-dialog .receipt-shrink-item input[type=checkbox]{margin:0}
+.receipt-shrink-dialog .receipt-shrink-go{margin-top:var(--pf-space-sm,.5rem)}
+
+/* 0.8.17: Hinweis auf der Seite Neue Buchung im Demomodus */
+.demo-note {
+  margin: 0 0 var(--pf-action-gap, 12px);
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: calc(14px * var(--font-scale, 1));
+  line-height: 1.35;
+}
+.demo-note[hidden] { display: none }
+
+/* 0.8.18: Formular-Dialoge (Beleg bearbeiten u. a.): gleichmäßige Abstände, kompakter, Aktionen bleiben sichtbar */
+dialog.pf-form-dialog form {
+  --pf-form-gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--pf-form-gap);
+}
+dialog.pf-form-dialog form > * { grid-column: 1 / -1; margin-block: 0 !important; min-width: 0; }
+dialog.pf-form-dialog form > label.pf-half { grid-column: auto; }
+dialog.pf-form-dialog form > label:not(:has(> *)) { margin-block-end: calc(var(--pf-space-xs) - var(--pf-form-gap)) !important; }
+dialog.pf-form-dialog form > .pf-dialog-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding-block: var(--pf-space-xs) 0;
+  background: var(--surface);
+}
+dialog.pf-form-dialog h2 { margin-block-end: var(--pf-space-sm); }
+
+/* 0.8.19: Demo-Balken mit mehr Abstand zur Statusleiste/Dynamic Island */
+body > #demoBanner:not([hidden]) { margin-block-start: 12px; }
+.hidden-projects-hint { margin-block: 4px; width: 100%; }
+
+/* 0.8.20: Netto in der Projektübersicht grün/rot */
+#net[data-amount-tone=income]{color:var(--income)}
+#net[data-amount-tone=expense]{color:var(--expense)}
+#net[data-amount-tone=neutral]{color:var(--pf-ink-muted)}
+
+/* 0.8.21: Zurück-Knopf (← Mehr / ← Projekte) mittig zwischen Logo und Überschrift (optisch verschoben, Layout bleibt) */
+:root[data-palette] :is(#moreBack,.pf-more-return):not([hidden]) {
+  position:relative;
+  inset-block-start:14px;
+}
+/* Projektdetail: Überschrift sitzt direkt darunter, daher nur Abstand nach oben (≈ gleich groß wie nach unten) */
+:root[data-palette] #detailBack:not([hidden]) {margin-block-start:6px}
+
+/* 0.8.22: Projektkarten mit Überschuss (+, grün), Hinweiszeile als Link, Häkchen-Optik in der Übersicht */
+:root[data-palette] #dashboard .tree-project .tree-cost.tree-gain { color: var(--income); }
+.hidden-projects-hint {
+  background: none; border: 0; box-shadow: none; color: var(--accent);
+  text-decoration: underline; text-align: start; min-block-size: 44px; padding-inline: 0;
+}
+#overview .budget-switch > input[type=checkbox]:not(:checked) {
+  -webkit-appearance: none; appearance: none;
+  inline-size: 1.25em !important; block-size: 1.25em; border: 2px solid var(--muted);
+  border-radius: 6px; background: transparent;
+}
+#overview .budget-switch > input[type=checkbox]:checked { inline-size: 1.25em !important; block-size: 1.25em; }
+
+/* 0.8.23: PDF-Belege seitenbreit */
+.pf-receipt-preview .pf-pdf-pages {display:block;max-block-size:60dvh;overflow:auto;background:#fff}
+.pf-receipt-preview .pf-pdf-page {display:block;inline-size:100%;block-size:auto;margin:0 0 8px;background:#fff}
+.pf-receipt-preview .pf-pdf-pages > p {margin:8px;color:#111;font-size:.9rem}
+
+/* 0.8.24: Zoom für PDF-Belege */
+.pf-receipt-preview .pf-pdf-zoom {display:flex;gap:8px;align-items:center;justify-content:center;margin:8px 0}
+.pf-receipt-preview .pf-pdf-zoom-btn {min-inline-size:48px;min-block-size:44px}
+.pf-receipt-preview .pf-pdf-pages.pf-zoomed {overflow:auto;-webkit-overflow-scrolling:touch}
+.pf-receipt-preview .pf-pdf-pages.pf-zoomed .pf-pdf-page {inline-size:auto;max-inline-size:none}
+
+/* 0.8.25: Symbole (Aufteilung ⑂, Serie ↻) in der Titelzeile machen Buchungskarten nicht mehr höher; Tippfläche bleibt 44 px */
+:root[data-palette] :is(#entries,#projectDetail,#reportDrillRows) .entry-line b :is(.split-branch,.entry-repeat) {
+  position:relative;
+  min-block-size:0;block-size:1.35em;
+  min-inline-size:0;inline-size:1.6em;
+  padding:0;margin-block:-.2em;margin-inline-start:.35em;
+  vertical-align:middle;line-height:1;
+}
+:root[data-palette] :is(#entries,#projectDetail,#reportDrillRows) .entry-line b :is(.split-branch,.entry-repeat)::after {
+  content:"";position:absolute;inset:-12px -8px;
+}
+
+/* 0.8.26 Sammelbearbeitung */
+.pf-bulk-summary{margin-block:12px;color:var(--ink)}
+.pf-form-dialog .budget-switch{display:flex;align-items:center;gap:10px;margin-block:12px}
+.pf-bulk-undo{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-block:12px;padding:8px 8px 8px 12px;border:1px solid var(--accent);border-radius:12px}
+.pf-bulk-undo > span{flex:1 1 0;min-inline-size:0}
+.pf-bulk-undo > button{flex:0 0 auto;min-block-size:44px;margin:0}
+.pf-bulk-undo > button[aria-label="Hinweis schließen"]{min-inline-size:44px;padding-inline:0}
+
+/* 0.8.27 Update-Sperrmeldung */
+#updateBlock{margin-block:12px;padding:10px 12px;border:1px solid var(--accent);border-radius:12px}
+#updateBlock > p{margin-block:0 8px}
+#updateBlock > button{min-block-size:44px}
+
+/* 0.8.32 Netto prominent (Variante A): Netto zuerst und groß, Ausgaben und Erträge darunter kleiner */
+#overview .stats.pf-project-totals:not(#summaryTop)>div:first-child{grid-column:1/-1;display:block;padding:14px 16px;background:linear-gradient(110deg,var(--active),var(--surface))}
+#overview .stats.pf-project-totals:not(#summaryTop)>div:last-child{grid-column:auto;display:block;background:linear-gradient(145deg,var(--card-top),var(--surface))}
+#overview .stats.pf-project-totals:not(#summaryTop)>div:first-child strong{display:block;font-size:calc(clamp(26px,7.4vw,32px) * var(--font-scale,1));line-height:1.15;letter-spacing:-.5px}
+#overview .stats.pf-project-totals:not(#summaryTop)>div:not(:first-child) strong{display:block;font-size:calc(clamp(16px,4.6vw,21px) * var(--font-scale,1))}
+
+/* 0.8.34 Vorschlagsliste im Dialog Auswahl bearbeiten */
+.pf-suggest[hidden]{display:none}
+:root[data-palette] dialog.pf-form-dialog form > .pf-dialog-actions{background:var(--surface)}
+.pf-suggest-note{display:block;font-size:calc(13px * var(--font-scale,1));color:var(--pf-ink-muted,var(--muted));margin:0 0 6px}
+.pf-suggest-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pf-suggest-chips .pf-chip{margin:0!important;min-height:36px;padding:4px 12px;border-radius:999px;font-size:calc(14px * var(--font-scale,1));width:auto;max-width:100%;overflow-wrap:anywhere}
+.pf-suggest-chips .pf-chip[aria-pressed=true]{background:var(--active);border-color:var(--accent,currentColor)}
+
+/* 0.8.35 Export-Dialog */
+#exportDialog fieldset{border:0;padding:0;margin:0 0 6px;min-width:0}
+#exportDialog legend{font-weight:700;padding:0;margin-bottom:2px}
+#exportDialog .pf-radio-row{display:flex!important;flex-direction:row;align-items:center;gap:10px;margin:0!important;min-height:40px;padding:0}
+#exportDialog .pf-radio-row input{width:22px;height:22px;flex:none;margin:0!important}
+#exportDialog fieldset[hidden],#exportDialog .pf-radio-row[hidden]{display:none!important}
+
+/* 0.8.36 Gemeinsame Filter */
+.pf-shared-bar{margin-top:8px;padding-top:8px;border-top:1px solid var(--line,rgba(127,127,127,.3))}
+.pf-shared-label{display:flex!important;flex-direction:row;align-items:center;gap:10px;margin:0!important;min-height:40px}
+.pf-shared-label input{width:22px;height:22px;flex:none;margin:0!important}
+.pf-shared-note{margin:2px 0 0;font-size:.9em;opacity:.8}
+
+/* 0.8.41 Datensicherung als Ablauf */
+.pf-backup-step{margin-top:var(--pf-space-md,16px)}
+.pf-backup-step h3{margin:0 0 4px}
+.pf-backup-step h4{margin:12px 0 4px}
+.pf-step-hint{margin:0 0 8px;font-size:.92em;opacity:.8}
+.pf-backup-kinds{margin-top:var(--pf-space-md,16px)}
+.pf-backup-kinds ol{margin:8px 0 0;padding-left:1.3em}
+.pf-backup-kinds li{margin:0 0 8px}
+/* 0.8.42 Dialog „Backup erkannt“: alle drei Knöpfe gleich breit */
+#readDialog form > button{width:100%;margin:0 !important;box-sizing:border-box}
+/* 0.8.44 Auswertungen: Netto, Ausgaben, Erträge in einer Reihe */
+:root[data-palette] .pf-segments#reportMetrics,#reportMetrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+#reportMetrics > button{padding-inline:4px}
+
+/* Auswertungszeilen: gleicher Pfeil wie überall, klappt die Buchungen direkt unter der Zeile auf. */
+.report-bar-head .pf-chevron {
+  inline-size:7px;
+  block-size:7px;
+  border:solid var(--accent);
+  border-width:0 2px 2px 0;
+  transform:translateY(-3px) rotate(45deg);
+  margin-inline:5px;
+  flex:none;
+}
+.report-bar[aria-expanded="true"] .report-bar-head .pf-chevron {transform:translateY(3px) rotate(225deg)}
