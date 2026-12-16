@@ -3,6 +3,14 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.8.40",
+      "version": "0.8.40",
+      "date": "2026-12-16",
+      "type": "Update",
+      "title": "Version 0.8.40 – Ein Knopf „Datei einlesen“",
+      "text": "Unter Mehr → Daten gibt es „Datei einlesen“. Die App erkennt selbst, ob es ein Backup, eine Austauschdatei oder Excel / CSV ist. Bei einem Backup kannst du wählen: nur prüfen oder wiederherstellen. Die Sicherheitskopien und Bestätigungen der bisherigen Wege bleiben unverändert."
+    },
+    {
       "id": "test-0.8.39",
       "version": "0.8.39",
       "date": "2026-12-16",
