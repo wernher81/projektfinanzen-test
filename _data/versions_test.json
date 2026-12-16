@@ -3,6 +3,14 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.8.46",
+      "version": "0.8.46",
+      "date": "2026-12-16",
+      "type": "Update",
+      "title": "Version 0.8.46 – Suche ignoriert Leerzeichen",
+      "text": "Leerzeichen vor oder nach dem Suchbegriff ändern das Ergebnis nicht mehr. Das betraf vor allem die iPhone-Tastatur, die nach einem Wortvorschlag ein Leerzeichen anhängt. Buchungsliste, Datenaustausch und Export zählen dieselben Treffer."
+    },
+    {
       "id": "test-0.8.45",
       "version": "0.8.45",
       "date": "2026-12-16",

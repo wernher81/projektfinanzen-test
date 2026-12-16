@@ -160,7 +160,7 @@ function renderVisibleView(keepScroll=true){
   refreshDashboard(entries);
  }else if(page==='bookings'){
   updateFilterCount('bookingFilterCount',[Boolean($('bookingCategory').value),Boolean($('bookingCompany').value),receiptOnly]);
-  const project=$('bookingProject').value,cat=$('bookingCategory').value,company=$('bookingCompany').value,search=$('search').value.toLowerCase(),paths=new Map();
+  const project=$('bookingProject').value,cat=$('bookingCategory').value,company=$('bookingCompany').value,search=$('search').value.trim().replace(/\s+/g,' ').toLowerCase(),paths=new Map();
   const projects=project?new Set(s.projects.filter(p=>within(p.id,project)).map(p=>p.id)):null;
   const from=$('bookingFrom').value,to=$('bookingTo').value;const entries=s.entries.filter(x=>{
    if((from&&x.date<from)||(to&&x.date>to))return false;

@@ -113,7 +113,7 @@
  const currentRows=()=>{
   const c=current();
   const ids=c.project?new Set(s.projects.filter(p=>within(p.id,c.project)).map(p=>p.id)):null;
-  const q=c.search.toLowerCase();
+  const q=c.search.replace(/\s+/g,' ').toLowerCase();
   return s.entries.filter(x=>(!c.from||x.date>=c.from)&&(!c.to||x.date<=c.to)&&(!c.cat||x.cat===c.cat)
    &&(!c.company||catKey(x.company||'')===catKey(c.company))
    &&(!c.project||(c.project===UNASSIGNED?!x.project:x.project===c.project||ids.has(x.project)))
