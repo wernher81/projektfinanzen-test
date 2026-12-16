@@ -17,7 +17,8 @@
       "date": "2026-12-15",
       "type": "Update",
       "title": "Version 0.8.22 – Belege, Netto und Feinschliff",
-      "text": "Belege an Buchungen zeigen eine Büroklammer in der Buchungsliste, und exakt gleiche Belege werden erkannt und nicht doppelt gespeichert. Aus „Nettokosten“ wird „Netto“ (Erträge minus Ausgaben, grün bei Überschuss, rot bei Mehrausgaben), auch im Export. Bei einem aktiven Filter werden Projekte ohne Treffer ausgeblendet (abschaltbar). Der Demomodus hat einen neuen, realistischen Beispieldatenbestand mit Hinweis bei Buchungen. Der Dialog „Beleg bearbeiten“ und die Zurück-Knöpfe sind übersichtlicher."
+      "text": "Belege an Buchungen zeigen eine Büroklammer in der Buchungsliste, und exakt gleiche Belege werden erkannt und nicht doppelt gespeichert. Aus „Nettokosten“ wird „Netto“ (Erträge minus Ausgaben, grün bei Überschuss, rot bei Mehrausgaben), auch im Export. Bei einem aktiven Filter werden Projekte ohne Treffer ausgeblendet (abschaltbar). Der Demomodus hat einen neuen, realistischen Beispieldatenbestand mit Hinweis bei Buchungen. Der Dialog „Beleg bearbeiten“ und die Zurück-Knöpfe sind übersichtlicher.",
+      "sourceCommit": "1b64c4a253950616167e6e85534c15fb49da2569"
     },
     {
       "id": "live-0.8.16",

@@ -11,8 +11,8 @@ const deployment=options[0]==='--deployment';
 const followups=deployment?options.slice(1):options;
 assert(['test','live'].includes(channel) && original && candidate && destination,
  'Aufruf: node scripts/build-update-lab.mjs test|live /bisheriger-build /quellbuild /neues-ziel [--deployment | 0.8.14 0.8.15]');
-assert(!deployment||(channel==='test'&&followups.length===0),
- 'Das TEST-Bereitstellungsartefakt darf keine simulierten Folgeversionen enthalten.');
+assert(!deployment||followups.length===0,
+ 'Das Bereitstellungsartefakt darf keine simulierten Folgeversionen enthalten.');
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dir = resolve(destination);
 assert(!existsSync(dir), 'Das Laborziel muss neu sein.');
