@@ -27,7 +27,7 @@ function exFiltered(){const from=$('exchangeFrom').value,to=$('exchangeTo').valu
 function exRefresh(){if(!s)return;try{const filtered=exFiltered(),manual=$('exchangeManual').checked,keys=new Set(filtered.map(exKey));$('exchangeRows').hidden=!manual;exChecks('exchangeRows',[...keys].map(k=>{const x=filtered.find(y=>exKey(y)===k);return [k,x.date.split('-').reverse().join('.')+' · '+x.desc+' · '+money(x.cents)]}));const chosen=exSelected('exchangeRows');const p=exSelected('exchangeProjects').size,c=exSelected('exchangeCats').size,from=$('exchangeFrom').value,to=$('exchangeTo').value;const short=d=>d?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(2,4):'…';$('exProjectStatus').textContent=p?p+' ausgewählt':'Alle';$('exCatStatus').textContent=c?c+' ausgewählt':'Alle';$('exBookingStatus').textContent=manual?chosen.size+' ausgewählt':($('exchangeKind').value||'Alle');$('exDateStatus').textContent=from||to?short(from)+' – '+short(to):'Gesamt';const rows=s.entries.filter(x=>keys.has(exKey(x))&&(!manual||chosen.has(exKey(x))));$('exchangePreview').textContent=manual&&!rows.length?'Keine Buchungen ausgewählt. Markiere die Buchungen, die du teilen oder speichern möchtest.':(exSelected('exchangeProjects').size?'Projektfilter: '+exSelected('exchangeProjects').size+' · ':'')+(exSelected('exchangeCats').size?'Kategoriefilter: '+exSelected('exchangeCats').size+' · ':'')+rows.length+' Buchungen · Einnahmen '+money(rows.filter(x=>x.kind==='Ertrag').reduce((n,x)=>n+x.cents,0))+' · Ausgaben '+money(rows.filter(x=>x.kind==='Ausgabe').reduce((n,x)=>n+x.cents,0))+(rows.some(x=>!filtered.includes(x))?' · Splittbuchungen vollständig enthalten':'');return rows}catch(e){$('exchangePreview').textContent=e.message;return null}}
 $('exchangeOpen').ontoggle=()=>{if(!s)return;if($('exchangeOpen').open){exChecks('exchangeProjects',[['','Nicht zugeordnet'],...s.projects.map(p=>[p.id,path(p.id)]).sort((a,b)=>a[1].localeCompare(b[1],'de'))]);exChecks('exchangeCats',[...new Set(s.entries.map(x=>x.cat||''))].sort().map(c=>[c,c||'Nicht zugeordnet']));exRefresh()}};
 $('exchangeFilters').addEventListener('change',exRefresh);$('exchangeFrom').onchange=exRefresh;$('exchangeTo').onchange=exRefresh;
-async function exShare(name,text){const file=new File([text],name,{type:'application/json'});if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:"ProjektFinanzen – Datenaustausch"});return}catch(e){if(e.name==='AbortError')return}}download(name,text,'application/json')}
+async function exShare(name,text){const file=new File([text],name,{type:'application/json'});const result=await pfShareFile(file,{title:"ProjektFinanzen – Datenaustausch"});if(result==='shared'||result==='abort')return;pfSaveAnchor(demoExportName(name),text,'application/json')}
 $('exchangeExport').onclick=async()=>{try{if(!s)return;const rows=exRefresh();if(!rows)throw Error('Ungültige Filter');const entries=exCopy(rows),needed=new Set();for(const x of entries){if(!$('exchangeReceipts').checked){delete x.receipts;delete x.receipt}let id=x.project;while(id&&!needed.has(id)){needed.add(id);id=s.projects.find(p=>p.id===id)?.parent}}if(exSelected('exchangeProjects').size){const chosen=exSelected('exchangeProjects');for(const p of s.projects){let id=p.id,include=chosen.has(id);while(!include&&id&&$('exchangeChildren').checked){id=s.projects.find(q=>q.id===id)?.parent;include=!!id&&chosen.has(id)}if(include){id=p.id;while(id&&!needed.has(id)){needed.add(id);id=s.projects.find(q=>q.id===id)?.parent}}}}const projects=exCopy(s.projects.filter(p=>needed.has(p.id)));for(const p of projects){delete p.budget;delete p.budgets}if(!entries.length&&!projects.length)throw Error('Keine Daten ausgewählt');const data={version:1,...dataContextFields(),projects,entries};backupValidate(data);const payload=JSON.stringify(data);if(!await pfConfirm(projects.length+' Projekte und '+rows.length+' Buchungen teilen? Splittbuchungen werden vollständig exportiert.'))return;await exShare(backupFilename('Austausch'),JSON.stringify({format:exportFormat('ProjektFinanzen-exchange'),formatVersion:2,minAppVersion:'0.6.38',appVersion:pfDataAppVersion,createdAt:new Date().toISOString(),sha256:await backupHash(payload),payload}))}catch(e){pfAlert(e.message)}};
 $('exchangeImport').onchange=async()=>{if(exBusy)return;exBusy=true;try{const f=$('exchangeImport').files[0];if(!f||!s)return;const envelope=JSON.parse(await f.text());const {v:incoming,info}=await pfReadEnvelope(envelope,'ProjektFinanzen-exchange');const old=exCopy(s), plan=exPlan(old,incoming);if(!await exChoose(plan))return;
  const st=plan.stats,newProjects=plan.next.projects.length-old.projects.length;if(!await pfConfirm(`${info}\n${newProjects} neue Projekte, ${st.added} neue Buchungen, ${st.identical} identisch, ${st.skipped} übersprungen, ${st.replaced||0} ersetzt. Import durchführen?`))return;if(!st.added&&!newProjects&&!st.replaced)return;backupValidate(plan.next);if(backupHasData()){const safety=await backupPack(old);await download(backupFilename('Vor-Import'),safety,'application/json');if(!await pfConfirm('Sicherheitskopie in Dateien/iCloud speichern. Danach Import bestätigen.'))return}if(JSON.stringify(s)!==JSON.stringify(old))throw Error('Daten inzwischen geändert');await replaceState(plan.next,old,'beforeExchange');pfAlert('Import abgeschlossen: '+newProjects+' neue Projekte, '+st.added+' neue Buchungen.');}catch(e){await pfImportError(e,'Import fehlgeschlagen: ')}finally{exBusy=false;$('exchangeImport').value=''}};
@@ -63,22 +63,10 @@ async function exportBookingsExcel(rows,filename,withMeta=false){
   if(!rows)throw Error('Ungültige Filter');
   const blob=pfExcelBuild(rows,withMeta);
   const name=demoExportName(filename);
-  const file=new File([blob],name,{type:blob.type});
-  if(navigator.canShare?.({files:[file]})){
-   try{
-    const subject='ProjektFinanzen – Excel-Export';
-    try{navigator.clipboard?.writeText(subject).catch(()=>{})}catch{}
-    await navigator.share({files:[file],text:subject});
-    return;
-   }catch(error){if(error.name==='AbortError')return}
-  }
-  const url=URL.createObjectURL(blob),link=document.createElement('a');
-  link.href=url;
-  link.download=name;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  const subject='ProjektFinanzen – Excel-Export';
+  const result=await pfShareFile(new File([blob],name,{type:blob.type}),{text:subject},()=>{try{navigator.clipboard?.writeText(subject).catch(()=>{})}catch{}});
+  if(result==='shared'||result==='abort')return;
+  pfSaveAnchor(name,blob,blob.type);
  }catch(error){pfAlert('Excel-Export fehlgeschlagen: '+error.message)}
 }
 /* 0.8.35 Gemeinsamer Export-Dialog */

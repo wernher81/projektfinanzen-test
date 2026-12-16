@@ -54,6 +54,7 @@ const steps = [
   ['PFRDF-01 Datei einlesen', process.execPath, ['tests/datei-einlesen.cjs'], {}],
   ['PFBAK-01 Datensicherung als Ablauf', process.execPath, ['tests/backup-ablauf.cjs'], {}],
   ['PFRDF-03 Dialog Backup erkannt', process.execPath, ['tests/datei-einlesen-layout.cjs'], {}],
+  ['PFEXC-01 Datei teilen und speichern', process.execPath, ['tests/datei-ausgabe.cjs'], {}],
   ['PFDLG-01 Dialog Beleg bearbeiten', process.execPath, ['tests/dialog-layout.cjs'], { PF_STATIC_URL: url + 'index.html' }],
   ['R01-R07 Regression', process.execPath, ['tests/regression.cjs'], { TEST_URL: url, NODE_OPTIONS: harness }],
   ['G01-G07 Grenzwerte', process.execPath, ['tests/grenzwerte.cjs'], { TEST_URL: url, NODE_OPTIONS: harness }],

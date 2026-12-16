@@ -225,15 +225,25 @@ $('newproject').onsubmit=async ev=>{
 /* 0.8.39 iPhone/iPad: Dateien über das Teilen-Menü anbieten (Speichern in Dateien/iCloud) statt über die Dateivorschau.
    Rückgabe: false, wenn das Teilen-Menü abgebrochen wurde; sonst true. Ohne Teilen-Menü oder bei Fehlern wie bisher als Download. */
 const pfIsIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+/* 0.8.43 Gemeinsamer Baustein für Dateiausgabe: Teilen-Menü und Download */
+async function pfShareFile(file,data={},before){
+ if(!navigator.canShare?.({files:[file]}))return 'none';
+ try{if(before)before();await navigator.share({files:[file],...data});return 'shared'}
+ catch(error){return error?.name==='AbortError'?'abort':'error'}
+}
+function pfSaveAnchor(fileName,content,type){
+ const blob=content instanceof Blob?content:new Blob([content],{type});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fileName;document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
 async function download(name,content,type){
  const fileName=demoExportName(name);
  if(pfIsIOS()){
-  try{
-   const file=new File([content],fileName,{type});
-   if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'ProjektFinanzen'});return true}
-  }catch(error){if(error?.name==='AbortError')return false}
+  const result=await pfShareFile(new File([content],fileName,{type}),{title:'ProjektFinanzen'});
+  if(result==='shared')return true;
+  if(result==='abort')return false;
  }
- let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=fileName;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ pfSaveAnchor(fileName,content,type);
  return true;
 }
 function exportBookingsCsv(entries,name){let q=x=>'"'+String(x).replace(/^[=+@-]/,"'$&").replaceAll('"','""')+'"';download(name,exportCsv('Datum;Projekt;Kategorie;Bezeichnung;Art;Betrag;Geschäft / Firma\n'+entries.map(x=>[x.date,path(x.project),x.cat,x.desc,x.kind,decimalMoney(x.cents).replace('.',','),x.company||''].map(q).join(';')).join('\n')),'text/csv')}
@@ -265,7 +275,7 @@ function resetBooking(){resetBookingDeadlines();bookingSource=null;$('kind').val
 $('cancel').onclick=()=>{resetBooking();showPage('bookings')};$('removeReceipt').onclick=()=>{if(attachment?.length)receiptList(attachment,true)};for(let k of ['catfilter','from','to'])$(k).onchange=()=>render('filter');
 
 
-function showReceipt(receipt,returnToList){try{const m=/^data:([^;,]*);base64,(.*)$/s.exec(receipt.data);if(!m)throw Error();const bytes=Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0));let type=m[1].toLowerCase();if(!type||type==='application/octet-stream'){const ext=receipt.name.split('.').pop().toLowerCase();type=({pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',heic:'image/heic',heif:'image/heif',webp:'image/webp'})[ext]||'application/octet-stream'}const blob=new Blob([bytes],{type});const url=URL.createObjectURL(blob);const d=el('dialog'),actions=el('div',undefined,'pf-preview-actions');d.className='pf-receipt-preview';const title=el('h2',receipt.name);const a=el('a','Datei sichern');a.href=url;a.download=demoExportName(receipt.name);a.className='pf-file-action';actions.append(a);d.append(title,actions);dialogCloseX(d);if(/^image\/(jpeg|png|gif|webp|heic|heif|avif)$/.test(type)){const img=document.createElement('img');img.src=url;img.alt=receipt.name;d.append(img)}else if(type==='application/pdf'){const box=el('div',undefined,'pf-pdf-pages');box.setAttribute('role','document');box.setAttribute('aria-label','PDF-Beleg');d.append(box);const fallback=()=>{box.remove();const frame=document.createElement('iframe');frame.src=url;frame.title='PDF-Beleg';d.append(frame)};let stop=()=>{};d.addEventListener('close',()=>stop(),{once:true});renderPdfPages(bytes,box).then(s=>{stop=s},fallback)}const share=document.createElement('button');share.textContent='Teilen / Öffnen';const file=new File([blob],demoExportName(receipt.name),{type});if(navigator.canShare?.({files:[file]})){share.onclick=()=>navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')pfAlert('Teilen fehlgeschlagen')});actions.append(share)}d.addEventListener('close',()=>{d.remove();returnToList?.();setTimeout(()=>URL.revokeObjectURL(url),60000)},{once:true});document.body.append(d);openDialog(d)}catch(e){pfAlert('Belegdatei konnte nicht gelesen werden')}}
+function showReceipt(receipt,returnToList){try{const m=/^data:([^;,]*);base64,(.*)$/s.exec(receipt.data);if(!m)throw Error();const bytes=Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0));let type=m[1].toLowerCase();if(!type||type==='application/octet-stream'){const ext=receipt.name.split('.').pop().toLowerCase();type=({pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',heic:'image/heic',heif:'image/heif',webp:'image/webp'})[ext]||'application/octet-stream'}const blob=new Blob([bytes],{type});const url=URL.createObjectURL(blob);const d=el('dialog'),actions=el('div',undefined,'pf-preview-actions');d.className='pf-receipt-preview';const title=el('h2',receipt.name);const a=el('a','Datei sichern');a.href=url;a.download=demoExportName(receipt.name);a.className='pf-file-action';actions.append(a);d.append(title,actions);dialogCloseX(d);if(/^image\/(jpeg|png|gif|webp|heic|heif|avif)$/.test(type)){const img=document.createElement('img');img.src=url;img.alt=receipt.name;d.append(img)}else if(type==='application/pdf'){const box=el('div',undefined,'pf-pdf-pages');box.setAttribute('role','document');box.setAttribute('aria-label','PDF-Beleg');d.append(box);const fallback=()=>{box.remove();const frame=document.createElement('iframe');frame.src=url;frame.title='PDF-Beleg';d.append(frame)};let stop=()=>{};d.addEventListener('close',()=>stop(),{once:true});renderPdfPages(bytes,box).then(s=>{stop=s},fallback)}const share=document.createElement('button');share.textContent='Teilen / Öffnen';const file=new File([blob],demoExportName(receipt.name),{type});if(navigator.canShare?.({files:[file]})){share.onclick=async()=>{if(await pfShareFile(file)==='error')pfAlert('Teilen fehlgeschlagen')};actions.append(share)}d.addEventListener('close',()=>{d.remove();returnToList?.();setTimeout(()=>URL.revokeObjectURL(url),60000)},{once:true});document.body.append(d);openDialog(d)}catch(e){pfAlert('Belegdatei konnte nicht gelesen werden')}}
 
 let receiptOnly=false;
 const listScroll=new Map();
