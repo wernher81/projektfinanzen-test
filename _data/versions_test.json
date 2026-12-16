@@ -8,7 +8,7 @@
       "date": "2026-12-16",
       "type": "Update",
       "title": "Version 0.8.49 – Auswertungen klappen auf",
-      "text": "In den Auswertungen öffnen sich die Buchungen jetzt direkt unter der angetippten Zeile (Zeitverlauf, Kategorien, Firmen). Vorher sprang die Seite ans Ende. Der Pfeil sieht aus wie überall in der App und dreht sich beim Öffnen."
+      "text": "In den Auswertungen öffnen sich die Buchungen jetzt direkt unter der angetippten Zeile (Zeitverlauf, Kategorien, Firmen). Vorher sprang die Seite ans Ende. Der Pfeil sieht aus wie überall in der App und dreht sich beim Öffnen. Die Budgetübersicht heißt jetzt „Budget: verbraucht von gesamt“."
     },
     {
       "id": "test-0.8.48",

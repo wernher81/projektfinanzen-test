@@ -46,7 +46,7 @@ assert(ordered.every((value,i)=>value === targetMajor+'.'+targetMinor+'.'+(targe
 const releaseNotes = {
  '0.8.12':'Einheitliche Schaltflächen, aktualisiertes Homescreen-Icon und neue Sicherungsprüfung vor der Installation.',
  '0.8.16':'In der Belegliste ist der Öffnen-Knopf auch bei langen Dateinamen vollständig sichtbar.',
- '0.8.49':'Auswertungen: Buchungen klappen direkt unter der angetippten Zeile auf.',
+ '0.8.49':'Auswertungen: Buchungen klappen direkt unter der angetippten Zeile auf; Überschrift Budget: verbraucht von gesamt.',
  '0.8.48':'Budgets zeigen verbraucht von gesamt; Hinweis bei mehr Erträgen als Ausgaben.',
  '0.8.47':'Alle Auf- und Zuklapp-Pfeile stehen rechts; Budgetübersicht heißt Budget Ist / Soll.',
  '0.8.46':'Suche in Buchungen ignoriert Leerzeichen vor und nach dem Suchbegriff.',
