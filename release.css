@@ -1433,5 +1433,5 @@ body > #demoBanner:not([hidden]) { margin-block-start: 12px; }
 /* 0.8.32 Netto prominent (Variante A): Netto zuerst und groß, Ausgaben und Erträge darunter kleiner */
 #overview .stats.pf-project-totals:not(#summaryTop)>div:first-child{grid-column:1/-1;display:block;padding:14px 16px;background:linear-gradient(110deg,var(--active),var(--surface))}
 #overview .stats.pf-project-totals:not(#summaryTop)>div:last-child{grid-column:auto;display:block;background:linear-gradient(145deg,var(--card-top),var(--surface))}
-#overview .stats.pf-project-totals:not(#summaryTop)>div:first-child strong{display:block;font-size:calc(clamp(30px,9vw,40px) * var(--font-scale,1));line-height:1.15;letter-spacing:-1px}
+#overview .stats.pf-project-totals:not(#summaryTop)>div:first-child strong{display:block;font-size:calc(clamp(26px,7.4vw,32px) * var(--font-scale,1));line-height:1.15;letter-spacing:-.5px}
 #overview .stats.pf-project-totals:not(#summaryTop)>div:not(:first-child) strong{display:block;font-size:calc(clamp(16px,4.6vw,21px) * var(--font-scale,1))}

@@ -114,7 +114,7 @@ const verifyCount=n=>check(async()=>assert.equal((await state()).entries.length,
  await test('R05',async()=>{
   await nav('settings');await contains(el('moreHome').locator('footer'),/Deine Projekte.\s*Deine Finanzen.\s*Deine Daten.\s*Lokal. Privat. Unabhängig./);
   await settings('Information & Rechtliches');await p.locator('.settings-card:visible summary').filter({hasText:/^Datenschutz$/}).click();await contains(p.locator('.settings-card:visible'),/unverschlüsselt/);await contains(p.locator('.settings-card:visible'),/lokal ausgelieferten Sprachmodellen im Browser/);
-  await settings('Installation');await click('openInstallGuide');
+  await settings('Hilfe und Start');await click('openInstallGuide');
   for(const [platform,label] of [['ios',/Safari/],['android',/Chrome/],['windows',/Edge oder Chrome/]]){
    await p.locator(`[data-platform=${platform}]`).click();await contains(el('installSteps'),label);
    assert.equal(await el('installSteps').locator('svg').count(),3);

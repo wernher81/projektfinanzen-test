@@ -33,7 +33,7 @@ const {chromium,devices}=require('playwright');
   document.querySelector('nav [data-page=settings]').click();
   document.querySelectorAll('#moreMenu .moreGroup').forEach(group=>group.open=true);
  }));
- for(const name of ['Nachrichten','Auswertungen','Datensicherung','Datenaustausch','Excel / CSV','Belegverwaltung','Fristen','Darstellung','Benutzerprofil','App-Aktualisierung','Installation','Hilfe','Information & Rechtliches','Firmen','Kategorien','Buchungsserien','Begrüßungsseite']){
+ for(const name of ['Nachrichten','Auswertungen','Datensicherung','Datenaustausch','Excel / CSV','Belegverwaltung','Fristen','Darstellung','Benutzerprofil','App-Aktualisierung','Hilfe und Start','Information & Rechtliches','Firmen','Kategorien','Buchungsserien']){
   await shot(name.replaceAll(/[^\p{L}\d]+/gu,'-'),'Mehr',()=>p.evaluate(name=>{
    document.querySelector('nav [data-page=settings]').click();
    [...$('moreMenu').querySelectorAll('button .moreText')].find(x=>x.childNodes[0].textContent===name)?.closest('button').click();

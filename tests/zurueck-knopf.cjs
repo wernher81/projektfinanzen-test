@@ -20,7 +20,7 @@ const exe = process.env.CHROMIUM_EXECUTABLE;
    return {id:back.id,above:r(back).top-r(logo).bottom,below:r(h).top-r(back).bottom};
   });
   const seen=[];
-  const titles=['Datensicherung','Datenaustausch','Excel / CSV','Belegverwaltung','Fristen','Darstellung','Benutzerprofil','App-Aktualisierung','Nachrichten','Installation','Information & Rechtliches'];
+  const titles=['Datensicherung','Datenaustausch','Excel / CSV','Belegverwaltung','Fristen','Darstellung','Benutzerprofil','App-Aktualisierung','Nachrichten','Hilfe und Start','Information & Rechtliches'];
   for(const t of titles){
    await p.evaluate(()=>showPage('settings'));
    await p.evaluate(t=>{[...document.querySelectorAll('#moreMenu button')].find(b=>b.querySelector('.moreText')?.childNodes[0].textContent.trim()===t)?.click()},t);
