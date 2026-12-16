@@ -1,4 +1,4 @@
-const CACHE='pftest-v0.8.40';
+const CACHE='pftest-v0.8.41';
 const ASSETS=['./','./index.html','./app.js','./presentation.js','./state.js','./demo.js','./demo-ui.js','./vendor/tesseract/core/tesseract-core-lstm.wasm.js','./vendor/tesseract/lang/deu.traineddata.gz','./vendor/tesseract/lang/eng.traineddata.gz','./release.css','./vendor/pdfjs/pdf.min.mjs','./vendor/pdfjs/pdf.worker.min.mjs','./vendor/tesseract/tesseract.min.js','./vendor/tesseract/worker.min.js','./import.js','./ocr.js','./suggestions.js','./manifest.json','./backup.js','./internal-backup.js','./companies.js','./documents.js','./receipts.js','./exchange.js','./filters.js','./readfile.js','./theme.js','./messages.js','./messages.json','./messages-live.json','./release.js','./display-preflight.js','./install.js','./welcome.js','./projektfinanzen-icon.svg','./ProjektFinanzen_TEST_icon5_180.png?ci=3','./ProjektFinanzen_TEST_icon5_192.png?ci=3','./ProjektFinanzen_TEST_icon5_512.png?ci=3','./ProjektFinanzen_TEST_icon5_maskable.png?ci=3'];
 // Draft guard: a legacy installation cannot approve this architecture upgrade.
 self.addEventListener('install',event=>event.waitUntil((async()=>{

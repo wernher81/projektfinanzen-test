@@ -1456,3 +1456,12 @@ body > #demoBanner:not([hidden]) { margin-block-start: 12px; }
 .pf-shared-label{display:flex!important;flex-direction:row;align-items:center;gap:10px;margin:0!important;min-height:40px}
 .pf-shared-label input{width:22px;height:22px;flex:none;margin:0!important}
 .pf-shared-note{margin:2px 0 0;font-size:.9em;opacity:.8}
+
+/* 0.8.41 Datensicherung als Ablauf */
+.pf-backup-step{margin-top:var(--pf-space-md,16px)}
+.pf-backup-step h3{margin:0 0 4px}
+.pf-backup-step h4{margin:12px 0 4px}
+.pf-step-hint{margin:0 0 8px;font-size:.92em;opacity:.8}
+.pf-backup-kinds{margin-top:var(--pf-space-md,16px)}
+.pf-backup-kinds ol{margin:8px 0 0;padding-left:1.3em}
+.pf-backup-kinds li{margin:0 0 8px}

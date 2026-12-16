@@ -54,9 +54,9 @@ const url=process.env.TEST_URL||'http://127.0.0.1:3870/index.html?demo=1';
   assert.match(await p.locator('#readFileStatus').innerText(),/nicht erkannt/);
   console.log('PASS PFRDF-01f: unbekannte Dateien werden mit Hinweis abgelehnt');
   // g: Oberfläche: ein Knopf, alte Felder verborgen, Einstiege in den drei Karten
-  assert.equal(await p.locator('[data-read-file]').count(),3);
+  assert.equal(await p.locator('[data-read-file]').count(),4);
   for(const id of ['restore','backupVerify','exchangeImport','importcsv'])assert.equal(await p.locator('#'+id).isVisible(),false,id+' sollte verborgen sein');
-  console.log('PASS PFRDF-01g: ein Knopf „Datei einlesen“, alte Auswahlfelder verborgen, Einstieg in Backup, Datenaustausch und Excel/CSV');
+  console.log('PASS PFRDF-01g: ein Einlese-Weg, alte Auswahlfelder verborgen, Einstiege in Backup (Prüfen, Wiederherstellen), Datenaustausch und Excel/CSV');
   assert.deepEqual(errors,[]);
   // h: Ende-zu-Ende mit den echten Wegen (ohne Beobachter): Prüfen ändert nichts, CSV öffnet die Importvorschau
   const q=await (await b.newContext({serviceWorkers:'block',viewport:{width:390,height:800}})).newPage();q.setDefaultTimeout(15000);

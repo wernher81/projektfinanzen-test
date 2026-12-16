@@ -3,6 +3,14 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.8.41",
+      "version": "0.8.41",
+      "date": "2026-12-16",
+      "type": "Update",
+      "title": "Version 0.8.41 – Datensicherung als Ablauf",
+      "text": "Die Datensicherung ist jetzt in drei Schritten geordnet: 1 Sichern, 2 Prüfen, 3 Wiederherstellen. Unter „Welche Sicherungen gibt es?“ stehen die fünf Arten kurz erklärt. Die Funktionen selbst sind unverändert."
+    },
+    {
       "id": "test-0.8.40",
       "version": "0.8.40",
       "date": "2026-12-16",
