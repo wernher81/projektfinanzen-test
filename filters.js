@@ -99,21 +99,25 @@
  window.pfShareSync=id=>{syncSelect(id)};
 
  /* 0.8.37 Aktuelle Filter für Export und Datenaustausch (Quelle: Filter der Buchungsseite, die bei Gleichhalten allen Seiten entsprechen) */
- const current=()=>({project:$('bookingProject').value,cat:$('bookingCategory').value,company:$('bookingCompany').value,from:$('bookingFrom').value,to:$('bookingTo').value});
+ const current=()=>({project:$('bookingProject').value,cat:$('bookingCategory').value,company:$('bookingCompany').value,from:$('bookingFrom').value,to:$('bookingTo').value,search:$('search').value.trim(),receipts:typeof receiptOnly!=='undefined'&&receiptOnly});
  const currentParts=()=>{
   const c=current(),parts=[];
   if(c.project)parts.push('Projekt '+($('bookingProject').selectedOptions[0]?.textContent||''));
   if(c.cat)parts.push('Kategorie '+c.cat);
   if(c.company)parts.push('Firma '+c.company);
   if(c.from||c.to)parts.push('Zeitraum '+(c.from||'…')+' bis '+(c.to||'…'));
+  if(c.search)parts.push('Suche „'+c.search+'“');
+  if(c.receipts)parts.push('Nur mit Beleg');
   return parts;
  };
  const currentRows=()=>{
   const c=current();
   const ids=c.project?new Set(s.projects.filter(p=>within(p.id,c.project)).map(p=>p.id)):null;
+  const q=c.search.toLowerCase();
   return s.entries.filter(x=>(!c.from||x.date>=c.from)&&(!c.to||x.date<=c.to)&&(!c.cat||x.cat===c.cat)
    &&(!c.company||catKey(x.company||'')===catKey(c.company))
-   &&(!c.project||(c.project===UNASSIGNED?!x.project:x.project===c.project||ids.has(x.project))));
+   &&(!c.project||(c.project===UNASSIGNED?!x.project:x.project===c.project||ids.has(x.project)))
+   &&(!c.receipts||bookingReceipts(x).length)&&(!q||[x.desc,x.cat,x.company,path(x.project)].join(' ').toLowerCase().includes(q)));
  };
  window.pfCurrentFilter={parts:currentParts,rows:currentRows};
  let exSig=null,exDismissed=null;
@@ -126,11 +130,11 @@
   b.onclick=()=>{exDismissed=JSON.stringify(current());$('exchangeReset').click();wrap.hidden=true};
   return {wrap,p};
  })();
- const exEmpty=()=>!document.querySelector('#exchangeProjects input:checked,#exchangeCats input:checked')&&!$('exchangeFrom').value&&!$('exchangeTo').value;
+ const exEmpty=()=>!document.querySelector('#exchangeProjects input:checked,#exchangeCats input:checked')&&!$('exchangeFrom').value&&!$('exchangeTo').value&&!$('exchangeSearch').value&&!$('exchangeReceiptOnly').checked;
  function applyToExchange(){
   if(!exNote||!on||typeof s==='undefined'||!s)return;
   const c=current(),sig=JSON.stringify(c);
-  const hasFilter=Boolean(c.project||c.cat||c.company||c.from||c.to);
+  const hasFilter=Boolean(c.project||c.cat||c.company||c.from||c.to||c.search||c.receipts);
   /* neu übernehmen, wenn sich die gemeinsamen Filter geändert haben oder im Datenaustausch noch nichts gewählt ist */
   if(sig===exSig&&!(hasFilter&&exEmpty()&&sig!==exDismissed))return;
   if(sig===exDismissed&&sig===exSig&&!hasFilter)return;
@@ -142,16 +146,20 @@
   exSig=sig;
   const tick=(id,value)=>{for(const i of $(id).querySelectorAll('input'))i.checked=i.value===value};
   const clear=id=>{for(const i of $(id).querySelectorAll('input'))i.checked=false};
-  clear('exchangeProjects');clear('exchangeCats');$('exchangeFrom').value='';$('exchangeTo').value='';
+  clear('exchangeProjects');clear('exchangeCats');$('exchangeFrom').value='';$('exchangeTo').value='';$('exchangeSearch').value='';$('exchangeReceiptOnly').checked=false;
   const parts=[];
   if(c.project){tick('exchangeProjects',c.project===UNASSIGNED?'':c.project);parts.push('Projekt '+($('bookingProject').selectedOptions[0]?.textContent||''))}
   if(c.cat){tick('exchangeCats',c.cat);parts.push('Kategorie '+c.cat)}
   if(c.from||c.to){$('exchangeFrom').value=c.from;$('exchangeTo').value=c.to;parts.push('Zeitraum '+(c.from||'…')+' bis '+(c.to||'…'))}
+  if(c.search){$('exchangeSearch').value=c.search;parts.push('Suche „'+c.search+'“')}
+  if(c.receipts){$('exchangeReceiptOnly').checked=true;parts.push('Nur mit Beleg')}
   exNote.wrap.hidden=!parts.length&&!c.company;
   exNote.p.textContent=parts.length||c.company?'Aus den gemeinsamen Filtern übernommen: '+parts.join(' · ')+(parts.length?'. ':'')+(c.company?'Der Filter Firma ('+c.company+') kann hier nicht angewendet werden. ':'')+'Die Vorschau unten zeigt, was gesendet wird.':'';
   exRefresh();
  }
  $('exchangeOpen')?.addEventListener('toggle',applyToExchange);
+ $('search')?.addEventListener('input',()=>{try{applyToExchange()}catch{}});
+ $('onlyReceipts')?.addEventListener('click',()=>{try{applyToExchange()}catch{}});
  const baseShow=typeof showPage==='function'?showPage:null;
  if(baseShow)showPage=function(){const r=baseShow.apply(this,arguments);try{applyToExchange()}catch{}return r};
  note();

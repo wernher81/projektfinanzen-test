@@ -3,6 +3,14 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.8.45",
+      "version": "0.8.45",
+      "date": "2026-12-16",
+      "type": "Update",
+      "title": "Version 0.8.45 – Suche im Datenaustausch",
+      "text": "Der Datenaustausch übernimmt jetzt auch den Suchbegriff und „Nur mit Beleg“ aus den Buchungen. Vorschau, geteilte Datei und der Export mit „aktuellen Filtern“ enthalten genau die Treffer der Buchungsliste. Unter „Suche“ im Datenaustausch kannst du beides auch selbst setzen."
+    },
+    {
       "id": "test-0.8.44",
       "version": "0.8.44",
       "date": "2026-12-16",
