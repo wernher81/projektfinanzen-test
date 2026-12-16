@@ -3,6 +3,14 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.8.50",
+      "version": "0.8.50",
+      "date": "2026-12-16",
+      "type": "Update",
+      "title": "Version 0.8.50 – Alles ein- und ausklappen",
+      "text": "In den Auswertungen gibt es oben rechts die zwei Doppelpfeile wie bei „Mehr“. Sie klappen Zeitverlauf, Kategorien, Firmen und Budget gemeinsam auf oder zu. Beim Einklappen schließt sich auch eine geöffnete Buchungsliste."
+    },
+    {
       "id": "test-0.8.49",
       "version": "0.8.49",
       "date": "2026-12-16",
