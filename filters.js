@@ -33,7 +33,7 @@
   const touched=new Set();
   for(const other of GROUPS[key].ids)if(other!==id&&setSelect(other,canon))touched.add(GROUPS[key].page[other]);
   dirty(touched,GROUPS[key].page[id]);
-  note();
+  note();applyToExchange();
  };
  const DATE_OF={period:'overview',from:'overview',to:'overview',bookingPeriod:'bookings',bookingFrom:'bookings',bookingTo:'bookings'};
  const syncDates=id=>{
@@ -45,7 +45,7 @@
   $(oP).value=[...$(oP).options].some(o=>o.value===period)?period:'custom';
   $('bookingDates').hidden=$('bookingPeriod').value!=='custom';
   dirty(new Set([proj?'bookings':'overview']),DATE_OF[id]);
-  note();
+  note();applyToExchange();
  };
  /* Auswertungslisten werden erst beim Öffnen gefüllt: danach die gemeinsamen Werte eintragen. */
  const baseSetup=typeof reportSetup==='function'?reportSetup:null;
@@ -63,7 +63,7 @@
   return parts;
  };
  function note(){
-  for(const n of document.querySelectorAll('.pf-shared-note')){
+  for(const n of document.querySelectorAll('.pf-shared-bar .pf-shared-note')){
    const parts=on?names():[];
    n.textContent=on?(parts.length?'Gemeinsamer Filter aktiv: '+parts.join(' · '):'Filter gelten auf Projekte, Buchungen und Auswertungen.'):'Jede Seite hat ihre eigenen Filter.';
   }
@@ -94,7 +94,7 @@
  $('clearFilters')?.addEventListener('click',()=>{
   shared.project=shared.cat=shared.company='';
   for(const id of ['reportProject','reportCategory','reportCompany'])if($(id))$(id).value='';
-  viewDirty.add('reports');note();
+  viewDirty.add('reports');note();applyToExchange();
  });
  window.pfShareSync=id=>{syncSelect(id)};
 
@@ -116,23 +116,34 @@
    &&(!c.project||(c.project===UNASSIGNED?!x.project:x.project===c.project||ids.has(x.project))));
  };
  window.pfCurrentFilter={parts:currentParts,rows:currentRows};
- let exSig=null;
+ let exSig=null,exDismissed=null;
  const exNote=(()=>{
   const anchor=$('exchangePreview');if(!anchor)return null;
   const wrap=document.createElement('div');wrap.id='exchangeSharedBox';wrap.hidden=true;
   const p=document.createElement('p');p.id='exchangeSharedNote';p.className='pf-shared-note';p.setAttribute('role','status');
   const b=document.createElement('button');b.type='button';b.id='exchangeSharedReset';b.className='compact';b.textContent='Übernommene Filter entfernen';
   wrap.append(p,b);anchor.before(wrap);
-  b.onclick=()=>{$('exchangeReset').click();wrap.hidden=true};
+  b.onclick=()=>{exDismissed=JSON.stringify(current());$('exchangeReset').click();wrap.hidden=true};
   return {wrap,p};
  })();
+ const exEmpty=()=>!document.querySelector('#exchangeProjects input:checked,#exchangeCats input:checked')&&!$('exchangeFrom').value&&!$('exchangeTo').value;
  function applyToExchange(){
-  if(!exNote||!on||typeof s==='undefined'||!s||!$('exchangeOpen').open)return;
+  if(!exNote||!on||typeof s==='undefined'||!s)return;
   const c=current(),sig=JSON.stringify(c);
-  if(sig===exSig)return;
+  const hasFilter=Boolean(c.project||c.cat||c.company||c.from||c.to);
+  /* neu übernehmen, wenn sich die gemeinsamen Filter geändert haben oder im Datenaustausch noch nichts gewählt ist */
+  if(sig===exSig&&!(hasFilter&&exEmpty()&&sig!==exDismissed))return;
+  if(sig===exDismissed&&sig===exSig&&!hasFilter)return;
+  /* Listen auch bei geschlossenem Bereich aufbauen, damit der Filter sicher wirkt */
+  if(!$('exchangeProjects').querySelector('input')){
+   exChecks('exchangeProjects',[['','Nicht zugeordnet'],...s.projects.map(p=>[p.id,path(p.id)]).sort((a,b)=>a[1].localeCompare(b[1],'de'))]);
+   exChecks('exchangeCats',[...new Set(s.entries.map(x=>x.cat||''))].sort().map(k=>[k,k||'Nicht zugeordnet']));
+  }
   exSig=sig;
-  const parts=[];
   const tick=(id,value)=>{for(const i of $(id).querySelectorAll('input'))i.checked=i.value===value};
+  const clear=id=>{for(const i of $(id).querySelectorAll('input'))i.checked=false};
+  clear('exchangeProjects');clear('exchangeCats');$('exchangeFrom').value='';$('exchangeTo').value='';
+  const parts=[];
   if(c.project){tick('exchangeProjects',c.project===UNASSIGNED?'':c.project);parts.push('Projekt '+($('bookingProject').selectedOptions[0]?.textContent||''))}
   if(c.cat){tick('exchangeCats',c.cat);parts.push('Kategorie '+c.cat)}
   if(c.from||c.to){$('exchangeFrom').value=c.from;$('exchangeTo').value=c.to;parts.push('Zeitraum '+(c.from||'…')+' bis '+(c.to||'…'))}

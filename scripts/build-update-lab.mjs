@@ -46,6 +46,7 @@ assert(ordered.every((value,i)=>value === targetMajor+'.'+targetMinor+'.'+(targe
 const releaseNotes = {
  '0.8.12':'Einheitliche Schaltflächen, aktualisiertes Homescreen-Icon und neue Sicherungsprüfung vor der Installation.',
  '0.8.16':'In der Belegliste ist der Öffnen-Knopf auch bei langen Dateinamen vollständig sichtbar.',
+ '0.8.38':'Filter im Datenaustausch wirkt auch bei zugeklapptem Bereich.',
  '0.8.37':'Datenaustausch und Export übernehmen die gemeinsamen Filter sichtbar.',
  '0.8.36':'Gemeinsame Filter für Projekte, Buchungen und Auswertungen.',
  '0.8.35':'Ein gemeinsamer Export-Dialog für Excel, CSV, Auswertung und Austauschdatei.',

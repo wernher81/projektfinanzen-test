@@ -22,12 +22,26 @@ const url=process.env.TEST_URL||'http://127.0.0.1:3870/index.html?demo=1';
   assert.equal(n,await p.evaluate(c=>s.entries.filter(x=>x.cat===c).length,cat));
   console.log('PASS PFSHF-02a: Datenaustausch übernimmt Kategorie, Hinweis und Zahl stimmen');
   // b: eigene Änderung bleibt, solange sich die gemeinsamen Filter nicht ändern
-  await p.evaluate(()=>{for(const i of document.querySelectorAll('#exchangeCats input'))i.checked=false});
+  const second=await p.evaluate(c=>{const i=[...document.querySelectorAll('#exchangeCats input')].find(x=>x.value&&x.value!==c);i.checked=true;return i.value},cat);
   await openExchange();
-  assert.deepEqual(await checked(),[]);
-  console.log('PASS PFSHF-02b: eigene Änderungen im Datenaustausch bleiben erhalten');
+  assert.deepEqual((await checked()).sort(),[cat,second].sort());
+  console.log('PASS PFSHF-02b: eigene Ergänzungen im Datenaustausch bleiben erhalten');
+  // b2: Fall vom iPhone: Filter wirkt auch bei geschlossenem Bereich, Hinweis bleibt, Auswahl wird nach Leeren wieder übernommen
+  await p.evaluate(()=>{document.getElementById('exchangeOpen').open=false});
+  const proj=await p.evaluate(()=>[...document.querySelectorAll('#bookingProject option')].map(o=>o.value).filter(v=>v&&v!==UNASSIGNED)[0]);
+  await p.evaluate(()=>showPage('bookings'));
+  await setSel('bookingCategory','');await setSel('bookingProject',proj);
+  await p.evaluate(()=>showPage('settings'));
+  assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('#exchangeProjects input:checked')].map(i=>i.value)),[proj],'Projekt ist auch bei geschlossenem Bereich eingetragen');
+  assert.match(await p.locator('#exchangeSharedNote').innerText(),/^Aus den gemeinsamen Filtern übernommen: Projekt/,'Hinweistext wird nicht überschrieben');
+  await p.evaluate(()=>exchangeReset.click());
+  await openExchange();
+  assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('#exchangeProjects input:checked')].map(i=>i.value)),[proj],'nach Zurücksetzen wird der gemeinsame Filter wieder übernommen');
+  const m=await p.evaluate(()=>exchangePreview.textContent);assert.match(m,/Projektfilter: 1/);
+  assert.equal(await p.evaluate(()=>exRefresh().length),await p.evaluate(pr=>s.entries.filter(x=>within(x.project,pr)).length,proj));
+  console.log('PASS PFSHF-02g: Projektfilter wirkt auch bei geschlossenem Bereich; Hinweis bleibt; Vorschau zählt gefiltert');
   // c: kein Zurückschreiben auf andere Seiten
-  assert.equal(await p.locator('#bookingCategory').inputValue(),cat);
+  assert.equal(await p.locator('#bookingProject').inputValue(),proj);
   console.log('PASS PFSHF-02c: Datenaustausch schreibt nicht in die gemeinsamen Filter zurück');
   // d: Firma wird ausdrücklich als nicht anwendbar genannt
   const comp=await p.evaluate(()=>[...document.querySelectorAll('#bookingCompany option')].map(o=>o.value).filter(Boolean)[0]);

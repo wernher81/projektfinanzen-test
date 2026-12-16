@@ -3,6 +3,14 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.8.38",
+      "version": "0.8.38",
+      "date": "2026-12-16",
+      "type": "Update",
+      "title": "Version 0.8.38 – Filter im Datenaustausch wirkt sicher",
+      "text": "Der Datenaustausch trägt die gemeinsamen Filter jetzt auch dann ein, wenn der Bereich zugeklappt ist. Der Hinweis bleibt lesbar, und die Vorschau zählt nur die gefilterten Buchungen."
+    },
+    {
       "id": "test-0.8.37",
       "version": "0.8.37",
       "date": "2026-12-16",
