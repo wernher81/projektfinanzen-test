@@ -46,6 +46,7 @@ assert(ordered.every((value,i)=>value === targetMajor+'.'+targetMinor+'.'+(targe
 const releaseNotes = {
  '0.8.12':'Einheitliche Schaltflächen, aktualisiertes Homescreen-Icon und neue Sicherungsprüfung vor der Installation.',
  '0.8.16':'In der Belegliste ist der Öffnen-Knopf auch bei langen Dateinamen vollständig sichtbar.',
+ '0.8.47':'Alle Auf- und Zuklapp-Pfeile stehen rechts; Budgetübersicht heißt Budget Ist / Soll.',
  '0.8.46':'Suche in Buchungen ignoriert Leerzeichen vor und nach dem Suchbegriff.',
  '0.8.45':'Datenaustausch übernimmt Suchbegriff und Nur-mit-Beleg aus den Buchungen.',
  '0.8.44':'Kleine Korrekturen: Einzahl/Mehrzahl bei Zahlen, Kennzahl-Knöpfe in einer Reihe.',

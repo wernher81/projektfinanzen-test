@@ -3,6 +3,14 @@
   "feedbackEmail": "projektfinanzen.app@gmx.at",
   "messages": [
     {
+      "id": "test-0.8.47",
+      "version": "0.8.47",
+      "date": "2026-12-16",
+      "type": "Update",
+      "title": "Version 0.8.47 – Einheitliche Pfeile",
+      "text": "Alle Auf- und Zuklapp-Pfeile stehen jetzt rechts, wie im Mehr-Menü. In den Auswertungen heißt die Budgetübersicht „Budget Ist / Soll“, passend zur Reihenfolge der Zahlen."
+    },
+    {
       "id": "test-0.8.46",
       "version": "0.8.46",
       "date": "2026-12-16",
