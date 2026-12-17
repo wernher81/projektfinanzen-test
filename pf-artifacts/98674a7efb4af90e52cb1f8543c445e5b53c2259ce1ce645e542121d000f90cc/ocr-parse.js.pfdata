@@ -1,0 +1,298 @@
+'use strict';
+/* Reine Textauswertung für Belege (ohne DOM, ohne Netz). Wird von ocr.js genutzt und
+   in tests/ocr-parse.cjs direkt geprüft. Alle Beträge laufen in Cent (ganze Zahlen). */
+
+const OCR_LEVEL={hoch:3,mittel:2,niedrig:1,fehlt:0};
+
+function ocrCents(token){
+  const m=String(token).replace(/\u00a0/g,' ').match(/^(.*?)[,.]\s?(\d{2})$/);
+  if(!m)return null;
+  const whole=m[1].replace(/[.\s]/g,'');
+  if(!/^\d{1,9}$/.test(whole))return null;
+  return +whole*100+ +m[2];
+}
+function ocrFormatCents(c){return String(Math.trunc(c/100))+','+String(c%100).padStart(2,'0')}
+
+/* Betragsfolgen wie 20,86 · 1.234,56 · 1 234,56 · 20.86 · 2O,86 (O statt 0) · 20 ,86 */
+const OCR_AMOUNT=/(?<![\d.,])(?<![A-Za-z]{2})-?(?:\d{1,3}(?:[. \u00a0]\d{3})+|[\dOoIl]{1,9})\s?[,.]\s?[\dOo]{2}(?![\d]|[.,]\d)/g;
+function ocrAmounts(line){
+  const out=[];
+  for(const m of line.matchAll(OCR_AMOUNT)){
+    let t=m[0];
+    const neg=t.startsWith('-');
+    if(neg)t=t.slice(1);
+    if((t.match(/\d/g)||[]).length<2)continue; /* "Ol" oder "oo" allein ist kein Betrag */
+    t=t.replace(/[Oo]/g,'0').replace(/[Il]/g,'1').replace(/\s?([,.])\s?/,'$1');
+    const c=ocrCents(t);
+    if(c==null||c<=0||c>=100000000)continue;
+    out.push({cents:c,neg,index:m.index});
+  }
+  return out;
+}
+
+const OCR_PRIO3=/zu\s*zahlen|zu\s*bezahlen|zahl(?:ungs)?betrag|zahlsumme|end(?:betrag|summe)|rechnungs(?:betrag|summe)|gesamt(?:betrag|summe)|brutto(?:betrag|summe)|amount\s*due|total\s*due|grand\s*total/i;
+const OCR_PRIO2=/(?<![a-zäöüß])(?:summe|gesamt|total|brutto|sum)(?![a-zäöüß])|(?<![a-zäöüß])[\[(|]otal(?![a-zäöüß])|(?<![a-zäöüß])t0tal/i;
+const OCR_PRIO1=/(?<![a-zäöüß])(?:betrag|betr\.|zahlung)(?![a-zäöüß])/i;
+const OCR_EXCL_ALWAYS=/netto|zwischen|davon|r[üu]ckgeld|wechselgeld|gegeben|rabatt|skonto|pfand|kaution|preis\s*\/|pro\s*liter|(?<![a-zäöüß])je(?![a-zäöüß])|anzahlung|bereits|(?<![a-zäöüß])bar(?![a-zäöüß])|stk|menge|liter|\d\s?l\b/i;
+const OCR_EXCL_TAX=/mwst|m\.\s?w\.\s?st|(?<![a-zäöüß])ust(?![a-zäöüß])|u\.\s?st|steuer|mehrwert|umsatzst/i;
+
+/* Summe der letzten Beträge aller Positionszeilen vor der Summenzeile (ohne Summen-, Steuer- und Nebenzeilen) */
+function ocrItemSum(lines,upTo){
+  let cents=0,count=0,cents0=0;/* cents0: wie cents, aber letzte Cent-Ziffer 8 als 0 gelesen (Schrift mit durchgestrichener Null) */
+  for(let i=0;i<upTo;i++){
+    const line=lines[i];
+    if(OCR_PRIO3.test(line)||OCR_PRIO2.test(line)||OCR_PRIO1.test(line)||OCR_EXCL_ALWAYS.test(line)||OCR_EXCL_TAX.test(line))continue;
+    const a=ocrAmounts(line).filter(x=>!x.neg);
+    if(a.length){const c=a.at(-1).cents;cents+=c;cents0+=c%10===8?c-8:c;count++}
+  }
+  return {cents,count,cents0};
+}
+function ocrFindAmount(lines){
+  const cand=[];
+  lines.forEach((line,i)=>{
+    const p3=OCR_PRIO3.test(line),p2=OCR_PRIO2.test(line),p1=OCR_PRIO1.test(line);
+    const prio=p3?3:p2?2:p1?1:0;
+    if(!prio)return;
+    if(/netto/i.test(line)&&!/brutto/i.test(line))return;
+    if(OCR_EXCL_ALWAYS.test(line.replace(/netto/i,'').replace(/bar[\s-]*(?:total|[\[(|]otal)/i,'total'))&&!p3)return;
+    if(!p3&&OCR_EXCL_TAX.test(line))return;
+    let a=ocrAmounts(line).filter(x=>!x.neg);
+    if(!a.length&&prio>=2&&!/\d/.test(line)&&lines[i+1])a=ocrAmounts(lines[i+1]).filter(x=>!x.neg);
+    if(a.length)cand.push({cents:a.at(-1).cents,prio,line:i});
+  });
+  if(cand.length){
+    const top=Math.max(...cand.map(c=>c.prio)),best=cand.filter(c=>c.prio===top);
+    const same=best.every(c=>c.cents===best[0].cents);
+    const pick=best.at(-1);
+    let cents=pick.cents,level=same&&top>=2?'hoch':'mittel';
+    /* Gegenprobe mit der Summe der Positionszeilen darüber: bestätigt den Betrag oder korrigiert einen
+       vorangestellten Stern, den die Texterkennung als Ziffer liest („*22,50“ → „422,50“). */
+    const sum=ocrItemSum(lines,pick.line);
+    if(sum.count>=2&&sum.cents>0){
+      if(sum.cents===cents)level='hoch';
+      else{
+        /* Endet der Betrag auf 8 und passen die Positionen nicht dazu, ist oft eine durchgestrichene Null als 8 gelesen worden:
+           dann korrigieren, wenn die Positionen es bestaetigen, sonst nie als sicher anzeigen. */
+        if(cents%10===8){level='mittel';const alt=cents-8;if(alt===sum.cents||alt===sum.cents0)cents=alt}
+        const whole=String(Math.trunc(cents/100));
+        if(whole.length>=2&&/^[4171]/.test(whole)){
+          const alt=+whole.slice(1)*100+cents%100;
+          if(alt===sum.cents){cents=alt;level='mittel'}
+        }
+      }
+    }
+    return {cents,level};
+  }
+  /* Rückfall: größter Betrag auf Zeilen ohne Steuer-/Nebenangabe */
+  let max=0;
+  for(const line of lines){
+    if(OCR_EXCL_ALWAYS.test(line)||OCR_EXCL_TAX.test(line))continue;
+    for(const a of ocrAmounts(line))if(!a.neg&&a.cents>max)max=a.cents;
+  }
+  return max?{cents:max,level:'niedrig'}:null;
+}
+
+const OCR_MONTHS={jan:1,jän:1,feb:2,mär:3,mar:3,apr:4,mai:5,may:5,jun:6,jul:7,aug:8,sep:9,okt:10,oct:10,nov:11,dez:12,dec:12};
+const OCR_DATE_NUM=/(?<![\d.])(\d{1,2})\s?[.\/-]\s?(\d{1,2})\s?[.\/-]\s?(\d{4}|\d{2})(?![\d])/g;
+const OCR_DATE_SP=/(?<![\d.,:\/-])(\d{1,2}) (\d{1,2}) (20\d{2})(?![\d])/g;/* Punkte als Leerzeichen gelesen: „14 12 2026“ */
+const OCR_DATE_ISO=/(?<![\d])(\d{4})-(\d{2})-(\d{2})(?![\d])/g;
+const OCR_DATE_TXT=/(?<![\d])(\d{1,2})\.?\s*(jän|jan|feb|mär|mar|apr|mai|may|jun|jul|aug|sep|okt|oct|nov|dez|dec)[a-zä]*\.?\s*(\d{4})(?![\d])/gi;
+function ocrDateOk(y,m,d,now){
+  const t=new Date(y,m-1,d);
+  if(t.getFullYear()!==y||t.getMonth()!==m-1||t.getDate()!==d)return false;
+  return y>=2000&&t.getTime()<=now.getTime()+7*86400000;
+}
+function ocrIso(y,m,d){return y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
+function ocrFindDate(lines,now){
+  const cand=[];
+  lines.forEach((line,i)=>{
+    const add=(y,m,d,index)=>{if(ocrDateOk(y,m,d,now))cand.push({iso:ocrIso(y,m,d),line:i,index,text:line})};
+    for(const m of line.matchAll(OCR_DATE_NUM)){const y=+m[3]+(m[3].length===2?2000:0);add(y,+m[2],+m[1],m.index)}
+    for(const m of line.matchAll(OCR_DATE_SP))add(+m[3],+m[2],+m[1],m.index);
+    for(const m of line.matchAll(OCR_DATE_ISO))add(+m[1],+m[2],+m[3],m.index);
+    for(const m of line.matchAll(OCR_DATE_TXT))add(+m[3],OCR_MONTHS[m[2].toLowerCase()],+m[1],m.index);
+  });
+  if(!cand.length)return null;
+  let best=null,keyword=false;
+  cand.forEach((c,n)=>{
+    let score=-n*0.01;
+    const key=/datum|date|ausgestellt|belegdatum|rechnungsdatum|kaufdatum|vom\b/i.test(c.text);
+    const bad=/f[äa]llig|zahlbar|zahlungsziel|zahlungsfrist|liefer|leistung|geburts|g[üu]ltig|bis\s/i.test(c.text);
+    if(key)score+=3;
+    if(bad)score-=3;
+    c.score=score;c.key=key&&!bad;
+    if(!best||score>best.score){best=c;keyword=c.key}
+  });
+  const distinct=new Set(cand.map(c=>c.iso)).size;
+  let level=keyword?'hoch':distinct===1?'mittel':'niedrig';
+  if(now&&+best.iso.slice(0,4)<new Date(now).getFullYear()-3)level='niedrig';/* sehr altes Datum: meist falsch gelesenes Jahr */
+  return {value:best.iso,level};
+}
+
+const OCR_LEGAL=/(?<![a-zäöüß])(?:gmbh|ges\.?\s?m\.?\s?b\.?\s?h\.?|ag|kg|og|e\.\s?u\.?|ug|gbr|se|co\.?|ltd|inc|s\.?r\.?l\.?|s\.r\.o\.?)(?![a-zäöüß])|&\s?co\b/i;
+const OCR_NOISE=/rechnung|kassen?bon|kassabon|beleg|quittung|lieferschein|(?<![a-zäöüß])bon(?![a-zäöüß])|datum|(?<![a-zäöüß])uid|atu\s?\d|(?<![a-zäöüß])tel|fax|www\.|https?:|@|iban|bic|seite|kundennr|(?<![a-zäöüß])kunde|firmenbuch|steuer|filiale|kasse|bediener|danke|willkommen|tisch|bedien|kellner|ust-?id|st\.?-?\s?nr|\.(?:at|de|com|example)\b/i;
+const OCR_ADDRESS=/\b\d{4,5}\s+[A-ZÄÖÜ][a-zäöüß]{2,}|(?:stra(?:ß|ss)e|gasse|weg|platz|allee|ring|zeile|kai)\b.*\d|\d.*(?:stra(?:ß|ss)e|gasse|platz|allee)\b/i;
+function ocrNorm(x){return String(x||'').toLowerCase().replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ß/g,'ss').replace(/[^a-z0-9]/g,'')}
+function ocrCleanCompany(x){return x.replace(/[|_*#~<>]+/g,' ').replace(/\s+/g,' ').replace(/^[\s,;:.\-–]+|[\s,;:\-–]+$/g,'').slice(0,160)}
+/* Zeichensalat (z. B. aus Logos oder Mustern): zu wenig Wörter mit mindestens drei Buchstaben und einem Vokal */
+function ocrIsJunk(line){
+  const tokens=line.split(/\s+/).map(t=>t.replace(/[^A-Za-zÄÖÜäöüß]/g,'')).filter(Boolean);
+  const all=tokens.join('');
+  if(all.length>=5&&!/[aeiouäöüyAEIOUÄÖÜY]/.test(all))return true;
+  if(all.length>=8&&new Set(all.toLowerCase()).size/all.length<0.35)return true;
+  if(tokens.length<3)return false;
+  const letters=all.length,good=tokens.filter(t=>t.length>=3&&/[aeiouäöüyAEIOUÄÖÜY]/.test(t)).join('').length;
+  return good/letters<0.6;
+}
+const OCR_MAILER=/^(?:gmx|gmail|googlemail|web|outlook|hotmail|yahoo|icloud|me|aon|a1|chello|live|t-online|bluewin|proton|protonmail)$/i;
+function ocrDomainCompany(lines){
+  for(const line of lines){
+    const m=line.match(/(?:www\.\s?|@)([a-z0-9äöü][a-z0-9äöü-]{2,})\.\s?(?:at|de|com|ch|eu|net|org|info)\b/i);
+    if(m&&!OCR_MAILER.test(m[1]))return m[1].charAt(0).toUpperCase()+m[1].slice(1);
+  }
+  return null;
+}
+function ocrFindCompany(lines,known){
+  const head=lines.slice(0,25),flat=ocrNorm(head.join(' '));
+  let found=null;
+  for(const name of known||[]){
+    const k=ocrNorm(name);
+    if(k.length>=4&&flat.includes(k)&&(!found||k.length>ocrNorm(found).length))found=name;
+  }
+  if(found)return {value:found,level:'hoch'};
+  let best=null;
+  head.slice(0,10).forEach((line,i)=>{
+    const letters=(line.match(/[A-Za-zÄÖÜäöüß]/g)||[]).length,digits=(line.match(/\d/g)||[]).length;
+    if(letters<3||line.length>70)return;
+    if(!OCR_LEGAL.test(line)&&!/[A-Za-zÄÖÜäöüß]{4,}/.test(line))return;/* nur kurze Bruchstuecke (z. B. 'erh') nie vorschlagen */
+    let score=2-i*0.15;
+    if(OCR_LEGAL.test(line))score+=i===0?3:0;/* Rechtsform nur in der ersten Zeile stark gewichtet: ein Geschaeftsname darueber hat Vorrang */
+    if(letters>=4&&line===line.toUpperCase())score+=1;
+    if(OCR_NOISE.test(line))score-=6;
+    if(ocrIsJunk(line))score-=6;
+    if(/n[rt]\.?[\s:;.#]*\d{3,}|nummer|tisch/i.test(line))score-=6;/* Nummernzeilen sind keine Firma */
+    if(OCR_ADDRESS.test(line))score-=5;
+    if(digits/Math.max(1,line.length)>0.3)score-=3;
+    if(ocrAmounts(line).length)score-=4;
+    if(!best||score>best.score)best={line,score,legal:OCR_LEGAL.test(line)};
+  });
+  if(!best||best.score<1.5){
+    const d=ocrDomainCompany(lines);
+    if(d)return {value:d,level:'mittel'};
+  }
+  if(!best||best.score<0)return null;
+  const value=ocrCleanCompany(best.line);
+  if(!value)return null;
+  return {value,level:best.legal&&best.score>=3?'hoch':best.score>=1.5?'mittel':'niedrig'};
+}
+
+const OCR_NUMBER=/(?<![a-zäöüß])(rechnungs?[\s-]*(?:nummer|nr\.?|no\.?)|rech[a-z]{3,7}[\s-]*nr\.?|belegs?[\s-]*(?:nummer|nr\.?)|bon[\s-]*(?:nummer|nr\.?)|kassen?bon[\s-]*(?:nummer|nr\.?)|quittungs?[\s-]*(?:nummer|nr\.?)|invoice[\s-]*(?:no\.?|number|nr\.?|#)|beleg|bon|rechnung)(?![a-zäöüß])[\s:#.;,]*([A-Z0-9][A-Z0-9\/_.\-]{2,24})/gi;
+function ocrFindNumber(lines){
+  let weak=null;
+  for(const line of lines)for(const m of line.matchAll(OCR_NUMBER)){
+    const tok=m[2].replace(/[.\-\/_]+$/,'');
+    if(!/\d/.test(tok)||tok.length<3)continue;
+    if(/^\d{1,2}[.\/-]\d{1,2}[.\/-]\d{2,4}$/.test(tok))continue;
+    const strong=/nummer|nr|no\b|#|number/i.test(m[1]);
+    if(strong)return {value:tok,level:'hoch'};
+    if(!weak&&tok.length>=4)weak={value:tok,level:'mittel'};
+  }
+  return weak;
+}
+
+function ocrFindVat(lines){
+  const rates=new Map();
+  for(const line of lines){
+    if(!/mwst|m\.\s?w\.\s?st|(?<![a-zäöüß])ust(?![a-zäöüß])|mehrwertsteuer|umsatzsteuer|(?<![a-zäöüß])vat(?![a-zäöüß])|steuer/i.test(line))continue;
+    const r=line.match(/(\d{1,2})(?:[.,]\d+)?\s?%/);
+    if(!r||+r[1]>27)continue;
+    const a=ocrAmounts(line.replace(r[0],' ')).filter(x=>!x.neg);
+    if(!a.length)continue;
+    if(!rates.has(r[1]))rates.set(r[1],a.at(-1).cents);
+  }
+  return [...rates].map(([rate,cents])=>({rate,amount:ocrFormatCents(cents)}));
+}
+function ocrFindDeposit(lines){
+  let sum=0,n=0;
+  for(const line of lines){
+    if(!/pfand|kaution|leergut/i.test(line)||/r[üu]ck|erstatt|gutschrift|einl[öo]s/i.test(line))continue;
+    const a=ocrAmounts(line).filter(x=>!x.neg);
+    if(a.length){sum+=a.at(-1).cents;n++}
+  }
+  return n?{value:ocrFormatCents(sum)}:null;
+}
+
+/* Hauptfunktion: liefert je Feld {value, level} mit level hoch|mittel|niedrig|fehlt. */
+function ocrExtract(text,opts={}){
+  const lines=String(text||'').split(/\r?\n/).map(x=>x.replace(/[ \t\u00a0]+/g,' ').trim()).filter(Boolean);
+  const now=opts.now||new Date();
+  const amount=ocrFindAmount(lines),date=ocrFindDate(lines,now),company=ocrFindCompany(lines,opts.known),number=ocrFindNumber(lines);
+  const field=(v,fallback='')=>v?{value:v.value,level:v.level}:{value:fallback,level:'fehlt'};
+  const out={
+    amount:amount?{value:ocrFormatCents(amount.cents),level:amount.level}:{value:'',level:'fehlt'},
+    date:field(date),
+    company:field(company),
+    number:field(number),
+    vat:ocrFindVat(lines),
+    deposit:ocrFindDeposit(lines)
+  };
+  out.desc={value:out.company.value,level:out.company.level};
+  /* Belegart (Ueberschrift „RECHNUNG“ oder Feld „Rechnungsnummer“) ist die Bezeichnung, mit Nummer dahinter, wenn eine erkannt wurde;
+     die Firma bleibt Firma. Ohne Belegart bleibt die Firma auch die Bezeichnung. */
+  const head=lines.slice(0,40).find(l=>/^\W*(rechnung|kassenbon|kassabon|quittung|zahlungsbeleg)\W*$/i.test(l.trim()));
+  const hasInvNo=lines.some(l=>/rechnungs?[\s-]*(nummer|nr)/i.test(l));
+  if(head||hasInvNo){
+    const w=head?head.replace(/[^A-Za-zÄÖÜäöüß]/g,'').toLowerCase():'rechnung';
+    const num=number&&number.value&&/^[A-Za-z0-9\-\/]{3,20}$/.test(number.value)?' '+number.value:'';
+    out.desc={value:w[0].toUpperCase()+w.slice(1)+num,level:head?'hoch':'mittel'};
+  }
+  return out;
+}
+/* Bewertung 0–12: Summe der Stufen von Betrag, Datum, Firma, Nummer (für den Vergleich zweier Lesungen) */
+function ocrScore(f){return ['amount','date','company'].reduce((s,k)=>s+OCR_LEVEL[f[k].level]*(k==='amount'?2:1),0)+OCR_LEVEL[f.number.level]*0.5}
+function ocrDowngrade(f){
+  for(const k of ['amount','date','company','number','desc']){
+    const l=f[k].level;
+    if(l==='hoch')f[k].level='mittel';else if(l==='mittel')f[k].level='niedrig';
+  }
+  return f;
+}
+/* Bei sehr schlechter Lesung keine geratenen Werte anbieten: unsichere Felder werden leer. */
+function ocrDropWeak(f){
+  for(const k of ['amount','date','company','number','desc'])if(f[k].level==='niedrig')f[k]={value:'',level:'fehlt'};
+  return f;
+}
+/* Rückgabeform wie vor 0.9.0 (andere Aufrufer, Tests) */
+function ocrParse(text,opts){
+  const f=ocrExtract(text,opts);
+  return {amount:f.amount.value,date:f.date.value,desc:f.desc.value.slice(0,120),number:f.number.value};
+}
+
+/* PDF-Textelemente (pdf.js getTextContent().items) zu Zeilen zusammensetzen:
+   gleiche Grundlinie = eine Zeile, Spalten mit größerem Abstand werden mit zwei Leerzeichen getrennt. */
+function ocrPdfLines(items){
+  const rows=[];
+  for(const it of items){
+    if(!it||typeof it.str!=='string'||!it.str.trim())continue;
+    const t=it.transform||[],x=t[4],y=t[5],h=Math.abs(t[3])||it.height||10;
+    if(typeof x!=='number'||typeof y!=='number')return null;
+    let row=rows.find(r=>Math.abs(r.y-y)<=Math.max(2,h*0.4));
+    if(!row){row={y,h,items:[]};rows.push(row)}
+    row.items.push({x,w:it.width||it.str.length*h*0.5,str:it.str});
+  }
+  rows.sort((a,b)=>b.y-a.y);
+  return rows.map(r=>{
+    r.items.sort((a,b)=>a.x-b.x);
+    let s='',end=null;
+    for(const it of r.items){
+      if(end!=null){
+        const gap=it.x-end;
+        if(gap>r.h*2.5)s+='  ';else if(gap>r.h*0.15&&!/\s$/.test(s)&&!/^\s/.test(it.str))s+=' ';
+      }
+      s+=it.str;end=it.x+it.w;
+    }
+    return s.trim();
+  }).join('\n');
+}
+
+if(typeof module!=='undefined')module.exports={ocrExtract,ocrParse,ocrScore,ocrDowngrade,ocrDropWeak,ocrPdfLines,ocrAmounts,ocrFormatCents};
