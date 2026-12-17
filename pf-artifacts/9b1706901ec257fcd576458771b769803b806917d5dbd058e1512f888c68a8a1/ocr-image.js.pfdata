@@ -1,0 +1,204 @@
+'use strict';
+/* Bildaufbereitung vor der Texterkennung: Belegrand finden, Perspektive entzerren,
+   Beleuchtung ausgleichen, Kontrast dehnen, leicht schärfen. Alles lokal im Browser.
+   Schlägt ein Schritt fehl oder ist das Ergebnis unplausibel, bleibt das Original maßgeblich. */
+
+async function ocrLoadBitmap(file){
+  try{return await createImageBitmap(file,{imageOrientation:'from-image'})}
+  catch(e){return await createImageBitmap(file)}
+}
+/* Auf eine sinnvolle Arbeitsgröße bringen (zu groß = langsam und speicherhungrig, zu klein = ungenau). */
+function ocrDrawScaled(bmp,maxSide,minSide){
+  const long=Math.max(bmp.width,bmp.height);
+  let sc=Math.min(1,maxSide/long);
+  if(long<minSide)sc=Math.min(2,minSide/long);
+  const c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(bmp.width*sc));c.height=Math.max(1,Math.round(bmp.height*sc));
+  const x=c.getContext('2d',{willReadFrequently:true});
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+  x.drawImage(bmp,0,0,c.width,c.height);
+  return c;
+}
+function ocrGray(data,n){
+  const g=new Float32Array(n);
+  for(let i=0,j=0;i<n;i++,j+=4)g[i]=0.299*data[j]+0.587*data[j+1]+0.114*data[j+2];
+  return g;
+}
+function ocrOtsu(g){
+  const hist=new Float64Array(256);
+  for(let i=0;i<g.length;i++)hist[Math.min(255,Math.max(0,g[i]|0))]++;
+  let total=g.length,sum=0;for(let t=0;t<256;t++)sum+=t*hist[t];
+  let sumB=0,wB=0,best=0,thr=128;
+  for(let t=0;t<256;t++){
+    wB+=hist[t];if(!wB)continue;
+    const wF=total-wB;if(!wF)break;
+    sumB+=t*hist[t];
+    const mB=sumB/wB,mF=(sum-sumB)/wF,v=wB*wF*(mB-mF)*(mB-mF);
+    if(v>best){best=v;thr=t}
+  }
+  return thr;
+}
+/* Größtes helles Gebiet (Papier) suchen und seine vier Ecken bestimmen. Liefert null, wenn unplausibel. */
+function ocrFindQuad(data,w,h){
+  const g=ocrGray(data,w*h);
+  /* leicht glätten, damit Druckrauschen keine Löcher erzeugt */
+  const sm=ocrBoxBlur(g,w,h,1);
+  const thr=ocrOtsu(sm);
+  const mask=new Uint8Array(w*h);
+  for(let i=0;i<mask.length;i++)mask[i]=sm[i]>thr?1:0;
+  /* Schrift (dunkel) innerhalb des Papiers schließen: je Zeile zwischen erstem und letztem hellen Pixel füllen ist zu grob,
+     daher Dilatation um 3 Pixel (Schriftstriche werden überbrückt). */
+  const closed=new Uint8Array(w*h),r=3;
+  const tmp=new Uint8Array(w*h);
+  for(let y=0;y<h;y++){let run=-1e9;for(let x=0;x<w;x++){if(mask[y*w+x])run=x;tmp[y*w+x]=x-run<=r?1:0}
+    run=1e9;for(let x=w-1;x>=0;x--){if(mask[y*w+x])run=x;if(run-x<=r)tmp[y*w+x]=1}}
+  for(let x=0;x<w;x++){let run=-1e9;for(let y=0;y<h;y++){if(tmp[y*w+x])run=y;closed[y*w+x]=y-run<=r?1:0}
+    run=1e9;for(let y=h-1;y>=0;y--){if(tmp[y*w+x])run=y;if(run-y<=r)closed[y*w+x]=1}}
+  const label=new Int32Array(w*h),stack=new Int32Array(w*h);
+  let bestSize=0,bestId=0,id=0;
+  for(let s=0;s<closed.length;s++){
+    if(!closed[s]||label[s])continue;
+    id++;let sp=0,size=0;stack[sp++]=s;label[s]=id;
+    while(sp){
+      const p=stack[--sp];size++;
+      const x=p%w,y=(p-x)/w;
+      if(x>0&&closed[p-1]&&!label[p-1]){label[p-1]=id;stack[sp++]=p-1}
+      if(x<w-1&&closed[p+1]&&!label[p+1]){label[p+1]=id;stack[sp++]=p+1}
+      if(y>0&&closed[p-w]&&!label[p-w]){label[p-w]=id;stack[sp++]=p-w}
+      if(y<h-1&&closed[p+w]&&!label[p+w]){label[p+w]=id;stack[sp++]=p+w}
+    }
+    if(size>bestSize){bestSize=size;bestId=id}
+  }
+  if(bestSize<w*h*0.12)return {quad:null,why:'kein Papierbereich'};
+  let tl=[0,0],tr=[0,0],br=[0,0],bl=[0,0],mnS=1e9,mxS=-1e9,mnD=1e9,mxD=-1e9;
+  for(let p=0;p<label.length;p++){
+    if(label[p]!==bestId)continue;
+    const x=p%w,y=(p-x)/w,s=x+y,d=x-y;
+    if(s<mnS){mnS=s;tl=[x,y]}if(s>mxS){mxS=s;br=[x,y]}
+    if(d>mxD){mxD=d;tr=[x,y]}if(d<mnD){mnD=d;bl=[x,y]}
+  }
+  const quad=[tl,tr,br,bl];
+  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  const top=dist(tl,tr),bottom=dist(bl,br),left=dist(tl,bl),right=dist(tr,br);
+  const area=Math.abs(quad.reduce((a,p,i)=>{const q=quad[(i+1)%4];return a+(p[0]*q[1]-q[0]*p[1])},0))/2;
+  const frac=area/(w*h);
+  if(frac>0.93)return {quad:null,why:'Beleg füllt das Bild'};
+  if(frac<0.12)return {quad:null,why:'Bereich zu klein'};
+  const minSide=0.12*Math.max(w,h);
+  if(Math.min(top,bottom,left,right)<minSide)return {quad:null,why:'Seite zu kurz'};
+  if(Math.max(top,bottom)/Math.min(top,bottom)>1.8||Math.max(left,right)/Math.min(left,right)>1.8)return {quad:null,why:'Verzerrung zu stark'};
+  /* Papier muss die Fläche des Vierecks weitgehend füllen (sonst ist es keine Belegform) */
+  if(bestSize/area<0.7)return {quad:null,why:'Form nicht rechteckig'};
+  /* Winkel an den Ecken */
+  for(let i=0;i<4;i++){
+    const a=quad[(i+3)%4],b=quad[i],c=quad[(i+1)%4];
+    const v1=[a[0]-b[0],a[1]-b[1]],v2=[c[0]-b[0],c[1]-b[1]];
+    const ang=Math.acos((v1[0]*v2[0]+v1[1]*v2[1])/(Math.hypot(...v1)*Math.hypot(...v2)))*180/Math.PI;
+    if(ang<55||ang>125)return {quad:null,why:'Winkel unplausibel'};
+  }
+  return {quad,frac,why:'ok'};
+}
+/* Rechteck aus Viereck: Heckbert-Abbildung (u,v in 0..1 → Bildpunkt), bilinear abgetastet. */
+function ocrWarp(srcData,sw,sh,quad,outW,outH,inset=0.006){
+  const [p0,p1,p2,p3]=quad;
+  const sx=p0[0]-p1[0]+p2[0]-p3[0],sy=p0[1]-p1[1]+p2[1]-p3[1];
+  let a,b,c,d,e,f,gg=0,hh=0;
+  if(Math.abs(sx)<1e-9&&Math.abs(sy)<1e-9){
+    a=p1[0]-p0[0];b=p2[0]-p1[0];c=p0[0];d=p1[1]-p0[1];e=p2[1]-p1[1];f=p0[1];
+  }else{
+    const dx1=p1[0]-p2[0],dx2=p3[0]-p2[0],dy1=p1[1]-p2[1],dy2=p3[1]-p2[1],den=dx1*dy2-dx2*dy1;
+    gg=(sx*dy2-dx2*sy)/den;hh=(dx1*sy-sx*dy1)/den;
+    a=p1[0]-p0[0]+gg*p1[0];b=p3[0]-p0[0]+hh*p3[0];c=p0[0];
+    d=p1[1]-p0[1]+gg*p1[1];e=p3[1]-p0[1]+hh*p3[1];f=p0[1];
+  }
+  const out=new Uint8ClampedArray(outW*outH*4);
+  for(let y=0;y<outH;y++){
+    const v=inset+(1-2*inset)*(y/(outH-1||1));
+    for(let x=0;x<outW;x++){
+      const u=inset+(1-2*inset)*(x/(outW-1||1));
+      const den=gg*u+hh*v+1;
+      let px=(a*u+b*v+c)/den,py=(d*u+e*v+f)/den;
+      px=Math.min(sw-1.001,Math.max(0,px));py=Math.min(sh-1.001,Math.max(0,py));
+      const x0=px|0,y0=py|0,fx=px-x0,fy=py-y0,i=(y0*sw+x0)*4,o=(y*outW+x)*4;
+      for(let k=0;k<3;k++){
+        const v00=srcData[i+k],v10=srcData[i+4+k],v01=srcData[i+sw*4+k],v11=srcData[i+sw*4+4+k];
+        out[o+k]=v00*(1-fx)*(1-fy)+v10*fx*(1-fy)+v01*(1-fx)*fy+v11*fx*fy;
+      }
+      out[o+3]=255;
+    }
+  }
+  return new ImageData(out,outW,outH);
+}
+/* Kastenfilter über Summentabellen (zwei Durchläufe), Radius r */
+function ocrBoxBlur(src,w,h,r){
+  const tmp=new Float32Array(w*h),out=new Float32Array(w*h);
+  for(let y=0;y<h;y++){
+    let sum=0;const row=y*w;
+    for(let x=-r;x<=r;x++)sum+=src[row+Math.min(w-1,Math.max(0,x))];
+    for(let x=0;x<w;x++){
+      tmp[row+x]=sum/(2*r+1);
+      sum+=src[row+Math.min(w-1,x+r+1)]-src[row+Math.max(0,x-r)];
+    }
+  }
+  for(let x=0;x<w;x++){
+    let sum=0;
+    for(let y=-r;y<=r;y++)sum+=tmp[Math.min(h-1,Math.max(0,y))*w+x];
+    for(let y=0;y<h;y++){
+      out[y*w+x]=sum/(2*r+1);
+      sum+=tmp[Math.min(h-1,y+r+1)*w+x]-tmp[Math.max(0,y-r)*w+x];
+    }
+  }
+  return out;
+}
+/* Beleuchtung ausgleichen (Schatten, Verlauf), Kontrast auf 1 %–99,5 % dehnen, leicht schärfen → Graustufenbild */
+function ocrEnhance(imageData){
+  const {width:w,height:h,data}=imageData,n=w*h;
+  const g=ocrGray(data,n);
+  const r=Math.max(12,Math.round(Math.max(w,h)/30));
+  const bg=ocrBoxBlur(g,w,h,r);
+  let mean=0;for(let i=0;i<n;i++)mean+=bg[i];mean/=n;
+  const flat=new Float32Array(n);
+  for(let i=0;i<n;i++)flat[i]=Math.min(255,g[i]/Math.max(20,bg[i])*mean);
+  const hist=new Uint32Array(256);
+  for(let i=0;i<n;i++)hist[Math.min(255,flat[i]|0)]++;
+  let acc=0,lo=0,hi=255;
+  for(let t=0;t<256;t++){acc+=hist[t];if(acc>=n*0.01){lo=t;break}}
+  acc=0;for(let t=255;t>=0;t--){acc+=hist[t];if(acc>=n*0.005){hi=t;break}}
+  if(hi-lo<40){lo=0;hi=255}
+  const blur=ocrBoxBlur(flat,w,h,2);
+  const out=new Uint8ClampedArray(n*4);
+  for(let i=0,o=0;i<n;i++,o+=4){
+    let v=(flat[i]-lo)/(hi-lo)*255;
+    const bl=(blur[i]-lo)/(hi-lo)*255;
+    v=v+0.7*(v-bl);
+    out[o]=out[o+1]=out[o+2]=v;out[o+3]=255;
+  }
+  return new ImageData(out,w,h);
+}
+/* Gesamtablauf. Rückgabe: {canvas, quad, why, size}. Wirft nicht; bei Problemen: Original verkleinert + Hinweis. */
+async function ocrPrepare(file){
+  const bmp=await ocrLoadBitmap(file);
+  try{
+    const work=ocrDrawScaled(bmp,2000,1300);
+    const small=ocrDrawScaled(bmp,480,0);
+    const sctx=small.getContext('2d',{willReadFrequently:true});
+    const found=ocrFindQuad(sctx.getImageData(0,0,small.width,small.height).data,small.width,small.height);
+    const wctx=work.getContext('2d',{willReadFrequently:true});
+    let img=wctx.getImageData(0,0,work.width,work.height),warped=false;
+    if(found.quad){
+      const k=work.width/small.width,q=found.quad.map(p=>[p[0]*k,p[1]*k]);
+      const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+      let ow=Math.round((dist(q[0],q[1])+dist(q[3],q[2]))/2),oh=Math.round((dist(q[0],q[3])+dist(q[1],q[2]))/2);
+      const sc=Math.min(1,2000/Math.max(ow,oh));ow=Math.max(2,Math.round(ow*sc));oh=Math.max(2,Math.round(oh*sc));
+      img=ocrWarp(img.data,work.width,work.height,q,ow,oh);warped=true;
+    }
+    const enh=ocrEnhance(img),c=document.createElement('canvas');
+    c.width=enh.width;c.height=enh.height;c.getContext('2d').putImageData(enh,0,0);
+    return {canvas:c,warped,why:found.why};
+  }finally{bmp.close?.()}
+}
+/* Original, nur auf Arbeitsgröße gebracht (zweiter Versuch, falls die Aufbereitung schadet) */
+async function ocrOriginalCanvas(file){
+  const bmp=await ocrLoadBitmap(file);
+  try{return ocrDrawScaled(bmp,2000,1300)}finally{bmp.close?.()}
+}
