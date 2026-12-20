@@ -1,0 +1,20 @@
+'use strict';
+/* Zahlungsart je Buchung (optional): freier Text mit Vorschlagsliste aus Standardwerten und bereits verwendeten Werten. */
+const PAY_DEFAULTS=['Bar','Debitkarte','Kreditkarte','Konto','PayPal'];
+
+function payOptions() {
+  const names = new Map();
+  for (const name of PAY_DEFAULTS) names.set(catKey(name),name);
+  for (const record of [...s.entries,...(s.series||[]).flatMap(series=>series.parts)]) if (record.pay) names.set(catKey(record.pay),record.pay);
+  return [...names.values()].sort((a,b)=>a.localeCompare(b,'de-AT'));
+}
+
+function canonicalPay(value) {
+  const name = String(value||'').replace(/\s+/g,' ').trim().slice(0,60);
+  return payOptions().find(option=>catKey(option)===catKey(name))||name;
+}
+
+function refreshPayments() {
+  if (!s || !$('payNames')) return;
+  $('payNames').replaceChildren(...payOptions().map(name=>new Option(name,name)));
+}
